@@ -102,7 +102,7 @@ class MaxMegaMenuLocationModule implements DependencyInterface {
 	 */
 	public static function render_callback( $attrs, $content, $block, $elements ) {
 		$location_slug = isset( $attrs['location']['innerContent']['desktop']['value'] )
-			? sanitize_key( (string) $attrs['location']['innerContent']['desktop']['value'] )
+			? max_mega_menu_sanitize_location( $attrs['location']['innerContent']['desktop']['value'] )
 			: '';
 
 		$menu_html = '';

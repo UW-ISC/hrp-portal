@@ -4,7 +4,7 @@ Donate link: http://www.cozmoslabs.com/wordpress-creation-kit/
 Tags: custom fields, custom field, wordpress custom fields, custom post type, custom post types, post types, repeater fields, meta box, metabox, custom taxonomy, custom fields creator, post meta
 Requires at least: 3.1
 Tested up to: 7.1
-Stable tag: 2.4.0
+Stable tag: 2.4.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -135,6 +135,15 @@ Creating a taxonomy generally automatically creates a special query variable usi
 10. Taxonomy listing
 
 == Changelog ==
+= 2.4.2 =
+* Cleanup unnecessary files
+
+= 2.4.1 =
+* Fix: Reflected XSS issue in the map field. Thanks to Nguyen Viet Tin and the Patchstack team for the report
+* Fix: Missing authorization when loading a custom field entry for editing. Thanks to buiih and the VulnCheck team for the report
+* Fix: Removed the old WPML translation sync, which had no authorization check. Thanks to buiih and the VulnCheck team for the report
+* Fix: Custom field save, update, delete and reorder now check that the user can edit the post, and only write that box's own fields
+
 = 2.4.0 =
 * Fix: Reflected XSS issue in the upload field. Thanks to Nguyen Viet Tin and the Patchstack team for the report
 

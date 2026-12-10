@@ -9,12 +9,15 @@ $wck_extra_options = get_option( 'wck_extra_options' );
 
 if( !empty( $wck_extra_options[0]['google-maps-api'] ) ) {
 
-    $element .= '<div id="' . $single_prefix . esc_attr( Wordpress_Creation_Kit::wck_generate_slug( $details['title'], $details ) ) . '" class="wck-map-container" style="height: ' . $details['map_height'] . 'px;" data-repeater="' . ( $this->args['single'] && $this->args['context'] != 'option' ? '0' : '1' ) . '" data-default-lat="' . $details['map_default_latitude'] . '" data-default-lng="' . $details['map_default_longitude'] . '" data-default-zoom="' . $details['map_default_zoom'] . '" data-editable="1"></div>';
+    $element .= '<div id="' . $single_prefix . esc_attr( Wordpress_Creation_Kit::wck_generate_slug( $details['title'], $details ) ) . '" class="wck-map-container" style="height: ' . esc_attr( $details['map_height'] ) . 'px;" data-repeater="' . ( $this->args['single'] && $this->args['context'] != 'option' ? '0' : '1' ) . '" data-default-lat="' . esc_attr( $details['map_default_latitude'] ) . '" data-default-lng="' . esc_attr( $details['map_default_longitude'] ) . '" data-default-zoom="' . esc_attr( $details['map_default_zoom'] ) . '" data-editable="1"></div>';
 
     $element .= '<input style="left: -99999px" type="text" id="' . $single_prefix . esc_attr( Wordpress_Creation_Kit::wck_generate_slug( $details['title'], $details ) ) . '-search-box" class="wck-map-search-box" placeholder="' . __( 'Search Location', 'wck' ) . '" />';
 
     if( !empty( $value ) && is_array( $value ) ) {
         foreach( $value as $key => $marker ) {
+            if( !Wordpress_Creation_Kit::wck_is_map_marker( $marker ) )
+                continue;
+
             $element .= '<input name="' . $single_prefix . esc_attr( Wordpress_Creation_Kit::wck_generate_slug( $details['title'], $details ) );
 
             // If the field is not a repeater we save it directly as an array
@@ -22,7 +25,7 @@ if( !empty( $wck_extra_options[0]['google-maps-api'] ) ) {
                 $element .= '[]';
             }
 
-            $element .= '" type="hidden" class="wck-map-marker mb-field" value="' . $marker . '" />';
+            $element .= '" type="hidden" class="wck-map-marker mb-field" value="' . esc_attr( $marker ) . '" />';
         }
     }
 

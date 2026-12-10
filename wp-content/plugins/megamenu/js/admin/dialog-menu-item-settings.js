@@ -255,6 +255,13 @@
                     $forms = getActiveSaveForms();
                 }
                 $forms.each(function() {
+                    // Code editors (CodeMirror, e.g. Pro's HTML replacement) only copy their text back to the textarea
+                    // when told to; Pro did that on a click of its own (now hidden) Save button
+                    $(this).find(".CodeMirror").each(function() {
+                        if (this.CodeMirror && typeof this.CodeMirror.save === "function") {
+                            this.CodeMirror.save();
+                        }
+                    });
                     $(this).trigger("submit");
                 });
             });
@@ -834,6 +841,21 @@
 
                     // Pro and extensions hook this after lightbox HTML is in the DOM.
                     $outerWrap.trigger("megamenu_content_loaded");
+
+                    // Typing in a code editor (CodeMirror, set up by the handlers above) changes no form field, so tell
+                    // the form, which enables the footer Save
+                    $outerWrap.find(".CodeMirror").each(function() {
+                        var cm = this.CodeMirror;
+                        if (!cm || cm.mmmChangeBound) {
+                            return;
+                        }
+                        cm.mmmChangeBound = true;
+                        var $form = $(this).closest("form");
+                        cm.on("change", function() {
+                            cm.save();
+                            $form.trigger("change");
+                        });
+                    });
                 },
                 complete: function() {
                     setMenuItemDialogLoading(false);
@@ -1099,8 +1121,9 @@
 
                 var column = $(this).closest(".mega-col");
                 var cols = parseInt(column.attr("data-span"), 10);
+                var available_cols = parseInt(column.closest(".mega-row").attr("data-available-cols"), 10) || 12;
 
-                if (cols < 12) {
+                if (cols < available_cols) {
                     cols = cols + 1;
 
                     column.attr("data-span", cols);
@@ -1410,13 +1433,22 @@
                 $(".mega-row", grid).each(function() {
                     var row = $(this);
                     var total_cols = $(this).find("select.mega-row-columns").val();
+                    var max_span = parseInt(total_cols, 10);
                     $(this).attr('data-available-cols', total_cols);
                     this.style.setProperty("--row-tracks", String(total_cols));
 
                     $(".mega-col", row).not(".ui-sortable-helper").each(function() {
                         var col = $(this);
-                        
-                        $(this).find('.mega-num-total-cols').html(total_cols);
+                        var span = parseInt(col.attr("data-span"), 10);
+
+                        // A column can never be wider than its row (the row's column count may have been reduced).
+                        if (isFinite(max_span) && span > max_span) {
+                            col.attr("data-span", max_span);
+                            this.style.setProperty("--span", String(max_span));
+                            col.find(".mega-num-cols").html(max_span);
+                        }
+
+                        col.find('.mega-num-total-cols').html(total_cols);
                     });
                 });
             });
@@ -1429,13 +1461,6 @@
                     var row = $(this);
                     var used_cols = 0;
                     var available_cols = row.attr("data-available-cols");
-                    var $colsWrap = row.children(".mega-row-cols");
-
-                    if ($colsWrap.length) {
-                        var colCount = $colsWrap.children(".mega-col").not(".ui-sortable-helper").length;
-                        var gapSlots = Math.max(0, colCount - 1);
-                        $colsWrap[0].style.setProperty("--mega-cols-gap-slots", String(gapSlots));
-                    }
 
                     $(".mega-col", row).not(".ui-sortable-helper").each(function() {
                         var col = $(this);

@@ -45,7 +45,7 @@ class MaxMegaMenu_Bricks_Location extends \Bricks\Element {
 
 	public function render() {
 		$location = ! empty( $this->settings['location'] )
-			? sanitize_key( (string) $this->settings['location'] )
+			? max_mega_menu_sanitize_location( $this->settings['location'] )
 			: '';
 
 		if ( ! $location ) {

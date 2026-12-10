@@ -2457,12 +2457,13 @@ body.maxmegamenu-admin.nav-menus-php {
 						margin-top: 0;
 					}
 
-					// `--row-tracks` / `--span` on `.mega-row` / `.mega-col`; `--mega-cols-gap-slots` = column count − 1 (JS)
-					// for gap-aware widths. Flex + explicit width matches grid track fractions and allows width transitions.
+					// `--row-tracks` / `--span` on `.mega-row` / `.mega-col`. Each column is `--span` tracks wide plus the
+					// gaps it covers, so widths match grid track fractions and columns that don't fit wrap onto a new line
+					// (as on the front end). Flex + explicit width allows width transitions.
 					.mega-row-cols {
 						display: flex;
 						flex-direction: row;
-						flex-wrap: nowrap;
+						flex-wrap: wrap;
 						align-items: flex-start;
 						width: 100%;
 						min-width: 0;
@@ -2478,7 +2479,8 @@ body.maxmegamenu-admin.nav-menus-php {
 						> .mega-col {
 							flex: 0 0 auto;
 							width: calc(
-								(100% - 8px * var(--mega-cols-gap-slots, 0)) * var(--span, 1) / var(--row-tracks, 12)
+								(100% - 8px * (var(--row-tracks, 12) - 1)) * var(--span, 1) / var(--row-tracks, 12) +
+									8px * (var(--span, 1) - 1)
 							);
 							min-width: 0;
 							box-sizing: border-box;

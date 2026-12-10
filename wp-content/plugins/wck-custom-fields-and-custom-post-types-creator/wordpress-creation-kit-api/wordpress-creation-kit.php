@@ -122,12 +122,6 @@ class Wordpress_Creation_Kit{
             add_action('admin_print_footer_scripts', array($this, 'wck_single_metabox_errors_display') );
         }
 
-		/* hook to add a side metabox with the Syncronize translation button */
-		add_action('add_meta_boxes', array( &$this, 'wck_add_sync_translation_metabox' ) );
-		
-		/* ajax hook the syncronization function */
-		add_action("wp_ajax_wck_sync_translation", array( &$this, 'wck_sync_translation_ajax' ) );
-		
 		/* eache metabox executes the actions so this marks when they were executed at least once */
 		$wck_did_actions = true;
 	}
@@ -382,6 +376,12 @@ class Wordpress_Creation_Kit{
 			<ul class="mb-list-entry-fields">
 				<?php
 				$element_id = 0;
+
+				/* the values posted before a failed save, kept by wck_single_metabox_redirect_if_errors() */
+				$posted_values = false;
+				if( $this->args['single'] == true && !empty( $_GET['wckerrorfields'] ) )
+					$posted_values = get_transient( 'wck_posted_values_' . get_current_user_id() );
+
 				if( !empty( $fields ) ){
 					foreach( $fields as $details ){
 						
@@ -392,8 +392,7 @@ class Wordpress_Creation_Kit{
                         if( $this->args['single'] == true ) {
                             $value = null;
                             /* see if we have any posted values */
-                            if( !empty( $_GET['postedvalues'] ) ){
-                                $posted_values = json_decode( sanitize_text_field( urldecode( base64_decode( $_GET['postedvalues'] ) ) ) , true); //phpcs:ignore  WordPress.Security.ValidatedSanitizedInput.InputNotSanitized --we sanitize with our own function
+                            if( is_array( $posted_values ) ){
 								if( !empty( $posted_values[$meta][Wordpress_Creation_Kit::wck_generate_slug( $details['title'], $details )] ) )
                                 	$value = $posted_values[$meta][Wordpress_Creation_Kit::wck_generate_slug( $details['title'], $details )];
                             }
@@ -850,23 +849,18 @@ class Wordpress_Creation_Kit{
 		// Meta is post related
 		if( $context == 'post_meta' ) {
 
-			if( !is_user_logged_in() )
+			$current_post = empty( $id ) ? null : get_post( $id );
+
+			if( !is_user_logged_in() || empty( $current_post ) )
 				$return = false;
 
-			// Current user must be able to edit posts
-			elseif( !current_user_can( 'edit_posts' ) )
+			// edit_post falls back to edit_others_posts for unregistered post types, like the WCK settings ones for non-admins
+			elseif( !get_post_type_object( $current_post->post_type ) )
 				$return = false;
 
-			// If the user can't edit others posts the current post must be his/hers
-			elseif( !current_user_can( 'edit_others_posts' ) ) {
-
-				$current_post = get_post( $id );
-				$current_user = wp_get_current_user();
-
-				if( $current_user->ID != $current_post->post_author )
-					$return = false;
-
-			}
+			// Goes through map_meta_cap, so the post type's capabilities, the author and the post status all count
+			elseif( !current_user_can( 'edit_post', $current_post->ID ) )
+				$return = false;
 
 		}
 
@@ -876,6 +870,48 @@ class Wordpress_Creation_Kit{
 		else
 			return array( 'error' => __( 'You are not allowed to do this.', 'wck' ), 'errorfields' => '' );
 
+	}
+
+	/* Checks that the current user can modify data and that the request is for this box */
+	function wck_verify_request( $meta, $id ) {
+
+		$can_modify = self::wck_verify_user_capabilities( $this->args['context'], $meta, $id );
+		if( true !== $can_modify )
+			return $can_modify;
+
+		// Nested repeaters send the meta as {meta_name}-wcknested-{parent entry index}
+		$meta_pattern = '/^' . preg_quote( $this->args['meta_name'], '/' ) . ( empty( $this->args['nested'] ) ? '' : '(-wcknested-\d+)?' ) . '$/D';
+
+		if( preg_match( $meta_pattern, $meta ) && ( $this->args['context'] != 'post_meta' || $this->wck_box_is_on_post( $id ) ) )
+			return true;
+
+		return array( 'error' => __( 'You are not allowed to do this.', 'wck' ), 'errorfields' => '' );
+	}
+
+	/* Checks that this box is added to the post, the same way wck_add_metabox() decides it */
+	function wck_box_is_on_post( $id ) {
+
+		$post_types = (array) apply_filters( 'wck_filter_add_meta_box_screens', (array) $this->args['post_type'] );
+
+		// Boxes limited to a page template are added to pages
+		if( $this->args['page_template'] != '' )
+			$post_types[] = 'page';
+
+		if( in_array( get_post_type( $id ), $post_types, true ) )
+			return true;
+
+		// Boxes limited to post IDs are added to those posts whatever their type
+		return $this->args['post_id'] != '' && in_array( (int) $id, array_map( 'intval', explode( ',', $this->args['post_id'] ) ), true );
+	}
+
+	/* Keeps only the values of this box's fields. With unserialize on, every value key becomes a post meta name */
+	function wck_filter_field_values( $values ) {
+
+		$field_slugs = array();
+		foreach( $this->args['meta_array'] as $field )
+			$field_slugs[ Wordpress_Creation_Kit::wck_generate_slug( $field['title'], $field ) ] = true;
+
+		return array_intersect_key( $values, $field_slugs );
 	}
 
 
@@ -898,7 +934,7 @@ class Wordpress_Creation_Kit{
 		}
 
 		// Security checks
-		if( true !== ( $error = self::wck_verify_user_capabilities( $this->args['context'], $meta, $id ) ) ) {
+		if( true !== ( $error = $this->wck_verify_request( $meta, $id ) ) ) {
 			header( 'Content-type: application/json' );
 			die( json_encode( $error ) );
 		}
@@ -911,8 +947,10 @@ class Wordpress_Creation_Kit{
 			header( 'Content-type: application/json' );
 			die( json_encode( $errors ) );
 		}
-			
-		
+
+		/* only after the required test, which also reads extra keys such as the CFC "Overwrite Existing" checkbox */
+		$values = $this->wck_filter_field_values( $values );
+
 		if( $this->args['context'] == 'post_meta' )
 			$results = get_post_meta($id, $meta, true);
 		else if ( $this->args['context'] == 'option' )
@@ -1002,7 +1040,7 @@ class Wordpress_Creation_Kit{
 		}
 
 		// Security checks
-		if( true !== ( $error = self::wck_verify_user_capabilities( $this->args['context'], $meta, $id ) ) ) {
+		if( true !== ( $error = $this->wck_verify_request( $meta, $id ) ) ) {
 			header( 'Content-type: application/json' );
 			die( json_encode( $error ) );
 		}
@@ -1016,7 +1054,10 @@ class Wordpress_Creation_Kit{
 			header( 'Content-type: application/json' );
 			die( json_encode( $errors ) );
 		}
-		
+
+		/* only after the required test, which also reads extra keys such as the CFC "Overwrite Existing" checkbox */
+		$values = $this->wck_filter_field_values( $values );
+
 		if( $this->args['context'] == 'post_meta' )
 			$results = get_post_meta($id, $meta, true);
 		else if ( $this->args['context'] == 'option' )
@@ -1116,6 +1157,12 @@ class Wordpress_Creation_Kit{
 		$id = isset( $_POST['id'] ) ? absint($_POST['id']) : '';
 		$element_id = isset( $_POST['element_id'] ) ? absint( $_POST['element_id'] ) : '';
 		
+		// Security checks
+		if( true !== ( $error = self::wck_verify_user_capabilities( $this->args['context'], $meta, $id ) ) ) {
+			header( 'Content-type: application/json' );
+			die( json_encode( $error ) );
+		}
+
 		echo self::mb_update_form($this->args['meta_array'], $meta, $id, $element_id); //phpcs:ignore  WordPress.Security.EscapeOutput.OutputNotEscaped --escaped inside the function
 		
 		do_action( 'wck_after_adding_form', $meta, $id, $element_id );
@@ -1142,7 +1189,7 @@ class Wordpress_Creation_Kit{
 
 
 		// Security checks
-		if( true !== ( $error = self::wck_verify_user_capabilities( $this->args['context'], $meta, $id ) ) ) {
+		if( true !== ( $error = $this->wck_verify_request( $meta, $id ) ) ) {
 			header( 'Content-type: application/json' );
 			die( json_encode( $error ) );
 		}
@@ -1261,7 +1308,7 @@ class Wordpress_Creation_Kit{
 			$elements_id = array();
 
 		// Security checks
-		if( true !== ( $error = self::wck_verify_user_capabilities( $this->args['context'], $meta, $id ) ) ) {
+		if( true !== ( $error = $this->wck_verify_request( $meta, $id ) ) ) {
 			header( 'Content-type: application/json' );
 			die( json_encode( $error ) );
 		}
@@ -1470,8 +1517,11 @@ class Wordpress_Creation_Kit{
                 $error_messages .= $wck_single_forms_error['error'];
                 $error_fields .= implode( ',', $wck_single_forms_error['errorfields'] ).',';
             }
-            if( isset( $_SERVER["HTTP_REFERER"] ) )
-                wp_safe_redirect(add_query_arg(array('wckerrormessages' => base64_encode(urlencode($error_messages)), 'wckerrorfields' => base64_encode(urlencode($error_fields)), 'postedvalues' => base64_encode(urlencode(json_encode($wck_single_forms_posted_values)))), esc_url_raw($_SERVER["HTTP_REFERER"])));
+            if( isset( $_SERVER["HTTP_REFERER"] ) ) {
+                /* keep the posted values on the server so the form shows them again after the redirect */
+                set_transient( 'wck_posted_values_' . get_current_user_id(), $wck_single_forms_posted_values, MINUTE_IN_SECONDS );
+                wp_safe_redirect(add_query_arg(array('wckerrormessages' => base64_encode(urlencode($error_messages)), 'wckerrorfields' => base64_encode(urlencode($error_fields))), esc_url_raw($_SERVER["HTTP_REFERER"])));
+            }
             exit;
 
         }
@@ -1507,148 +1557,6 @@ class Wordpress_Creation_Kit{
             echo '<script type="text/javascript">alert("'. str_replace( '%0A', '\n', esc_js( urldecode( base64_decode(  sanitize_text_field( $_GET['wckerrormessages'] ) ) ) ) ) .'")</script>'; //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped --it is escaped
         }
     }
-	
-	/* WPML Compatibility */
-	
-	/**
-	 * Function that ads the side metabox with the Syncronize translation button. 
-	 * The meta box is only added if the lang attribute  is set and 
-	 * if any of the custom fields has the 'wckwpml' prefix.
-	 */
-	function wck_add_sync_translation_metabox(){
-		global $post;
-
-        if( isset( $_GET['lang'] ) && !empty( $post ) ){
-			
-			$has_wck_with_unserialize_fields = false;
-			$custom_field_keys = get_post_custom_keys( $post->ID );
-			if( !empty( $custom_field_keys ) ){
-				foreach( $custom_field_keys as $custom_field_key ){
-					$custom_field_key = explode( '_', $custom_field_key );
-					if( $custom_field_key[0] == 'wckwpml' ){
-						$has_wck_with_unserialize_fields = true;
-						break;
-					}
-				}
-			}
-			
-			if($has_wck_with_unserialize_fields){
-				add_meta_box( 'wck_sync_translation', __( 'Syncronize WCK', 'wck' ), array( &$this, 'wck_add_sync_box' ), $post->post_type, 'side', 'low' );
-			}
-			
-		}			
-	}
-
-	/**
-	 * Callback for the add_meta_box function that ads the "Syncronize WCK Translation" button.
-	 */
-	function wck_add_sync_box(){
-		global $post;
-		?>	
-		<span id="wck_sync" class="button" onclick="wckSyncTranslation(<?php echo esc_js( $post->ID ); ?>)"><?php esc_html_e( 'Syncronize WCK Translation', 'wck' ) ?></span>
-		<?php 
-	}
-
-
-
-	/**
-	 * Function that recreates the serialized metas from the individual meta fields.
-	 */
-	function wck_sync_translation_ajax(){		
-			if( !empty( $_POST['id'] ) ) 
-				$post_id = absint( $_POST['id'] );
-			else 
-				$post_id = '';
-			
-			/* get all the custom fields keys for the post */
-			$custom_field_keys = (array)get_post_custom_keys( $post_id );	
-			
-			/* initialize an array that will hold all the arrays for all the wck boxes */
-			$wck_array = array();		
-			
-			/* go through all the custom fields and if it is a custom field created automaticaly for the translation add it to the  $wck_array array*/
-			if( !empty( $custom_field_keys ) ){
-				foreach( $custom_field_keys as $cf ){
-					
-					$cf_name_array = explode( '_', $cf );
-					
-					/* a custom field added for the translation will have this form
-						'wckwpml_{meta name}_{field name}_{entry position}_{field position}'
-					*/
-					if( count( $cf_name_array ) >= 5 ){
-						
-						$cf_name = implode( '_', array_slice( $cf_name_array, 1, -3 ) );
-						
-						if( $cf_name_array[0] == 'wckwpml' ){
-							
-							$wck_key = $cf_name_array[ count($cf_name_array) -3 ];
-							$wck_position = $cf_name_array[ count($cf_name_array) -2 ];
-							$wck_field_position = $cf_name_array[ count($cf_name_array) -1 ];					
-							
-							/* "$wck_position - 1" is required because fields in wck by default start at 0 and the additional
-							translation fields start at 1 */
-							$wck_array[$cf_name][$wck_position - 1][$wck_field_position][$wck_key] = get_post_meta($post_id,$cf,true);
-							
-						}
-					}
-				}
-			}
-			
-			
-			
-			if( !empty( $wck_array ) ){
-				/* sort the array so that the entry order and fields order are synced */
-				self::deep_ksort( $wck_array );
-				
-				/* remove the field position level in the array because it was added just so we could keep the field 
-				order in place */
-				$wck_array = self::wck_reconstruct_array($wck_array);						
-				
-				/* add the translated meta to the post */
-				foreach( $wck_array as $wck_key => $wck_meta ){					
-					update_post_meta( $post_id, $wck_key, $wck_meta );					
-				}							
-				echo('syncsuccess');
-			}
-		
-		exit;
-	}
-
-	/**
-	 * Function that deep sorts a multy array by numeric key
-	 */ 
-	function deep_ksort(&$arr) {
-		ksort($arr);
-		if( !empty( $arr ) ){
-			foreach ($arr as &$a) {
-				if (is_array($a) && !empty($a)) {
-					self::deep_ksort($a);
-				}
-			}
-		}
-	}
-
-	/**
-	 * Function that removes the field position level 
-	 */ 
-	function wck_reconstruct_array($wck_array){	
-		if( !empty( $wck_array ) ){
-			foreach( $wck_array as $wck_array_key => $wck_meta ){	
-				if( !empty( $wck_meta ) ){
-					foreach( $wck_meta as $wck_meta_key => $wck_entry ){
-						if( !empty( $wck_entry ) ){
-							foreach( $wck_entry as $wck_entry_key => $wck_field ){
-								$wck_array[$wck_array_key][$wck_meta_key][key($wck_field)] = current($wck_field);
-								unset($wck_array[$wck_array_key][$wck_meta_key][$wck_entry_key]);					
-							}
-						}
-					}
-				}
-			}
-		}
-		return $wck_array;
-	}
-	
 	
 	static function wck_get_meta_boxes( $screen = null ){
 		global $wp_meta_boxes, $wck_objects;	
@@ -1690,6 +1598,21 @@ class Wordpress_Creation_Kit{
 		    $slug = rawurldecode( sanitize_title_with_dashes( remove_accents( $string ) ) );
 
         return $slug;
+	}
+
+	/**
+	 * Checks that a map marker is a "lat,lng" pair of numbers, the format the map script saves
+	 *
+	 * @param mixed $marker
+	 * @return bool
+	 */
+	static function wck_is_map_marker( $marker ){
+		if( !is_string( $marker ) )
+			return false;
+
+		$coordinates = explode( ',', $marker );
+
+		return count( $coordinates ) == 2 && is_numeric( $coordinates[0] ) && is_numeric( $coordinates[1] );
 	}
 
 	/**

@@ -147,7 +147,9 @@ if ( ! class_exists( 'Mega_Menu_Menu_Item_Manager' ) ) :
 				return;
 			}
 
-			$submitted_settings = isset( $_POST['settings'] ) ? $_POST['settings'] : [];
+			// Unslashed here, slashed once for update_post_meta() below (which unslashes), so that saving one tab doesn't
+			// strip backslashes from the item's other, already saved settings (e.g. an HTML replacement)
+			$submitted_settings = isset( $_POST['settings'] ) ? wp_unslash( $_POST['settings'] ) : [];
 
 			$menu_item_id = absint( $_POST['menu_item_id'] );
 
@@ -175,7 +177,7 @@ if ( ! class_exists( 'Mega_Menu_Menu_Item_Manager' ) ) :
 
 				}
 
-				update_post_meta( $menu_item_id, '_megamenu', $submitted_settings );
+				update_post_meta( $menu_item_id, '_megamenu', wp_slash( $submitted_settings ) );
 
 				do_action( 'megamenu_save_menu_item_settings', $menu_item_id );
 

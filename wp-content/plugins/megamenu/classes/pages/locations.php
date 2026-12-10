@@ -144,7 +144,7 @@ if ( ! class_exists( 'Mega_Menu_Locations' ) ) :
 			wp_die( -1, 403 );
 		}
 
-		$location_to_delete = isset( $_GET['location'] ) ? sanitize_key( wp_unslash( $_GET['location'] ) ) : '';
+		$location_to_delete = isset( $_GET['location'] ) ? max_mega_menu_sanitize_location( wp_unslash( $_GET['location'] ) ) : '';
 
 			$this->remove_saved_custom_menu_location( $location_to_delete );
 			$this->fire_after_menu_location_deleted();
@@ -202,7 +202,7 @@ if ( ! class_exists( 'Mega_Menu_Locations' ) ) :
 				wp_send_json_error();
 			}
 
-			$location = isset( $_POST['location'] ) ? sanitize_key( wp_unslash( $_POST['location'] ) ) : '';
+			$location = isset( $_POST['location'] ) ? max_mega_menu_sanitize_location( wp_unslash( $_POST['location'] ) ) : '';
 
 			if ( ! $location || strpos( $location, 'max_mega_menu_' ) === false ) {
 				wp_send_json_error();
@@ -349,7 +349,7 @@ if ( ! class_exists( 'Mega_Menu_Locations' ) ) :
 				wp_send_json_error();
 			}
 
-			$location = isset( $_POST['location'] ) ? sanitize_key( wp_unslash( $_POST['location'] ) ) : '';
+			$location = isset( $_POST['location'] ) ? max_mega_menu_sanitize_location( wp_unslash( $_POST['location'] ) ) : '';
 
 			if ( ! $location ) {
 				wp_send_json_error();
@@ -700,7 +700,7 @@ if ( ! class_exists( 'Mega_Menu_Locations' ) ) :
 			$highlight_new_location = '';
 
 			if ( isset( $_GET['location'] ) ) {
-				$loc = sanitize_key( wp_unslash( $_GET['location'] ) );
+				$loc = max_mega_menu_sanitize_location( wp_unslash( $_GET['location'] ) );
 				// After creating a location, highlight the card — do not auto-open the settings dialog.
 				if ( isset( $_GET['location_added'] ) && 'true' === $_GET['location_added'] ) {
 					$highlight_new_location = $loc;
