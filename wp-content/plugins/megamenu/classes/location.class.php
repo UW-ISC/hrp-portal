@@ -607,6 +607,7 @@ if ( ! class_exists( 'Mega_Menu_Location' ) ) :
 					'data-mobile-direction'      => 'vertical',
 					'data-hover-intent-timeout'  => $hover_intent_timeout,
 					'data-hover-intent-interval' => $hover_intent_interval,
+					'data-mobile-label'          => strlen( (string) $this->title ) ? $this->title : __( 'Menu', 'megamenu' ),
 				],
 				$menu_id,
 				$this->settings,

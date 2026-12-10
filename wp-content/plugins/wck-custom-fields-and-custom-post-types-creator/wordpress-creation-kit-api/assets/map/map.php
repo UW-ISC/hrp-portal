@@ -146,11 +146,15 @@ function wck_get_map_output( $field, $args ) {
         $return .= '<input style="left: -99999px" type="text" id="' . Wordpress_Creation_Kit::wck_generate_slug( $field['title'], $field ) . '-search-box" class="wppb-map-search-box" placeholder="' . __( 'Search Location', 'profile-builder' ) . '" />';
 
     // Map container
-    $return .= '<div id="' . Wordpress_Creation_Kit::wck_generate_slug( $field['title'], $field ) . '" class="wck-map-container" style="height: ' . $field['map_height'] . 'px;" data-editable="' . ( $args['editable'] ? 1 : 0 ) . '" data-default-zoom="' . ( !empty( $field['map_default_zoom'] ) ? (int)$field['map_default_zoom'] : 16 ) . '" data-default-lat="' . $field['map_default_latitude'] . '" data-default-lng="' . $field['map_default_longitude'] . '" ' . $args['extra_attr'] . '></div>';
+    $return .= '<div id="' . Wordpress_Creation_Kit::wck_generate_slug( $field['title'], $field ) . '" class="wck-map-container" style="height: ' . esc_attr( $field['map_height'] ) . 'px;" data-editable="' . ( $args['editable'] ? 1 : 0 ) . '" data-default-zoom="' . ( !empty( $field['map_default_zoom'] ) ? (int)$field['map_default_zoom'] : 16 ) . '" data-default-lat="' . esc_attr( $field['map_default_latitude'] ) . '" data-default-lng="' . esc_attr( $field['map_default_longitude'] ) . '" ' . $args['extra_attr'] . '></div>';
 
     if( !empty( $args['markers'] ) ) {
-        foreach( $args['markers'] as $marker )
-            $return .= '<input name="' . ( $args['editable'] ? Wordpress_Creation_Kit::wck_generate_slug( $field['title'], $field ) : '' ) . '" type="hidden" class="wck-map-marker" value="' . $marker . '" />';
+        foreach( $args['markers'] as $marker ) {
+            if( !Wordpress_Creation_Kit::wck_is_map_marker( $marker ) )
+                continue;
+
+            $return .= '<input name="' . ( $args['editable'] ? Wordpress_Creation_Kit::wck_generate_slug( $field['title'], $field ) : '' ) . '" type="hidden" class="wck-map-marker" value="' . esc_attr( $marker ) . '" />';
+        }
     }
 
     if( !empty( $args['wrapper'] ) )

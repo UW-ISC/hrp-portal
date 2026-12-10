@@ -240,6 +240,17 @@ function showUpdateFormMeta(value, id, element_id, nonce){
 		
 		
 		jQuery.post( wckAjaxurl ,  { action:"wck_show_update"+meta, meta:value, id:id, element_id:element_id, _ajax_nonce:nonce}, function(response) {	
+				if( response.error ){
+					jQuery('#container_'+value).parent().css('opacity','1');
+					jQuery('#mb-ajax-loading').remove();
+
+					if( jQuery( '#container_' + value + " tbody" ).hasClass('ui-sortable') )
+						jQuery( '#container_' + value + " tbody" ).sortable("enable");
+
+					alert( response.error );
+					return;
+				}
+
 				//jQuery('#container_'+value+' #element_'+element_id).append(response);
 				jQuery(response).insertAfter('#container_'+value+' > tbody > #element_'+element_id);
 				
@@ -369,14 +380,6 @@ function updateMeta(value, id, element_id, nonce){
 				}, 1000);
 
 			}
-		});	
-}
-
-/* function syncs the translation */
-function wckSyncTranslation(id){
-	jQuery.post( wckAjaxurl ,  { action:"wck_sync_translation", id:id}, function(response) {			
-			if( response == 'syncsuccess' )
-				window.location.reload();			
 		});	
 }
 

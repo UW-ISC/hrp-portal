@@ -4,6 +4,27 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // disable direct access
 }
 
+if ( ! function_exists( 'max_mega_menu_sanitize_location' ) ) {
+	/**
+	 * Sanitize a theme location identifier read from user input.
+	 *
+	 * Behaves like sanitize_key() but preserves case: themes may register mixed case
+	 * locations (e.g. "MegaMenu"), and register_nav_menus() / get_nav_menu_locations()
+	 * keep the original case, so lowercasing the value breaks the lookup.
+	 *
+	 * @since  3.10.11
+	 * @param  mixed $location Raw location identifier.
+	 * @return string
+	 */
+	function max_mega_menu_sanitize_location( $location ) {
+		if ( ! is_scalar( $location ) ) {
+			return '';
+		}
+
+		return preg_replace( '/[^A-Za-z0-9_\-]/', '', (string) $location );
+	}
+}
+
 if ( ! function_exists( 'mmm_get_theme_id_for_location' ) ) {
 	/**
 	 * Get the menu theme ID for a specific location.

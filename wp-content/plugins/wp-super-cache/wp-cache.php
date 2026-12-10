@@ -3,7 +3,7 @@
  * Plugin Name: WP Super Cache
  * Plugin URI: https://wordpress.org/plugins/wp-super-cache/
  * Description: Very fast caching plugin for WordPress.
- * Version: 3.1.5
+ * Version: 3.1.7
  * Author: Automattic
  * Author URI: https://automattic.com/
  * License: GPL2+
@@ -41,6 +41,7 @@ require_once __DIR__ . '/inc/preload.php';
 require_once __DIR__ . '/inc/lifecycle.php';
 require_once __DIR__ . '/inc/admin-notices.php';
 require_once __DIR__ . '/inc/admin-ui.php';
+require_once __DIR__ . '/inc/wpml.php';
 
 // Plugin activation/deactivation/uninstall hooks must be registered from the
 // main plugin file so __FILE__ resolves to wp-cache.php; the handlers live in

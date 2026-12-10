@@ -3,7 +3,7 @@ Contributors: megamenu
 Tags: menu, responsive menu, mega menu, navigation, mobile menu
 Requires at least: 6.2
 Tested up to: 7.1
-Stable tag: 3.10.8
+Stable tag: 3.10.10
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -131,6 +131,21 @@ See https://www.megamenu.com for more screenshots
 5. Back end: Use the theme editor to change the appearance of your menus
 
 == Changelog ==
+
+= 3.10.11 =
+
+* Security: Fix a cross site scripting (XSS) vulnerability. The "Mobile Force Width" and "Panel Width" selectors were read from the menu's data attributes and passed to jQuery, which could create HTML elements from them. They are now only ever used to look up existing elements on the page
+* Fix: Menu locations registered with capital letters (e.g. "MegaMenu") showed "Could not load location settings" when opening their settings, and did not render in the Bricks, Breakdance and Divi Max Mega Menu elements
+* Fix: Mega menu grid - reducing a row's columns below the width of a column inside it caused the column to overflow the sub menu on the front end. Columns are now limited to the width of their row
+* Fix: Mega menu grid - reducing a row's columns now shrinks any column that is wider than the row, and a column can no longer be expanded beyond the row's width
+* Fix: Mega menu grid - columns that do not fit onto a single line now wrap onto the next line in the menu item settings, matching the front end
+* Fix: Mega menu grid - "Hide on desktop" had no effect on a column unless "Hide on mobile" had also been saved for that column
+* Fix: Accessibility - the off canvas mobile menu (role="dialog") had no accessible name. It is now labelled with the menu location's name
+
+= 3.10.10 =
+
+* Fix: Menu item settings - HTML typed into a code editor (e.g. Max Mega Menu Pro's HTML replacement) was not saved by the footer Save button, which also stayed disabled while typing
+* Fix: Saving a tab in the menu item settings no longer strips backslashes from the item's other saved settings (e.g. an HTML replacement)
 
 = 3.10.9 =
 

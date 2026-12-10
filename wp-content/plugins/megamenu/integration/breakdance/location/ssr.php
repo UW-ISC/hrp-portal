@@ -3,7 +3,7 @@
  * @var array $propertiesData
  */
 
-$location = sanitize_key( $propertiesData['content']['menu']['location'] ?? '' );
+$location = max_mega_menu_sanitize_location( $propertiesData['content']['menu']['location'] ?? '' );
 
 if ( ! $location ) {
 	echo '<p class="maxmegamenu-breakdance-placeholder">'

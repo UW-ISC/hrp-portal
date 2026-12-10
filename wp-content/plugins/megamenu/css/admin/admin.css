@@ -1842,7 +1842,7 @@ body.maxmegamenu-admin.nav-menus-php .megamenu-menu-item-dialog .megamenu_outer_
 body.maxmegamenu-admin.nav-menus-php .megamenu-menu-item-dialog .megamenu_outer_wrap.megamenu-dialog-rail .megamenu_content.mega_menu #megamenu-grid .mega-row .mega-row-cols {
   display: flex;
   flex-direction: row;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: flex-start;
   width: 100%;
   min-width: 0;
@@ -1856,7 +1856,7 @@ body.maxmegamenu-admin.nav-menus-php .megamenu-menu-item-dialog .megamenu_outer_
 }
 body.maxmegamenu-admin.nav-menus-php .megamenu-menu-item-dialog .megamenu_outer_wrap.megamenu-dialog-rail .megamenu_content.mega_menu #megamenu-grid .mega-row .mega-row-cols > .mega-col {
   flex: 0 0 auto;
-  width: calc((100% - 8px * var(--mega-cols-gap-slots, 0)) * var(--span, 1) / var(--row-tracks, 12));
+  width: calc((100% - 8px * (var(--row-tracks, 12) - 1)) * var(--span, 1) / var(--row-tracks, 12) + 8px * (var(--span, 1) - 1));
   min-width: 0;
   box-sizing: border-box;
   transition: width 0.35s ease;
