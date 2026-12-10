@@ -3,7 +3,7 @@
  * Plugin Name: Max Mega Menu
  * Plugin URI:  https://www.megamenu.com
  * Description: An easy to use mega menu plugin. Written the WordPress way.
- * Version:     3.10.9
+ * Version:     3.10.11
  * Requires PHP: 7.4
  * Author:      megamenu.com
  * Author URI:  https://www.megamenu.com
@@ -36,7 +36,7 @@ if ( ! class_exists( 'Mega_Menu' ) ) :
 		 *
 		 * @var string
 		 */
-		public $version = '3.10.9';
+		public $version = '3.10.11';
 
 
 		/**
@@ -842,15 +842,17 @@ if ( ! class_exists( 'Mega_Menu' ) ) :
 								$styles[] = "--columns:" . $row_columns;
 
 								if ( isset( $col_data['meta']['span'] ) ) {
-									$classes[] = "menu-columns-{$col_data['meta']['span']}-of-{$row_columns}";
-									$styles[] = "--span:" . $col_data['meta']['span'];
+									// clamp the span so a column can never be wider than its row (row columns may be reduced after columns are added).
+									$col_span  = min( absint( $col_data['meta']['span'] ), absint( $row_columns ) );
+									$classes[] = "menu-columns-{$col_span}-of-{$row_columns}";
+									$styles[]  = "--span:" . $col_span;
 								}
 
 								if ( isset( $col_data['meta']['hide-on-mobile'] ) && 'true' === $col_data['meta']['hide-on-mobile'] ) {
 									$classes[] = 'hide-on-mobile';
 								}
 
-								if ( isset( $col_data['meta']['hide-on-mobile'] ) && 'true' === $col_data['meta']['hide-on-desktop'] ) {
+								if ( isset( $col_data['meta']['hide-on-desktop'] ) && 'true' === $col_data['meta']['hide-on-desktop'] ) {
 									$classes[] = 'hide-on-desktop';
 								}
 

@@ -423,8 +423,6 @@
 <?php __("Delete this item", "wck"); ?>
 <?php __("Please enter a value for the required field ", "wck"); ?>
 <?php __("You are not allowed to do this.", "wck"); ?>
-<?php __("Syncronize WCK", "wck"); ?>
-<?php __("Syncronize WCK Translation", "wck"); ?>
 <?php __("In order for the map field to work it will need a Google Maps API key. Please insert your API key <a href=\"%s\">here</a>.", "wck"); ?>
 <?php __("Search Location", "wck"); ?>
 <?php __("Upload ", "wck"); ?>
@@ -451,6 +449,7 @@
 <?php __("Back to login.", "wck"); ?>
 <?php __("Password Confirm:", "wck"); ?>
 <?php __("Update", "wck"); ?>
+<?php __("User registration is currently not allowed.", "wck"); ?>
 <?php __("This username is already registered, please choose another one.", "wck"); ?>
 <?php __("This username is invalid because it uses illegal characters. Please enter a valid username.", "wck"); ?>
 <?php __("Please enter a username.", "wck"); ?>

@@ -45,7 +45,7 @@ add_action( 'rest_api_init', function () {
 				return current_user_can( apply_filters( 'megamenu_options_capability', 'edit_theme_options' ) );
 			},
 			'callback'            => function ( WP_REST_Request $request ) {
-				$location = sanitize_key( $request->get_param( 'location' ) );
+				$location = max_mega_menu_sanitize_location( $request->get_param( 'location' ) );
 
 				if ( ! $location ) {
 					return new WP_REST_Response( [ 'html' => '' ], 200 );
