@@ -1464,7 +1464,7 @@ class WdtIvyFormsIntegration
                             $value = $entry['id'] ?? '';
                             break;
                         case 'dateCreated':
-                            $value = $entry['dateCreated'] ?? '';
+                            $value = self::entryDateToSiteTime((string)($entry['dateCreated'] ?? ''));
                             break;
                         case 'formId':
                             $value = $entry['formId'] ?? '';
@@ -1473,19 +1473,20 @@ class WdtIvyFormsIntegration
                             $value = $entry['userId'] ?? '';
                             break;
                         case 'ipAddress':
-                            $value = $entry['ipAddress'] ?? '';
-                            break;
                         case 'userAgent':
-                            $value = $entry['userAgent'] ?? '';
+                        case 'status':
+                            // Plain text, never markup: User agent and Source URL are raw visitor request headers,
+                            // and string cells only go through wp_kses_post().
+                            $value = esc_html((string)($entry[$key] ?? ''));
                             break;
                         case 'sourceURL':
-                            $value = $entry['sourceURL'] ?? '';
+                            // A browser Referer is always http(s). Anything else is a forged header, and a link
+                            // column would make e.g. tel: or mailto: clickable (esc_url() only drops javascript:).
+                            $sourceUrl = trim((string)($entry['sourceURL'] ?? ''));
+                            $value = preg_match('#^https?://#i', $sourceUrl) ? esc_html($sourceUrl) : '';
                             break;
                         case 'starred':
                             $value = !empty($entry['starred']) ? 'Yes' : 'No';
-                            break;
-                        case 'status':
-                            $value = $entry['status'] ?? '';
                             break;
                     }
                     $tableArrayEntry[$origHeaders[$key]] = $value;
@@ -1864,18 +1865,38 @@ class WdtIvyFormsIntegration
         list($left, $right) = array_pad(explode('|', $columnSearch, 2), 2, '');
 
         if ($left !== '') {
-            $criteria['filters']['dateCreatedMin'] = self::formatColumnFilterDateTime(
+            $criteria['filters']['dateCreatedMin'] = self::siteTimeToEntryDate(self::formatColumnFilterDateTime(
                 $left,
                 in_array($filterType, ['datetime', 'datetime-range'], true)
-            );
+            ));
         }
         if ($right !== '') {
-            $criteria['filters']['dateCreatedMax'] = self::formatColumnFilterDateTime(
+            $criteria['filters']['dateCreatedMax'] = self::siteTimeToEntryDate(self::formatColumnFilterDateTime(
                 $right,
                 in_array($filterType, ['datetime', 'datetime-range'], true),
                 true
-            );
+            ));
         }
+    }
+
+    /**
+     * IvyForms stores the entry creation time in UTC; the table shows it in the site timezone.
+     *
+     * @param string $value
+     * @return string
+     */
+    private static function entryDateToSiteTime(string $value): string
+    {
+        return preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $value) ? get_date_from_gmt($value) : $value;
+    }
+
+    /**
+     * @param string $value Site-timezone filter bound.
+     * @return string
+     */
+    private static function siteTimeToEntryDate(string $value): string
+    {
+        return preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $value) ? get_gmt_from_date($value) : $value;
     }
 
     /**
@@ -3116,7 +3137,9 @@ class WdtIvyFormsIntegration
             $finfo = finfo_open(FILEINFO_MIME_TYPE);
             if ($finfo) {
                 $probeMime = finfo_buffer($finfo, $binary, FILEINFO_MIME_TYPE);
-                finfo_close($finfo);
+                if (PHP_VERSION_ID < 80100) {
+                    finfo_close($finfo);
+                }
                 if (is_string($probeMime) && $probeMime !== '') {
                     $probeNorm = self::normalizeSignatureImageMime($probeMime);
                     if (strpos($probeNorm, 'image/') === 0) {
@@ -3366,6 +3389,12 @@ class WdtIvyFormsIntegration
     }
 
     /**
+     * Most icons a rating marker may render. A marker is plain cell text, so a visitor can
+     * type one into any form field or send it as the User-Agent.
+     */
+    private const RATING_ICONS_MAX = 100;
+
+    /**
      * Convert a rating marker to star-based HTML output.
      */
     private static function renderRatingPlaceholder($marker): string {
@@ -3376,6 +3405,10 @@ class WdtIvyFormsIntegration
         $rating = (float)$matches[1];
         $maxRating = (float)$matches[2];
         $icon = $matches[3];
+
+        if ($maxRating > self::RATING_ICONS_MAX) {
+            return $marker;
+        }
 
         if ($maxRating <= 0) {
             $maxRating = 5.0;

@@ -3,8 +3,8 @@
  *
 */
 :root {
-    --wpdt-inter-google-font: 'Inter', sens-serif;
-    --wpdt-roboto-google-font: 'Roboto', sens-serif;
+    --wpdt-inter-google-font: 'Inter', sans-serif;
+    --wpdt-roboto-google-font: 'Roboto', sans-serif;
 }
 
 @font-face {

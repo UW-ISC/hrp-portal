@@ -4,17 +4,17 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit3958e1477185f27b175bae46a3f81726
+class ComposerStaticInit21c014caffdc93b092022fae647033d3
 {
     public static $prefixLengthsPsr4 = array (
-        'W' => 
+        'W' =>
         array (
             'WPDataTables\\' => 13,
         ),
     );
 
     public static $prefixDirsPsr4 = array (
-        'WPDataTables\\' => 
+        'WPDataTables\\' =>
         array (
             0 => __DIR__ . '/../..' . '/src',
         ),
@@ -67,9 +67,9 @@ class ComposerStaticInit3958e1477185f27b175bae46a3f81726
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit3958e1477185f27b175bae46a3f81726::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit3958e1477185f27b175bae46a3f81726::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit3958e1477185f27b175bae46a3f81726::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit21c014caffdc93b092022fae647033d3::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit21c014caffdc93b092022fae647033d3::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit21c014caffdc93b092022fae647033d3::$classMap;
 
         }, null, ClassLoader::class);
     }

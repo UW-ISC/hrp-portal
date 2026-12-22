@@ -122,6 +122,9 @@
                             <option value="raspberry-cream"><?php esc_html_e('Raspberry Cream', 'wpdatatables'); ?></option>
                             <option value="mojito"><?php esc_html_e('Mojito', 'wpdatatables'); ?></option>
                             <option value="dark-mojito"><?php esc_html_e('Dark Mojito', 'wpdatatables'); ?></option>
+                            <option value="prism"><?php esc_html_e('Prism', 'wpdatatables'); ?></option>
+                            <option value="aurora"><?php esc_html_e('Aurora', 'wpdatatables'); ?></option>
+                            <option value="editorial"><?php esc_html_e('Editorial', 'wpdatatables'); ?></option>
                         </select>
                     </div>
                 </div>

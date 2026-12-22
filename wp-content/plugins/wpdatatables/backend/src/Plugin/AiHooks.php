@@ -178,7 +178,7 @@ class AiHooks
                 'wdt-ai-table-generator',
                 WDT_ROOT_URL . 'assets/js/ai/wdt-ai-table-generator.js',
                 ['jquery', 'wdt-ai', 'wdt-common'],
-                WDT_CURRENT_VERSION,
+                WDT_CURRENT_VERSION . '-tabella-handoff-1',
                 true
             );
 

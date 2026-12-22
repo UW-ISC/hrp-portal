@@ -1,7 +1,7 @@
 <?php defined('ABSPATH') or die('Access denied.'); ?>
 <div class="row">
     <div class="col-sm-12 wpdt-chart-message">
-        <img src="<?php echo WDT_ROOT_URL; ?>assets/img/chart_end.svg" alt="">
+        <?php if (isset($_GET['wdt_ui']) && $_GET['wdt_ui'] === 'preview') { include WDT_TEMPLATE_PATH.'admin/tabella/wizard-art.inc.php'; } else { ?><img src="<?php echo WDT_ROOT_URL; ?>assets/img/chart_end.svg" alt=""><?php } ?>
         <h4 class="m-t-0"><?php esc_html_e('Your chart is ready!', 'wpdatatables'); ?></h4>
     </div>
 </div>

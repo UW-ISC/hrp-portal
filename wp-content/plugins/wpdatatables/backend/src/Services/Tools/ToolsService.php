@@ -27,9 +27,9 @@ use WPDataTables\Services\Permissions\TableRowActionPermissionsChecker;
  */
 class ToolsService
 {
-public static function applyPlaceholders($string)
+public static function applyPlaceholders($string, $vendor = null)
     {
-        return HttpClient::applyPlaceholders($string);
+        return HttpClient::applyPlaceholders($string, $vendor);
     }
 public static function checkCurrentUsersActionsPermissions($tableData, $mySqlTableName, $columnsData, $id, $action)
     {
@@ -69,6 +69,11 @@ public static function checkCurrentUsersActionsPermissions($tableData, $mySqlTab
     public static function detectCSVDelimiter($csv_url)
     {
         return DataImportHelper::detectCSVDelimiter($csv_url);
+    }
+
+    public static function normalizeImportedNumber($value, $numberFormat, $isFloat = true)
+    {
+        return DataImportHelper::normalizeImportedNumber($value, $numberFormat, $isFloat);
     }
 
     public static function detectColumnDataTypes($rawDataArr, $headerArr)

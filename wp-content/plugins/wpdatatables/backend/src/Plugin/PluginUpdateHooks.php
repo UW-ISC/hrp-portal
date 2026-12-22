@@ -46,6 +46,10 @@ class PluginUpdateHooks
         if (empty($transient->checked)) {
             return $transient;
         }
+        // WordPress refreshes this transient right after deleting the plugin, when its classes can no longer be loaded.
+        if (!file_exists(WDT_ROOT_PATH . 'wpdatatables.php')) {
+            return $transient;
+        }
 
         $updateData = get_transient('wdt_update_data');
         $currentTime = time();

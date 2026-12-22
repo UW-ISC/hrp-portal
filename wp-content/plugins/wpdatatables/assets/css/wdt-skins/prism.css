@@ -1,0 +1,1333 @@
+/*
+ * wpDataTables modern standard-table structure — Prism defaults, Aurora and Editorial opt-in palettes.
+ * Original styling. Native markup, renderers and controls retain ownership; original masks replace decorative glyphs.
+ * Table colors intentionally omit !important so configured/conditional styles win.
+ */
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) {
+    --wdt-prism-surface: #ffffff;
+    --wdt-prism-field: #f3f6fc;
+    --wdt-prism-ink: #24344e;
+    --wdt-prism-muted: #61718a;
+    --wdt-prism-border: #dce4ef;
+    --wdt-prism-accent: #5558bb;
+    --wdt-prism-accent-hover: #45479e;
+    --wdt-prism-soft: #eef0fc;
+    --wdt-prism-cyan: #0b7885;
+    --wdt-prism-cyan-soft: #e8f5f7;
+    --wdt-prism-row-hover: #f2f6ff;
+    --wdt-prism-row-selected: #e9effc;
+    --wdt-prism-danger: #ac344d;
+    --wdt-prism-danger-soft: #fff0f3;
+    --wdt-prism-radius: 10px;
+    --wdt-prism-shadow: 0 10px 30px #243d6510;
+    --wdt-prism-row-alternate: #fbfcff;
+    --wdt-prism-filter-background: linear-gradient(120deg, #f4f7ff, #f1fafb);
+    --wdt-prism-hover-border: #c0c6e9;
+    --wdt-prism-danger-border: #efc6cf;
+    --wdt-prism-handle-shadow: 0 2px 5px #223e6220;
+    --wdt-prism-hover-shadow: 0 2px 6px #5558bb12;
+    --wdt-prism-popover-shadow: 0 8px 24px #243d6520;
+    --wdt-prism-menu-shadow: 0 12px 28px #243d6520;
+    --wdt-prism-modal-shadow: 0 24px 72px #20314b38;
+    --wdt-prism-focus-shadow: 0 0 0 3px #5558bb14;
+    /* Original 24 px line-icon drawings; semantic names can be reused by later skins. */
+    --wdt-line-icon-add: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%205v14M5%2012h14%22%2F%3E%3C%2Fsvg%3E");
+    --wdt-line-icon-edit: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m15%205%204%204M5%2019l4-1L20%207a2.8%202.8%200%200%200-4-4L5%2014l-1%206%206-1%22%2F%3E%3C%2Fsvg%3E");
+    --wdt-line-icon-delete: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%207h16M9%207V4h6v3M7%207l1%2013h8l1-13M10%2011v5M14%2011v5%22%2F%3E%3C%2Fsvg%3E");
+    --wdt-line-icon-copy: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%228%22%20y%3D%228%22%20width%3D%2212%22%20height%3D%2213%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M16%208V5a2%202%200%200%200-2-2H5a2%202%200%200%200-2%202v10a2%202%200%200%200%202%202h3%22%2F%3E%3C%2Fsvg%3E");
+    --wdt-line-icon-columns: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%224%22%20width%3D%2218%22%20height%3D%2216%22%20rx%3D%222.5%22%2F%3E%3Cpath%20d%3D%22M9%204v16M15%204v16%22%2F%3E%3C%2Fsvg%3E");
+    --wdt-line-icon-print: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7%208V3h10v5M7%2017H4V9h16v8h-3M7%2014h10v7H7zM17%2011h.01%22%2F%3E%3C%2Fsvg%3E");
+    --wdt-line-icon-export: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%2015V3m-4%204%204-4%204%204M5%2013v6a2%202%200%200%200%202%202h10a2%202%200%200%200%202-2v-6%22%2F%3E%3C%2Fsvg%3E");
+    --wdt-line-icon-sheet: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14%203H5v18h14V8l-5-5v5h5M8%2012h8M8%2016h8M12%2010v8%22%2F%3E%3C%2Fsvg%3E");
+    --wdt-line-icon-file: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14%203H5v18h14V8l-5-5v5h5M8%2012h7M8%2016h7%22%2F%3E%3C%2Fsvg%3E");
+    --wdt-line-icon-pdf: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14%203H5v18h14V8l-5-5v5h5M8%2016l3-5%202%206%203-3%22%2F%3E%3C%2Fsvg%3E");
+    --wdt-line-icon-filter: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%205h18l-7%208v6l-4%202v-8L3%205Z%22%2F%3E%3C%2Fsvg%3E");
+    --wdt-line-icon-clear: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%205h16l-6%207v6l-4%202v-8L3%205Zm13%2010%205%205m0-5-5%205%22%2F%3E%3C%2Fsvg%3E");
+    --wdt-line-icon-check: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m5%2012%204%204L19%206%22%2F%3E%3C%2Fsvg%3E");
+    --wdt-line-icon-check-square: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2218%22%20height%3D%2218%22%20rx%3D%224%22%2F%3E%3Cpath%20d%3D%22m7%2012%203%203%207-7%22%2F%3E%3C%2Fsvg%3E");
+    --wdt-line-icon-square: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2218%22%20height%3D%2218%22%20rx%3D%224%22%2F%3E%3C%2Fsvg%3E");
+    --wdt-line-icon-close: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6%206%2012%2012M6%2018%2018%206%22%2F%3E%3C%2Fsvg%3E");
+    --wdt-line-icon-left: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m14%205-7%207%207%207%22%2F%3E%3C%2Fsvg%3E");
+    --wdt-line-icon-right: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m10%205%207%207-7%207%22%2F%3E%3C%2Fsvg%3E");
+    --wdt-line-icon-down: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m5%209%207%207%207-7%22%2F%3E%3C%2Fsvg%3E");
+    --wdt-line-icon-first: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%205v14M17%205l-7%207%207%207%22%2F%3E%3C%2Fsvg%3E");
+    --wdt-line-icon-last: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M19%205v14M7%205l7%207-7%207%22%2F%3E%3C%2Fsvg%3E");
+    --wdt-line-icon-search: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2210.5%22%20cy%3D%2210.5%22%20r%3D%226.5%22%2F%3E%3Cpath%20d%3D%22m16%2016%204.5%204.5%22%2F%3E%3C%2Fsvg%3E");
+    color-scheme: light;
+}
+
+/* Surface only: no overflow clipping or width changes to the table/scroll wrappers. */
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper {
+    color: var(--wdt-prism-ink);
+    font-size: 14px;
+    line-height: 1.5;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) > .wpDataTablesWrapper {
+    background: var(--wdt-prism-surface);
+    border: 1px solid var(--wdt-prism-border);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: var(--wdt-prism-shadow);
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTableContainer {
+    background: transparent;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper table.wpDataTable:not(.wpdtSimpleTable) {
+    border: 0;
+    color: var(--wdt-prism-ink);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 16px;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper table.wpDataTable:not(.wpdtSimpleTable) > thead > tr > th {
+    background: var(--wdt-prism-field);
+    color: var(--wdt-prism-muted);
+    border: 0;
+    border-bottom: 1px solid var(--wdt-prism-border);
+    padding: 13px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    vertical-align: middle;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper table.wpDataTable:not(.wpdtSimpleTable) > tbody > tr > td,
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper table.wpDataTable:not(.wpdtSimpleTable) > tfoot > tr > td {
+    border: 0;
+    border-bottom: 1px solid var(--wdt-prism-border);
+    padding: 15px 16px;
+    background: var(--wdt-prism-surface);
+    vertical-align: middle;
+    transition: background-color 150ms ease;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper table.wpDataTable:not(.wpdtSimpleTable) > tbody > tr.odd > td {
+    background: var(--wdt-prism-row-alternate);
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper table.wpDataTable:not(.wpdtSimpleTable) > tbody > tr:hover > td,
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper table.wpDataTable:not(.wpdtSimpleTable) > tbody > tr:hover > td.sorting_1 {
+    background: var(--wdt-prism-row-hover);
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper table.wpDataTable:not(.wpdtSimpleTable) > tbody > tr.selected > td,
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper table.wpDataTable:not(.wpdtSimpleTable) > tbody > tr.selected:hover > td {
+    background: var(--wdt-prism-row-selected);
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper table.wpDataTable:not(.wpdtSimpleTable) > tfoot > tr > :is(td, th) {
+    background: var(--wdt-prism-field);
+    border-top: 1px solid var(--wdt-prism-border);
+    font-weight: 600;
+    padding: 13px 16px;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper :is(.numdata, .dataTables_info, .paginate_button) {
+    font-variant-numeric: tabular-nums;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper table.wpDataTable > thead > tr > :is(.sorting, .sorting_asc, .sorting_desc) {
+    cursor: pointer;
+    background-image: none;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper table.wpDataTable > thead > tr > :is(.sorting:hover, .sorting_asc, .sorting_desc) {
+    color: var(--wdt-prism-accent);
+    background-color: var(--wdt-prism-soft);
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper table.wpDataTable > thead > tr > :is(.sorting, .sorting_asc, .sorting_desc)::after {
+    content: "";
+    display: inline-block;
+    position: static;
+    width: 0;
+    height: 0;
+    margin-inline-start: 8px;
+    border: 4px solid transparent;
+    border-top-width: 0;
+    border-bottom-color: currentColor;
+    vertical-align: 2px;
+    opacity: .45;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper table.wpDataTable > thead > tr > .sorting_desc::after {
+    border-top-width: 4px;
+    border-top-color: currentColor;
+    border-bottom-width: 0;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper table.wpDataTable > thead > tr > :is(.sorting_asc, .sorting_desc)::after {
+    opacity: 1;
+}
+
+/* Search, length and advanced filters. Preserve native float/position ownership. */
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper :is(.dataTables_filter, .dataTables_length) {
+    color: var(--wdt-prism-muted);
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper :is(.dataTables_filter, .dataTables_length) label {
+    font: inherit;
+    color: inherit;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_filter label {
+    position: relative;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_filter input[type="search"] {
+    width: 240px;
+    max-width: 100%;
+    margin-inline-start: 8px;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_filter .wdt-search-icon {
+    color: var(--wdt-prism-muted);
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper :is(input.form-control, input[type="search"], input[type="text"], select.form-control),
+.wpDataTablesFilter:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(input.form-control, select.form-control),
+#wdt-filter-widget :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(input.form-control, select.form-control),
+.wpdt-c :is(#wdt-frontend-modal, #wdt-delete-modal):is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(input.form-control, select.form-control, textarea.form-control) {
+    box-sizing: border-box;
+    min-height: 40px;
+    height: 40px !important; /* Native filter height is important in the shared bundle. */
+    padding: 9px 12px;
+    border: 1px solid var(--wdt-prism-border);
+    border-radius: var(--wdt-prism-radius);
+    background: var(--wdt-prism-field);
+    color: var(--wdt-prism-ink);
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 20px;
+    box-shadow: none;
+    transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper textarea.form-control,
+.wpdt-c #wdt-frontend-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) textarea.form-control {
+    min-height: 110px;
+    height: auto !important;
+    resize: vertical;
+}
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(input.form-control, input[type="search"], textarea.form-control)::placeholder {
+    color: var(--wdt-prism-muted);
+    opacity: .85;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_length .bootstrap-select.length_menu {
+    height: 40px;
+    min-width: 78px;
+    padding: 0;
+    margin: 0 6px;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .bootstrap-select > .dropdown-toggle,
+.wpDataTablesFilter:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .bootstrap-select > .dropdown-toggle,
+#wdt-filter-widget :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .bootstrap-select > .dropdown-toggle,
+.wpdt-c #wdt-frontend-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .bootstrap-select > .dropdown-toggle {
+    min-height: 40px;
+    height: 40px !important;
+    padding: 9px 30px 9px 12px;
+    border: 1px solid var(--wdt-prism-border);
+    border-radius: var(--wdt-prism-radius);
+    background: var(--wdt-prism-field);
+    color: var(--wdt-prism-ink);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 20px;
+    box-shadow: none;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .bootstrap-select .filter-option,
+.wpDataTablesFilter:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .bootstrap-select .filter-option,
+.wpdt-c #wdt-frontend-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .bootstrap-select .filter-option {
+    margin: 0;
+    font-family: inherit;
+    color: inherit;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesFilter,
+.wpDataTablesFilter:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) {
+    line-height: 1.5;
+    border: 1px solid var(--wdt-prism-border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 20px;
+    background: var(--wdt-prism-filter-background);
+    color: var(--wdt-prism-ink);
+}
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTableFilterSection > label {
+    color: var(--wdt-prism-muted);
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+#wdt-filter-widget :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTableFilterSection {
+    width: 100%;
+    margin: 0 0 16px;
+}
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(.wdt-checkbox-filter.btn, .wdt-clear-filters-button, .wdt-clear-filters-widget-button, .wdt-pf-search-filters-button) {
+    min-height: 40px;
+    height: auto !important;
+    padding: 9px 12px;
+    border: 1px solid var(--wdt-prism-border);
+    border-radius: var(--wdt-prism-radius);
+    background: var(--wdt-prism-surface);
+    color: var(--wdt-prism-accent);
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 20px;
+    box-shadow: none;
+    text-transform: none;
+}
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(.wdt_checkbox_option, .checkbox, .radio) label {
+    color: var(--wdt-prism-ink);
+    font-family: inherit;
+    font-size: 13px;
+}
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(input[type="checkbox"], input[type="radio"]) {
+    accent-color: var(--wdt-prism-accent);
+}
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .checkbox .input-helper::before {
+    border-color: var(--wdt-prism-muted);
+    border-radius: 4px;
+}
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .checkbox input:checked + .input-helper::before {
+    background: var(--wdt-prism-accent);
+    border-color: var(--wdt-prism-accent);
+}
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .checkbox input:checked + .input-helper::after {
+    border-color: var(--wdt-prism-surface);
+}
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .noUi-target {
+    background: var(--wdt-prism-field);
+    border-color: var(--wdt-prism-border);
+    box-shadow: none;
+}
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .noUi-connect {
+    background: var(--wdt-prism-cyan);
+}
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .noUi-handle {
+    background: var(--wdt-prism-surface);
+    border: 2px solid var(--wdt-prism-cyan);
+    border-radius: 6px;
+    box-shadow: var(--wdt-prism-handle-shadow);
+}
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .noUi-tooltip {
+    background: var(--wdt-prism-surface);
+    border-color: var(--wdt-prism-border);
+    border-radius: 6px;
+    color: var(--wdt-prism-ink);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTableFilterSection .wdt-filter-number-range-slider {
+    display: block;
+    padding-top: 12px;
+}
+
+/* UIKit forces an underline-only select and Bootstrap forces blue sliders.
+ * These scoped important declarations replace those static legacy colors, not
+ * table-cell formatting or customer per-table styles. */
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .bootstrap-select > .dropdown-toggle.btn-default {
+    background: var(--wdt-prism-field) !important;
+    border-bottom: 1px solid var(--wdt-prism-border) !important;
+}
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .bootstrap-select.wdt-select-filter > .dropdown-toggle .filter-option {
+    position: static;
+    top: auto;
+    left: auto;
+    height: auto;
+    padding: 0;
+    margin: 0;
+    text-align: start;
+}
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .noUi-target .noUi-connect {
+    background: var(--wdt-prism-accent) !important;
+}
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .noUi-target .noUi-handle:is(.noUi-handle-lower, .noUi-handle-upper) {
+    background-color: var(--wdt-prism-surface) !important;
+}
+
+/* Outside filters use one responsive field grid, independent of legacy floats. */
+.wpDataTablesFilter:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTableFilterBox {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    gap: 20px 24px;
+    align-items: start;
+}
+.wpDataTablesFilter:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTableFilterBox::before,
+.wpDataTablesFilter:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTableFilterBox::after { display: none; }
+.wpDataTablesFilter:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTableFilterBox .wpDataTableFilterSection:not(#wdt-clear-filters-button-block):not(#wdt-pf-search-filters-button-block) {
+    float: none;
+    width: auto;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+}
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTableFilterSection > label {
+    display: block;
+    line-height: 18px;
+    margin: 0 0 10px;
+}
+.wpDataTablesFilter:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTableFilterBox #wdt-clear-filters-button-block {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    padding: 0;
+    min-height: 0;
+    margin: 0;
+}
+.wpDataTablesFilter:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTableFilterBox .wdt-filter-number-range:not(.wdt-filter-number-range-slider) {
+    display: flex;
+    gap: 8px;
+}
+.wpDataTablesFilter:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTableFilterBox .wdt-filter-number-range:not(.wdt-filter-number-range-slider) > input {
+    width: 0 !important;
+    min-width: 0;
+    flex: 1 1 0;
+    margin: 0;
+}
+.wpDataTablesFilter:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTableFilterBox .wdt-checkbox-filter.btn { width: 100%; }
+.wpDataTablesFilter:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTableFilterBox .wdt_checkbox_option { margin: 0 0 8px; }
+.wpDataTablesFilter:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTableFilterBox .wdt_checkbox_option label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 24px;
+    padding: 0;
+    margin: 0;
+    line-height: 20px;
+}
+.wpDataTablesFilter:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTableFilterBox .wdt_checkbox_option input[type="checkbox"] {
+    position: static;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    flex: 0 0 16px;
+}
+.wpDataTablesFilter:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTableFilterBox .wdt-filter-number-range-slider {
+    padding: 28px 10px 8px;
+}
+.wpDataTablesFilter:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTableFilterBox #wdt-number-range-slider.noUi-target {
+    height: 6px;
+    margin: 0 !important;
+    border: 0;
+    border-radius: 999px;
+    background: var(--wdt-prism-border);
+}
+.wpDataTablesFilter:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTableFilterBox .noUi-connect { background: var(--wdt-prism-accent); }
+.wpDataTablesFilter:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTableFilterBox .noUi-horizontal .noUi-handle {
+    width: 18px;
+    height: 18px;
+    top: -6px;
+    right: -9px;
+    border: 2px solid var(--wdt-prism-accent);
+    border-radius: 50%;
+    background: var(--wdt-prism-surface);
+}
+.wpDataTablesFilter:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTableFilterBox .noUi-handle::before,
+.wpDataTablesFilter:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTableFilterBox .noUi-handle::after { display: none; }
+.wpDataTablesFilter:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTableFilterBox .noUi-tooltip {
+    padding: 1px 6px;
+    line-height: 18px;
+    bottom: 130%;
+}
+
+/* Table Tools. Text labels and native icon pseudo-elements remain intact. */
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper :is(.dt-buttons, .DTTT_container) {
+    margin-bottom: 16px;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dt-buttons .DTTT_button_spacer {
+    display: none;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper :is(button.DTTT_button, a.DTTT_button, div.DTTT_button),
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesPopover.editTools :is(button.DTTT_button, a.DTTT_button) {
+    box-sizing: border-box;
+    min-height: 40px;
+    height: auto;
+    padding: 9px 13px;
+    margin: 0 6px 6px 0;
+    border: 1px solid var(--wdt-prism-border);
+    border-radius: var(--wdt-prism-radius);
+    background: var(--wdt-prism-surface);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 20px;
+    text-decoration: none;
+    text-transform: none;
+    text-shadow: none;
+    box-shadow: none;
+    transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+/* Legacy editTools forces white text with !important, unlike toolbar buttons.
+ * Keep the override on this skin's row-action popover, including native icons. */
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesPopover.editTools :is(button.DTTT_button, a.DTTT_button) {
+    color: var(--wdt-prism-accent) !important;
+}
+/* Match legacy TableTools specificity, allowing customer overrides to stay stronger. */
+:where(:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial)) :is(button.DTTT_button, a.DTTT_button, div.DTTT_button) {
+    color: var(--wdt-prism-accent) !important;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper :is(.DTTT_button, .wdt-checkbox-filter.btn)::before,
+#wdt-filter-widget :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wdt-checkbox-filter.btn::before {
+    font-family: wpDataTablesIcons !important;
+    font-style: normal;
+    font-weight: 400;
+    color: inherit;
+    vertical-align: middle;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper :is(button.DTTT_button, a.DTTT_button, div.DTTT_button):not(.disabled):not(:disabled):not([aria-disabled="true"]):hover {
+    border-color: var(--wdt-prism-hover-border);
+    background: var(--wdt-prism-soft);
+    box-shadow: var(--wdt-prism-hover-shadow);
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .DTTT_button.buttons-selected {
+    background: var(--wdt-prism-soft);
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesPopover {
+    background: var(--wdt-prism-surface);
+    border: 1px solid var(--wdt-prism-border);
+    border-radius: 12px;
+    padding: 8px;
+    color: var(--wdt-prism-ink);
+    box-shadow: var(--wdt-prism-popover-shadow);
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesPopover::before {
+    border-top-color: var(--wdt-prism-border);
+}
+.dt-button-collection:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial),
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .dropdown-menu,
+.bootstrap-select:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .dropdown-menu {
+    padding: 6px;
+    border: 1px solid var(--wdt-prism-border);
+    border-radius: 12px;
+    background: var(--wdt-prism-surface);
+    color: var(--wdt-prism-ink);
+    box-shadow: var(--wdt-prism-menu-shadow);
+}
+/* Compact native TableTools collections; long column names can still grow. */
+.dt-button-collection:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) {
+    width: max-content;
+    min-width: 148px;
+    max-width: min(320px, calc(100vw - 24px));
+    text-align: left;
+}
+.dt-button-collection:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) button.dt-button {
+    width: 100%;
+    text-align: left;
+    white-space: normal;
+}
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .dropdown-menu.inner {
+    border: 0;
+    box-shadow: none;
+}
+/* The shared Bootstrap theme positions menus at top:-1px. Restore select semantics
+ * only for this skin, leaving native portalled-container coordinates unchanged. */
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .bootstrap-select > .dropdown-menu:not(.inner),
+.wpDataTablesFilter:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .bootstrap-select > .dropdown-menu:not(.inner),
+.wpdt-c .modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .bootstrap-select > .dropdown-menu:not(.inner) {
+    top: calc(100% + 6px);
+    bottom: auto;
+    margin-top: 0;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .bootstrap-select.dropup > .dropdown-menu:not(.inner),
+.wpDataTablesFilter:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .bootstrap-select.dropup > .dropdown-menu:not(.inner),
+.wpdt-c .modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .bootstrap-select.dropup > .dropdown-menu:not(.inner) {
+    top: auto;
+    bottom: calc(100% + 6px);
+}
+.bs-container:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) > .dropdown-menu:not(.inner) {
+    top: 6px;
+    bottom: auto;
+    margin-top: 0;
+}
+.bs-container:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial).dropup > .dropdown-menu:not(.inner) {
+    top: auto;
+    bottom: 6px;
+}
+.dt-button-collection:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .dt-button,
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .dropdown-menu > li > a,
+.bootstrap-select:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .dropdown-menu > li > a {
+    display: block;
+    min-height: 36px;
+    padding: 8px 12px;
+    margin: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--wdt-prism-ink) !important;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 20px;
+    text-shadow: none;
+    text-decoration: none;
+    box-shadow: none;
+}
+.dt-button-collection:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .dt-button:not(.disabled):not(:disabled):hover,
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .dropdown-menu > li:not(.disabled) > a:hover,
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .dropdown-menu > li.selected > a,
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .dropdown-menu > li.active > a,
+.dt-button-collection:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .dt-button.active {
+    background: var(--wdt-prism-soft);
+    color: var(--wdt-prism-accent) !important;
+}
+
+/* In-place calendars inherit ownership; portalled calendars must be marked by their owner. */
+:is(:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .bootstrap-datetimepicker-widget, .bootstrap-datetimepicker-widget:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial)) {
+    border: 1px solid var(--wdt-prism-border);
+    border-radius: 12px;
+    background: var(--wdt-prism-surface);
+    color: var(--wdt-prism-ink);
+    padding: 8px;
+    box-shadow: var(--wdt-prism-menu-shadow);
+    font-family: inherit;
+    font-size: 13px;
+}
+:is(:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .bootstrap-datetimepicker-widget, .bootstrap-datetimepicker-widget:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial)) table :is(td, th) {
+    border-radius: 7px;
+    color: var(--wdt-prism-ink);
+}
+:is(:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .bootstrap-datetimepicker-widget, .bootstrap-datetimepicker-widget:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial)) table :is(td.day, th.picker-switch, th.prev, th.next, td span):not(.disabled):hover {
+    background: var(--wdt-prism-soft);
+}
+:is(:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .bootstrap-datetimepicker-widget, .bootstrap-datetimepicker-widget:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial)) table :is(td.active, td span.active) {
+    background: var(--wdt-prism-accent);
+    color: var(--wdt-prism-surface);
+    text-shadow: none;
+}
+:is(:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .bootstrap-datetimepicker-widget, .bootstrap-datetimepicker-widget:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial)) table :is(td.disabled, td.old, td.new, th.disabled) {
+    color: var(--wdt-prism-muted);
+    opacity: .55;
+}
+:is(:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .bootstrap-datetimepicker-widget, .bootstrap-datetimepicker-widget:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial)) table td.today::before {
+    border-bottom-color: var(--wdt-prism-accent);
+}
+
+/* Native datetimepicker decoration has its own strong blue/white theme (and
+ * important heading/active text). Override that decoration only on owned
+ * calendars; don't affect unrelated datepickers or table color settings. */
+.bootstrap-datetimepicker-widget.wdt-datetimepicker-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .datepicker table thead tr th {
+    color: var(--wdt-prism-ink) !important; /* Native headings force white. */
+    background: var(--wdt-prism-field);
+    text-shadow: none;
+}
+.bootstrap-datetimepicker-widget.wdt-datetimepicker-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .datepicker table thead tr:first-child th {
+    background: var(--wdt-prism-field);
+    padding: 10px 0;
+}
+.bootstrap-datetimepicker-widget.wdt-datetimepicker-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .datepicker table thead tr:first-child th.picker-switch {
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: none;
+}
+.bootstrap-datetimepicker-widget.wdt-datetimepicker-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .datepicker table thead tr:last-child:not(:only-child),
+.bootstrap-datetimepicker-widget.wdt-datetimepicker-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .datepicker table thead tr:last-child:not(:only-child) th {
+    background: var(--wdt-prism-field);
+}
+.bootstrap-datetimepicker-widget.wdt-datetimepicker-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .datepicker table thead tr:first-child th:hover {
+    background: var(--wdt-prism-soft);
+}
+.bootstrap-datetimepicker-widget.wdt-datetimepicker-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .datepicker table td.day,
+.bootstrap-datetimepicker-widget.wdt-datetimepicker-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .datepicker table td.today {
+    color: var(--wdt-prism-ink);
+}
+.bootstrap-datetimepicker-widget.wdt-datetimepicker-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .datepicker table td.day:is(.old, .new, .disabled),
+.bootstrap-datetimepicker-widget.wdt-datetimepicker-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) table :is(span.disabled, th.disabled) {
+    color: var(--wdt-prism-muted);
+    opacity: .65;
+}
+.bootstrap-datetimepicker-widget.wdt-datetimepicker-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .datepicker table td:not(.today):not(.active):not(.disabled):hover::before,
+.bootstrap-datetimepicker-widget.wdt-datetimepicker-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .datepicker table td.today::before {
+    background: var(--wdt-prism-soft);
+}
+.bootstrap-datetimepicker-widget.wdt-datetimepicker-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .datepicker table td.active {
+    color: var(--wdt-prism-surface) !important; /* Native selected dates force white. */
+    opacity: 1;
+}
+.bootstrap-datetimepicker-widget.wdt-datetimepicker-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .datepicker table td.active::before {
+    background: var(--wdt-prism-accent);
+}
+.bootstrap-datetimepicker-widget.wdt-datetimepicker-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(.datepicker-months, .datepicker-years, .datepicker-decades, .timepicker-minutes, .timepicker-hours) table td span {
+    color: var(--wdt-prism-ink);
+    background: transparent;
+    border-radius: 7px;
+}
+.bootstrap-datetimepicker-widget.wdt-datetimepicker-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(.datepicker-months, .datepicker-years, .datepicker-decades, .timepicker-minutes, .timepicker-hours) table td span:not(.active):not(.disabled):hover {
+    background: var(--wdt-prism-soft);
+}
+.bootstrap-datetimepicker-widget.wdt-datetimepicker-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(.datepicker-months, .datepicker-years, .datepicker-decades, .timepicker-minutes, .timepicker-hours) table td span.active {
+    background: var(--wdt-prism-accent);
+    color: var(--wdt-prism-surface);
+}
+.bootstrap-datetimepicker-widget.wdt-datetimepicker-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) a[data-action] {
+    color: var(--wdt-prism-accent);
+}
+.bootstrap-datetimepicker-widget.wdt-datetimepicker-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .timepicker-picker table tbody tr + tr:not(:last-child),
+.bootstrap-datetimepicker-widget.wdt-datetimepicker-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .timepicker-picker table tbody tr + tr:not(:last-child) td {
+    background: var(--wdt-prism-field);
+    color: var(--wdt-prism-ink);
+}
+.bootstrap-datetimepicker-widget.wdt-datetimepicker-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .timepicker-picker .btn {
+    background: var(--wdt-prism-surface);
+    color: var(--wdt-prism-accent);
+}
+.bootstrap-datetimepicker-widget.wdt-datetimepicker-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .timepicker-picker .btn:hover {
+    background: var(--wdt-prism-soft);
+    color: var(--wdt-prism-accent);
+}
+
+/* Native time-only widgets can put tr directly under table (without tbody).
+ * The bundled Bootstrap theme forces the value row blue/white with important
+ * declarations; match that row for both DOM forms and both owned skins. */
+.bootstrap-datetimepicker-widget.wdt-datetimepicker-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .timepicker .timepicker-picker .table-condensed tr:nth-child(2) td {
+    background: var(--wdt-prism-field) !important;
+    color: var(--wdt-prism-ink) !important;
+}
+.bootstrap-datetimepicker-widget.wdt-datetimepicker-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .timepicker .timepicker-picker .table-condensed tr:nth-child(2) td button.btn:hover {
+    background: var(--wdt-prism-soft) !important;
+    color: var(--wdt-prism-accent);
+}
+
+/* Native pagination positions and page counts remain unchanged. */
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_info {
+    color: var(--wdt-prism-muted);
+    font-size: 12px;
+    padding-top: 10px;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_paginate {
+    font-family: inherit;
+    font-size: 13px;
+    margin-top: 4px;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_paginate .paginate_button {
+    box-sizing: border-box;
+    min-width: 36px;
+    min-height: 36px;
+    height: auto;
+    padding: 8px 11px;
+    margin: 0 2px 4px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--wdt-prism-muted);
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 18px;
+    text-indent: 0;
+    text-shadow: none;
+    text-decoration: none;
+    box-shadow: none;
+    transition: background-color 150ms ease, color 150ms ease;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_paginate .paginate_button::before {
+    display: none;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_paginate .paginate_button:is(.first, .previous, .next, .last)::before {
+    display: inline-block;
+    position: static;
+    margin: 0 4px;
+    padding: 0;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 18px;
+    color: inherit;
+    text-indent: 0;
+    vertical-align: baseline;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_paginate .paginate_button.first::before { content: "«"; }
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_paginate .paginate_button.previous::before { content: "‹"; }
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_paginate .paginate_button.next::before { content: "›"; }
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_paginate .paginate_button.last::before { content: "»"; }
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_paginate .paginate_button:not(.disabled):hover {
+    background: var(--wdt-prism-field);
+    color: var(--wdt-prism-ink);
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_paginate .paginate_button.current,
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_paginate .paginate_button.current:hover {
+    background: var(--wdt-prism-soft);
+    color: var(--wdt-prism-accent);
+    font-weight: 600;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_paginate .ellipsis {
+    color: var(--wdt-prism-muted);
+    padding: 0 5px;
+}
+
+/* Responsive details keep native dimensions and expand/collapse behavior. */
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper table.has-columns-hidden .responsiveExpander {
+    color: var(--wdt-prism-cyan);
+    background: var(--wdt-prism-cyan-soft);
+    border-color: var(--wdt-prism-border);
+    box-shadow: none;
+    opacity: .8;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper table.has-columns-hidden .responsiveExpander:hover {
+    opacity: 1;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper table.wpDataTable > tbody > tr:is(.child, .row-detail) > td {
+    background: var(--wdt-prism-field);
+    color: var(--wdt-prism-ink);
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dtr-details > li {
+    border-bottom-color: var(--wdt-prism-border);
+    padding: 10px 0;
+}
+
+/* Use a CSS chevron instead of the legacy bitmap sprite, which can disappear
+ * on dark surfaces. Native detail-show state remains the source of truth. */
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper table.has-columns-hidden span.responsiveExpander {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: 7px;
+    margin-inline-end: 8px;
+    vertical-align: middle;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper table.has-columns-hidden span.responsiveExpander::after {
+    content: "";
+    display: block;
+    box-sizing: border-box;
+    width: 7px;
+    height: 7px;
+    margin: 0 2px 0 0;
+    background: none;
+    border: 0;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 150ms ease;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper table.has-columns-hidden tr.detail-show span.responsiveExpander::after {
+    transform: rotate(45deg);
+    margin: -2px 0 0;
+}
+
+/* Shared modal is styled only while its native owner marks a modern skin. */
+.wpdt-c :is(#wdt-frontend-modal, #wdt-delete-modal):is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) {
+    /* Admin preview modal rules consume these tokens with !important. Keep the
+     * owned dialog readable within either admin theme without escalating
+     * element overrides or changing surrounding/legacy dialogs. */
+    --wdt-color-surface: var(--wdt-prism-surface);
+    --wdt-color-field: var(--wdt-prism-field);
+    --wdt-color-text: var(--wdt-prism-ink);
+    --wdt-color-muted: var(--wdt-prism-muted);
+    --wdt-color-border: var(--wdt-prism-border);
+    --wdt-color-action: var(--wdt-prism-accent);
+}
+.wpdt-c .modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial).fade .modal-dialog {
+    transform: translateY(-6px);
+    transition: transform 180ms ease-out;
+}
+.wpdt-c .modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial).in .modal-dialog {
+    transform: translateY(0);
+}
+.wpdt-c :is(#wdt-frontend-modal, #wdt-delete-modal):is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .modal-content {
+    background: var(--wdt-prism-surface);
+    color: var(--wdt-prism-ink);
+    border: 1px solid var(--wdt-prism-border);
+    border-radius: 18px;
+    box-shadow: var(--wdt-prism-modal-shadow);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+}
+.wpdt-c :is(#wdt-frontend-modal, #wdt-delete-modal):is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .modal-header {
+    background: transparent;
+    padding: 24px 26px 18px;
+    border-bottom: 1px solid var(--wdt-prism-border);
+    border-radius: 18px 18px 0 0;
+}
+.wpdt-c :is(#wdt-frontend-modal, #wdt-delete-modal):is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .modal-title {
+    color: var(--wdt-prism-ink);
+    font-family: inherit;
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -.025em;
+}
+.wpdt-c :is(#wdt-frontend-modal, #wdt-delete-modal):is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .modal-body {
+    padding: 22px 26px;
+    color: var(--wdt-prism-ink);
+}
+.wpdt-c :is(#wdt-frontend-modal, #wdt-delete-modal):is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .modal-header .close {
+    background: var(--wdt-prism-field);
+    color: var(--wdt-prism-muted);
+    border: 0;
+    border-radius: 8px;
+    padding: 4px 9px;
+    opacity: 1;
+    text-shadow: none;
+}
+.wpdt-c #wdt-frontend-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wdt-edit-dialog-fields-block {
+    margin: 0;
+}
+.wpdt-c #wdt-frontend-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wdt-edit-dialog-fields-block > .form-group {
+    padding: 0;
+    margin: 0 0 18px;
+}
+.wpdt-c #wdt-frontend-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wdt-edit-dialog-fields-block > .form-group > :is(.control-label, .col-sm-9) {
+    width: 100%;
+    float: none;
+    padding: 0;
+    text-align: start;
+}
+.wpdt-c #wdt-frontend-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wdt-edit-dialog-fields-block .control-label {
+    color: var(--wdt-prism-muted);
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    white-space: normal;
+}
+.wpdt-c :is(#wdt-frontend-modal, #wdt-delete-modal):is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .modal-footer {
+    padding: 18px 26px;
+    border-top: 1px solid var(--wdt-prism-border);
+    border-radius: 0 0 18px 18px;
+    background: var(--wdt-prism-field);
+}
+.wpdt-c :is(#wdt-frontend-modal, #wdt-delete-modal):is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .modal-footer hr {
+    display: none;
+}
+.wpdt-c #wdt-frontend-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wdt-edit-dialog-button-block {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+.wpdt-c :is(#wdt-frontend-modal, #wdt-delete-modal):is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .modal-footer .btn {
+    position: static;
+    float: none;
+    min-height: 40px;
+    height: auto;
+    width: auto;
+    padding: 10px 14px;
+    margin: 4px;
+    border: 1px solid var(--wdt-prism-border);
+    border-radius: var(--wdt-prism-radius);
+    background: var(--wdt-prism-surface);
+    color: var(--wdt-prism-ink);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 20px;
+    text-transform: none;
+    box-shadow: none;
+}
+.wpdt-c #wdt-frontend-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .modal-footer :is(.wdt-apply-edit-button, .wdt-ok-edit-button, .wdt-apply-duplicate-button, #wdt-checkbox-filter-close) {
+    background: var(--wdt-prism-accent);
+    border-color: var(--wdt-prism-accent);
+    color: var(--wdt-prism-surface);
+}
+.wpdt-c #wdt-delete-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .modal-footer .wdt-browse-delete-button {
+    background: var(--wdt-prism-danger);
+    border-color: var(--wdt-prism-danger);
+    color: var(--wdt-prism-surface);
+}
+.wpdt-c :is(#wdt-frontend-modal, #wdt-delete-modal):is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .modal-footer .btn:not(:disabled):not(.disabled):hover {
+    box-shadow: var(--wdt-prism-focus-shadow);
+}
+.wpdt-c #wdt-frontend-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .modal-body .wdt_checkbox_option {
+    margin-bottom: 12px;
+}
+
+/* Error, empty, loading and disabled states keep their native visibility/lifecycle. */
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper table.wpDataTable > tbody > tr > td.error,
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper table.wpDataTable > tbody > tr:hover > td.error {
+    background: var(--wdt-prism-danger-soft);
+    color: var(--wdt-prism-danger);
+}
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(.has-error .form-control, .form-control.error, .form-control[aria-invalid="true"]) {
+    border-color: var(--wdt-prism-danger);
+}
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(.alert-danger, .error-message) {
+    color: var(--wdt-prism-danger);
+    background: var(--wdt-prism-danger-soft);
+    border: 1px solid var(--wdt-prism-danger-border);
+    border-radius: var(--wdt-prism-radius);
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper table.wpDataTable:not(.wpdtSimpleTable) > tbody > tr > td.dataTables_empty {
+    color: var(--wdt-prism-muted);
+    padding: 36px 20px;
+    text-align: center;
+}
+/* Native initial loader: a compact table silhouette and one honest activity mark.
+ * Do not set the parent's display/visibility: loader settings and draw.dt own it.
+ * The owner supplies a translated data-wdt-loading-label and status semantics. */
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wdt-timeline-item {
+    position: relative;
+    max-width: 100%;
+    padding: 54px 20px 18px;
+    border: 1px solid var(--wdt-prism-border);
+    border-radius: 14px;
+    background: var(--wdt-prism-surface);
+    box-shadow: none;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wdt-timeline-item::before {
+    content: attr(data-wdt-loading-label);
+    position: absolute;
+    top: 18px;
+    inset-inline-start: 56px;
+    max-width: calc(100% - 76px);
+    color: var(--wdt-prism-muted);
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 20px;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wdt-timeline-item::after {
+    content: "";
+    box-sizing: border-box;
+    position: absolute;
+    top: 16px;
+    inset-inline-start: 20px;
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--wdt-prism-border);
+    border-top-color: var(--wdt-prism-accent);
+    border-radius: 50%;
+    animation: wdt-prism-wait 800ms linear infinite;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wdt-timeline-item .wdt-table-loader {
+    background: transparent;
+    border-radius: 0;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wdt-timeline-item .wdt-table-loader-row {
+    gap: 12px;
+    margin-bottom: 8px;
+    border: 0;
+    background: transparent;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wdt-timeline-item :is(.wdt-table-loader-header-cell, .wdt-table-loader-cell) {
+    height: 8px;
+    margin-inline-end: 0;
+    border-radius: 4px;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wdt-timeline-item .wdt-table-loader-header-cell { height: 10px; }
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wdt-timeline-item .wdt-table-loader-row:nth-child(4) { margin-bottom: 0; }
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wdt-timeline-item .wdt-table-loader-row:nth-child(n+5) { display: none; }
+/* Lower specificity than native per-table loader colors emitted by style_table_block. */
+:where(:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial)) .wdt-animated-background {
+    background: linear-gradient(90deg, var(--wdt-prism-field), var(--wdt-prism-cyan-soft));
+    background-size: auto;
+    animation: none;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_processing {
+    background: var(--wdt-prism-surface);
+    color: var(--wdt-prism-muted);
+    border: 1px solid var(--wdt-prism-border);
+    border-radius: var(--wdt-prism-radius);
+    box-shadow: var(--wdt-prism-shadow);
+    padding: 16px 20px;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 20px;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_processing::before {
+    content: "";
+    box-sizing: border-box;
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    margin-inline-end: 10px;
+    border: 2px solid var(--wdt-prism-border);
+    border-top-color: var(--wdt-prism-accent);
+    border-radius: 50%;
+    vertical-align: -4px;
+    animation: wdt-prism-wait 800ms linear infinite;
+}
+/* Native edit-save overlay keeps its existing SVG and AJAX show/hide lifecycle. */
+.wpdt-c #wdt-frontend-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wdt-preload-layer {
+    background: var(--wdt-prism-surface);
+    border-radius: 18px;
+}
+.wpdt-c #wdt-frontend-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wdt-preload-layer::before {
+    content: attr(data-wdt-loading-label);
+    position: absolute;
+    top: 22px;
+    inset-inline-start: 56px;
+    max-width: calc(100% - 76px);
+    color: var(--wdt-prism-muted);
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 20px;
+    text-align: start;
+}
+.wpdt-c #wdt-frontend-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wdt-preload-layer::after { content: none; }
+.wpdt-c #wdt-frontend-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wdt-preload-layer .preloader {
+    position: absolute;
+    top: 20px;
+    inset-inline-start: 20px;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    opacity: 1;
+}
+.wpdt-c #wdt-frontend-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wdt-preload-layer .pl-circular {
+    display: block;
+    width: 24px;
+    height: 24px;
+    animation: wdt-prism-wait 800ms linear infinite;
+}
+.wpdt-c #wdt-frontend-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wdt-preload-layer .plc-path {
+    fill: none;
+    stroke: var(--wdt-prism-accent);
+    stroke-width: 3.5;
+    stroke-dasharray: 84 126;
+    stroke-linecap: round;
+    animation: none;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTables .overlayed {
+    position: relative;
+    pointer-events: none;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTables .overlayed > * {
+    opacity: .35;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTables .overlayed::after {
+    content: "";
+    box-sizing: border-box;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 24px;
+    height: 24px;
+    margin: -12px;
+    border: 2px solid var(--wdt-prism-border);
+    border-top-color: var(--wdt-prism-accent);
+    border-radius: 50%;
+    animation: wdt-prism-wait 800ms linear infinite;
+}
+@keyframes wdt-prism-wait {
+    to { transform: rotate(360deg); }
+}
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(.btn:disabled, .btn.disabled, .DTTT_button.disabled, .DTTT_disabled, .paginate_button.disabled, [aria-disabled="true"]) {
+    opacity: .45;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(input:disabled, textarea:disabled, select:disabled) {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+/* Visible keyboard focus on native controls; icons keep their own font families. */
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(button, a, input, textarea, select, [tabindex]):focus-visible,
+.dt-button-collection:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .dt-button:focus-visible {
+    outline: 2px solid var(--wdt-prism-accent) !important;
+    outline-offset: 3px;
+}
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(input.form-control, textarea.form-control, .bootstrap-select > .dropdown-toggle):focus-visible {
+    border-color: var(--wdt-prism-accent);
+    box-shadow: var(--wdt-prism-focus-shadow);
+}
+:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .checkbox input:focus-visible + .input-helper::before {
+    outline: 2px solid var(--wdt-prism-accent);
+    outline-offset: 3px;
+}
+
+/* Entries uses bootstrap-select's text box, not a native select's content box.
+ * Remove the legacy left offset and inherited right padding that clip values. */
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_length .bootstrap-select.length_menu {
+    width: 88px;
+    min-width: 88px;
+    vertical-align: middle;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_length .bootstrap-select > .dropdown-toggle {
+    display: flex;
+    align-items: center;
+    padding: 9px 32px 9px 12px;
+    text-align: start;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_length .bootstrap-select > .dropdown-toggle .filter-option {
+    position: static;
+    top: auto;
+    left: auto;
+    float: none;
+    display: block;
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    margin: 0;
+    text-align: start;
+    line-height: 20px;
+}
+.wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_length .bootstrap-select > .dropdown-toggle :is(.filter-option-inner, .filter-option-inner-inner) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    line-height: 20px;
+    text-align: start;
+}
+
+/* Original line masks replace decoration only. Native labels, ARIA and event targets stay intact.
+ * Older browsers keep their native glyphs when CSS masks are unavailable. */
+@supports (mask-image: linear-gradient(#000, #000)) or (-webkit-mask-image: linear-gradient(#000, #000)) {
+    :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(.DTTT_button_new) { --wdt-line-icon: var(--wdt-line-icon-add); }
+    :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(.DTTT_button_edit) { --wdt-line-icon: var(--wdt-line-icon-edit); }
+    :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(.DTTT_button_delete, .wdt-browse-delete-button) { --wdt-line-icon: var(--wdt-line-icon-delete); }
+    :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(.DTTT_button_duplicate, .DTTT_button_copy, .buttons-copy) { --wdt-line-icon: var(--wdt-line-icon-copy); }
+    :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .DTTT_button_colvis { --wdt-line-icon: var(--wdt-line-icon-columns); }
+    :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(.DTTT_button_print, .buttons-print) { --wdt-line-icon: var(--wdt-line-icon-print); }
+    :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .DTTT_button_export { --wdt-line-icon: var(--wdt-line-icon-export); }
+    :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(.DTTT_button_xls, .buttons-excel) { --wdt-line-icon: var(--wdt-line-icon-sheet); }
+    :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(.DTTT_button_csv, .buttons-csv) { --wdt-line-icon: var(--wdt-line-icon-file); }
+    :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(.DTTT_button_pdf, .buttons-pdf) { --wdt-line-icon: var(--wdt-line-icon-pdf); }
+    :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wdt-checkbox-filter.btn { --wdt-line-icon: var(--wdt-line-icon-filter); }
+    :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(.DTTT_button_clear_filters, .wdt-clear-filters-button, .wdt-clear-filters-widget-button) { --wdt-line-icon: var(--wdt-line-icon-clear); }
+    :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(.wdt-cancel-edit-button, .wdt-cancel-delete-button) { --wdt-line-icon: var(--wdt-line-icon-close); }
+    :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wdt-prev-edit-button { --wdt-line-icon: var(--wdt-line-icon-left); }
+    :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wdt-next-edit-button { --wdt-line-icon: var(--wdt-line-icon-right); }
+    :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(.wdt-apply-edit-button, .wdt-apply-duplicate-button) { --wdt-line-icon: var(--wdt-line-icon-check); }
+    :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wdt-ok-edit-button { --wdt-line-icon: var(--wdt-line-icon-check-square); }
+    :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) #wdt-checkbox-filter-reset { --wdt-line-icon: var(--wdt-line-icon-clear); }
+    :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) #wdt-checkbox-filter-close { --wdt-line-icon: var(--wdt-line-icon-check); }
+    .dt-button-collection:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .buttons-columnVisibility { --wdt-line-icon: var(--wdt-line-icon-square); }
+    .dt-button-collection:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .buttons-columnVisibility.active { --wdt-line-icon: var(--wdt-line-icon-check-square); }
+
+    .wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(.wpDataTablesWrapper, .wpDataTablesPopover.editTools) :is(.DTTT_button_new, .DTTT_button_edit, .DTTT_button_delete, .DTTT_button_duplicate, .DTTT_button_colvis, .DTTT_button_print, .DTTT_button_export, .DTTT_button_xls, .DTTT_button_csv, .DTTT_button_copy, .DTTT_button_pdf, .DTTT_button_clear_filters)::before,
+    :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(.wdt-checkbox-filter.btn, .wdt-clear-filters-button, .wdt-clear-filters-widget-button)::before,
+    .wpdt-c #wdt-frontend-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .modal-footer #wdt-checkbox-filter-reset::before,
+    .dt-button-collection:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(.buttons-excel, .buttons-csv, .buttons-copy, .buttons-pdf, .buttons-print, .buttons-columnVisibility)::before {
+        content: "";
+        box-sizing: border-box;
+        display: inline-block;
+        position: static;
+        float: none;
+        width: 18px;
+        height: 18px;
+        margin: 0 7px 0 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: currentColor;
+        vertical-align: -4px;
+        opacity: 1;
+        -webkit-mask: var(--wdt-line-icon, var(--wdt-line-icon-file)) center / contain no-repeat;
+        mask: var(--wdt-line-icon, var(--wdt-line-icon-file)) center / contain no-repeat;
+    }
+    .wpdt-c :is(#wdt-frontend-modal, #wdt-delete-modal):is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .modal-footer :is(.wdt-cancel-edit-button, .wdt-cancel-delete-button, .wdt-prev-edit-button, .wdt-next-edit-button, .wdt-apply-edit-button, .wdt-apply-duplicate-button, .wdt-ok-edit-button, .wdt-browse-delete-button, #wdt-checkbox-filter-close) > i {
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+        margin: 0 5px;
+        background: currentColor;
+        color: inherit;
+        vertical-align: -4px;
+        -webkit-mask: var(--wdt-line-icon, var(--wdt-line-icon-check)) center / contain no-repeat;
+        mask: var(--wdt-line-icon, var(--wdt-line-icon-check)) center / contain no-repeat;
+    }
+    .wpdt-c :is(#wdt-frontend-modal, #wdt-delete-modal):is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .modal-footer :is(.wdt-cancel-edit-button, .wdt-cancel-delete-button, .wdt-prev-edit-button, .wdt-next-edit-button, .wdt-apply-edit-button, .wdt-apply-duplicate-button, .wdt-ok-edit-button, .wdt-browse-delete-button, #wdt-checkbox-filter-close) > i::before {
+        content: none;
+    }
+    .wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .bootstrap-select > .dropdown-toggle::before,
+    .wpdt-c #wdt-frontend-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .bootstrap-select > .dropdown-toggle::before,
+    .wpDataTablesFilter:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .bootstrap-select > .dropdown-toggle::before {
+        content: none;
+    }
+    .wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .bootstrap-select > .dropdown-toggle .caret,
+    .wpdt-c #wdt-frontend-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .bootstrap-select > .dropdown-toggle .caret,
+    .wpDataTablesFilter:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .bootstrap-select > .dropdown-toggle .caret {
+        display: none;
+    }
+    /* Bootstrap 4 omits .bs-caret; one trigger pseudo-element works in both versions. */
+    .wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .bootstrap-select > .dropdown-toggle::after,
+    .wpdt-c #wdt-frontend-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .bootstrap-select > .dropdown-toggle::after,
+    .wpDataTablesFilter:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .bootstrap-select > .dropdown-toggle::after {
+        content: "";
+        display: inline-block;
+        position: absolute;
+        top: 50%;
+        right: 10px;
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        border: 0;
+        background: currentColor;
+        transform: translateY(-50%);
+        pointer-events: none;
+        -webkit-mask: var(--wdt-line-icon-down) center / contain no-repeat;
+        mask: var(--wdt-line-icon-down) center / contain no-repeat;
+    }
+    .wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_filter label .wdt-search-icon {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        width: 18px;
+        height: 18px;
+        transform: translateY(-50%);
+        background: var(--wdt-prism-muted);
+        pointer-events: none;
+        -webkit-mask: var(--wdt-line-icon-search) center / contain no-repeat;
+        mask: var(--wdt-line-icon-search) center / contain no-repeat;
+    }
+    .wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_filter label .wdt-search-icon::before { content: none; }
+    .wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_filter input,
+    .wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_filter input.form-control,
+    .wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_filter input[type="search"] {
+        margin-inline-start: 0;
+        padding: 9px 12px;
+        padding-inline-start: 40px !important; /* Native search padding is important in both asset modes. */
+    }
+
+    /* Blank native navigation links need a localized accessible name from their owner first.
+     * Unlabelled links keep the existing visible Unicode fallback instead of becoming empty. */
+    .wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_paginate .paginate_button.first { --wdt-line-icon: var(--wdt-line-icon-first); }
+    .wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_paginate .paginate_button.previous { --wdt-line-icon: var(--wdt-line-icon-left); }
+    .wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_paginate .paginate_button.next { --wdt-line-icon: var(--wdt-line-icon-right); }
+    .wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_paginate .paginate_button.last { --wdt-line-icon: var(--wdt-line-icon-last); }
+    .wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_paginate .paginate_button[aria-label]:not([aria-label=""]):is(.first, .previous, .next, .last)::before {
+        content: "";
+        width: 16px;
+        height: 16px;
+        vertical-align: -3px;
+        background: currentColor;
+        -webkit-mask: var(--wdt-line-icon) center / contain no-repeat;
+        mask: var(--wdt-line-icon) center / contain no-repeat;
+    }
+}
+
+@media (max-width: 640px) {
+    .wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) > .wpDataTablesWrapper { padding: 14px; border-radius: 14px; }
+    .wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_filter input[type="search"] { width: 100%; margin: 8px 0 0; }
+    .wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper .dataTables_filter label { display: block; }
+    .wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper table.wpDataTable:not(.wpdtSimpleTable) > tbody > tr > td { padding: 12px; }
+    .wpdt-c :is(#wdt-frontend-modal, #wdt-delete-modal):is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) :is(.modal-header, .modal-body, .modal-footer) { padding: 18px; }
+    .wpdt-c #wdt-frontend-modal:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wdt-edit-dialog-button-block { gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial), :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial)::before, :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial)::after,
+    :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) *, :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) *::before, :is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+/* Native Buttons print documents contain no plugin wrapper. Keep these
+   static defaults visible in the print preview, too; customer callbacks can override. */
+body.dt-print-view.wdt-prism-print {
+    margin: 24px;
+    background: #fff;
+    color: #172337;
+    font: 11pt/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+body.dt-print-view.wdt-prism-print h1 { margin: 0 0 20px; font-size: 20pt; line-height: 1.2; }
+body.dt-print-view.wdt-prism-print table.wpDataTable {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    color: #172337;
+    font: inherit;
+}
+body.dt-print-view.wdt-prism-print table.wpDataTable :is(th, td) {
+    padding: 10px 12px;
+    border: 0;
+    border-bottom: 1px solid #dce3ed;
+    vertical-align: top;
+    text-align: start;
+    overflow-wrap: anywhere;
+    background: #fff;
+    color: #172337;
+}
+body.dt-print-view.wdt-prism-print table.wpDataTable th { background: #f1f3f6; font-weight: 650; }
+body.dt-print-view.wdt-prism-print table.wpDataTable thead { display: table-header-group; }
+body.dt-print-view.wdt-prism-print table.wpDataTable tr { break-inside: avoid; }
+@media print {
+    .wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) > .wpDataTablesWrapper { padding: 0; border: 0; border-radius: 0; box-shadow: none; background: #fff; }
+    .wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper table.wpDataTable:not(.wpdtSimpleTable) { color: #172337; font-size: 11pt; }
+    .wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper table.wpDataTable:not(.wpdtSimpleTable) > thead > tr > th { background: #f1f3f6; color: #172337; }
+    .wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper table.wpDataTable:not(.wpdtSimpleTable) > tbody > tr > td { background: #fff; color: #172337; }
+    .wpdt-c:is(.wdt-skin-prism, .wdt-skin-aurora, .wdt-skin-editorial) .wpDataTablesWrapper :is(.dt-buttons, .DTTT_container, .dataTables_filter, .dataTables_length, .dataTables_paginate) { display: none !important; }
+}

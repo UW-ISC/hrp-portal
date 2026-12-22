@@ -602,14 +602,14 @@ class GoogleRuntimeChart extends RuntimeChart
         }
 
         // Axes
-        if ($renderData['render_data']['options']['crosshair']['trigger'] == 'both') {
-            if ($renderData['render_data']['options']['crosshair']['orientation'] == 'horizontal') {
+        if (($renderData['render_data']['options']['crosshair']['trigger'] ?? '') == 'both') {
+            if (($renderData['render_data']['options']['crosshair']['orientation'] ?? '') == 'horizontal') {
                 $this->setHorizontalAxisCrosshair(true);
                 $this->setVerticalAxisCrosshair(false);
-            } elseif ($renderData['render_data']['options']['crosshair']['orientation'] == 'vertical') {
+            } elseif (($renderData['render_data']['options']['crosshair']['orientation'] ?? '') == 'vertical') {
                 $this->setHorizontalAxisCrosshair(false);
                 $this->setVerticalAxisCrosshair(true);
-            } elseif ($renderData['render_data']['options']['crosshair']['orientation'] == 'both') {
+            } elseif (($renderData['render_data']['options']['crosshair']['orientation'] ?? '') == 'both') {
                 $this->setHorizontalAxisCrosshair(true);
                 $this->setVerticalAxisCrosshair(true);
             }
@@ -620,24 +620,22 @@ class GoogleRuntimeChart extends RuntimeChart
         $this->setVerticalAxisMin(isset($renderData['render_data']['options']['vAxis']['viewWindow']['min']) ? $renderData['render_data']['options']['vAxis']['viewWindow']['min'] : '');
         $this->setVerticalAxisMax(isset($renderData['render_data']['options']['vAxis']['viewWindow']['max']) ? $renderData['render_data']['options']['vAxis']['viewWindow']['max'] : '');
 
-        if ($renderData['render_data']['options']['orientation'] == 'vertical') {
+        if (($renderData['render_data']['options']['orientation'] ?? '') == 'vertical') {
             $this->setInverted(true);
         } else {
             $this->setInverted(false);
         }
 
         // Title
-        if ($renderData['render_data']['options']['titlePosition'] == 'in') {
+        if (($renderData['render_data']['options']['titlePosition'] ?? '') == 'in') {
             $this->setTitleFloating(true);
         } else {
             $this->setTitleFloating(false);
         }
 
         // Tooltip
-        if ($renderData['render_data']['options']['tooltip']['trigger'] == 'focus') {
-            $this->setTooltipEnabled(true);
-        } else {
-            $this->setTooltipEnabled(false);
+        if (isset($renderData['render_data']['options']['tooltip']['trigger'])) {
+            $this->setTooltipEnabled($renderData['render_data']['options']['tooltip']['trigger'] == 'focus');
         }
 
         // Legend

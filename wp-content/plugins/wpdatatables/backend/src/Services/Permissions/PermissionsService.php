@@ -153,6 +153,58 @@ class PermissionsService
     }
 
     /**
+     * Admin-side read of a table's config/data (REST, MCP, Tabella): edit grant for
+     * the item, or browse scope, unless View tables rules exclude this table.
+     *
+     * @param int|null $tableId Null = no specific table (any list or edit grant).
+     * @return bool
+     */
+    public function canReadTable(?int $tableId = null): bool
+    {
+        if ($tableId === null || $tableId <= 0) {
+            return $this->canListTables() || $this->canEditTable(null);
+        }
+
+        if ($this->canEditTable($tableId)) {
+            return true;
+        }
+
+        if (!$this->canListTables() || !$this->canUserViewTable($tableId)) {
+            return false;
+        }
+
+        $allowed = $this->getAllowedTableIds();
+
+        return $allowed === null || in_array($tableId, $allowed, true);
+    }
+
+    /**
+     * Admin-side read of a chart's config (REST, MCP, Tabella): edit grant for the
+     * item, or browse scope, unless View charts rules exclude this chart.
+     *
+     * @param int|null $chartId Null = no specific chart (any list or edit grant).
+     * @return bool
+     */
+    public function canReadChart(?int $chartId = null): bool
+    {
+        if ($chartId === null || $chartId <= 0) {
+            return $this->canListCharts() || $this->canEditChart(null);
+        }
+
+        if ($this->canEditChart($chartId)) {
+            return true;
+        }
+
+        if (!$this->canListCharts() || !$this->canUserViewChart($chartId)) {
+            return false;
+        }
+
+        $allowed = $this->getAllowedChartIds();
+
+        return $allowed === null || in_array($chartId, $allowed, true);
+    }
+
+    /**
      * @param string   $permissionKey
      * @param WP_User  $user
      * @param int|null $itemId

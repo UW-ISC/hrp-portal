@@ -93,6 +93,10 @@ class Plugin
         //[<--/ Full version -->]//
 
         $this->container->get(AiHooks::class)->register();
+        DesignMode::register();
+        DashboardChat::register();
+        WhatsNew::register();
+        TabellaHooks::register();
 
         add_action('rest_api_init', static function () {
             if (!class_exists(Routes::class)) {

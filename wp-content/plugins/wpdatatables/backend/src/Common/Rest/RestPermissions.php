@@ -79,7 +79,8 @@ class RestPermissions
     }
 
     /**
-     * Read table config/data (edit for the item, or list within browse scope).
+     * Read table config/data (edit for the item, or list within browse scope that
+     * View tables rules do not exclude).
      *
      * Mirrors MCP {@see wdtmcp_can_read_table()}.
      *
@@ -89,23 +90,8 @@ class RestPermissions
     public static function canReadTableRequest(WP_REST_Request $request): bool
     {
         $tableId = self::requestItemId($request);
-        $permissions = self::permissions();
 
-        if ($tableId <= 0) {
-            return $permissions->canListTables() || $permissions->canEditTable(null);
-        }
-
-        if ($permissions->canEditTable($tableId)) {
-            return true;
-        }
-
-        if (! $permissions->canListTables()) {
-            return false;
-        }
-
-        $allowed = $permissions->getAllowedTableIds();
-
-        return $allowed === null || in_array($tableId, $allowed, true);
+        return self::permissions()->canReadTable($tableId > 0 ? $tableId : null);
     }
 
     /**
@@ -143,7 +129,8 @@ class RestPermissions
     }
 
     /**
-     * Read chart config (edit for the item, or list within browse scope).
+     * Read chart config (edit for the item, or list within browse scope that
+     * View charts rules do not exclude).
      *
      * Mirrors MCP {@see wdtmcp_can_read_chart()}.
      *
@@ -153,23 +140,8 @@ class RestPermissions
     public static function canReadChartRequest(WP_REST_Request $request): bool
     {
         $chartId = self::requestItemId($request);
-        $permissions = self::permissions();
 
-        if ($chartId <= 0) {
-            return $permissions->canListCharts() || $permissions->canEditChart(null);
-        }
-
-        if ($permissions->canEditChart($chartId)) {
-            return true;
-        }
-
-        if (! $permissions->canListCharts()) {
-            return false;
-        }
-
-        $allowed = $permissions->getAllowedChartIds();
-
-        return $allowed === null || in_array($chartId, $allowed, true);
+        return self::permissions()->canReadChart($chartId > 0 ? $chartId : null);
     }
 
     /**

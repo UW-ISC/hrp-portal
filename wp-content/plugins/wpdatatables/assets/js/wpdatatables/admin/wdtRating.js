@@ -41,41 +41,6 @@
             });
         })
 
-        $('.wpdt-md-news-notice .notice-dismiss').on('click', function (e) {
-            e.preventDefault();
-            $.ajax({
-                url: ajaxurl,
-                method: "POST",
-                data: {
-                    'action': 'wpdtHideMDNewsDiv'
-                },
-                dataType: "json",
-                async: !0,
-                success: function (e) {
-                    if (e == "success") {
-                        $('.wpdt-md-news-notice').slideUp('fast');
-                    }
-                }
-            });
-        })
-
-        $('.wpdt-forminator-news-notice .notice-dismiss').on('click', function (e) {
-            e.preventDefault();
-            $.ajax({
-                url: ajaxurl,
-                method: "POST",
-                data: {
-                    'action': 'wdt_remove_forminator_notice'
-                },
-                dataType: "json",
-                async: !0,
-                success: function (e) {
-                    if (e == "success") {
-                        $('.wpdt-forminator-news-notice').slideUp('fast');
-                    }
-                }
-            });
-        })
         $('.wpdt-bundles-notice .wpdt-notice-dismiss').on('click', function (e) {
             e.preventDefault();
             $.ajax({
@@ -89,6 +54,25 @@
                 success: function (e) {
                     if (e == "success") {
                         $('.wpdt-bundles-notice').slideUp('fast');
+                    }
+                }
+            });
+        })
+
+        $('.wpdt-license-activation-notice .notice-dismiss').on('click', function (e) {
+            e.preventDefault();
+            $.ajax({
+                url: ajaxurl,
+                method: "POST",
+                data: {
+                    'action': 'wdt_remove_license_activation_notice',
+                    'nonce': $(this).closest('.wpdt-license-activation-notice').data('nonce')
+                },
+                dataType: "json",
+                async: !0,
+                success: function (e) {
+                    if (e && e.success) {
+                        $('.wpdt-license-activation-notice').slideUp('fast');
                     }
                 }
             });
@@ -112,40 +96,5 @@
             });
         })
 
-        $('.wpdt-bootstrap-update-notice .notice-dismiss').on('click', function (e) {
-            e.preventDefault();
-            $.ajax({
-                url: ajaxurl,
-                method: "POST",
-                data: {
-                    'action': 'wdt_remove_bootstrap_update_notice'
-                },
-                dataType: "json",
-                async: !0,
-                success: function (e) {
-                    if (e == "success") {
-                        $('.wpdt-bootstrap-update-notice').slideUp('fast');
-                    }
-                }
-            });
-        })
-
-        $('.wpdt-highcharts-cdn-notice .notice-dismiss').on('click', function (e) {
-            e.preventDefault();
-            $.ajax({
-                url: ajaxurl,
-                method: "POST",
-                data: {
-                    'action': 'wdt_remove_highcharts_cdn_notice'
-                },
-                dataType: "json",
-                async: !0,
-                success: function (e) {
-                    if (e == "success") {
-                        $('.wpdt-highcharts-cdn-notice').slideUp('fast');
-                    }
-                }
-            });
-        })
     });
 })(jQuery);

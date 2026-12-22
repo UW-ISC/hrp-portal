@@ -125,8 +125,8 @@
                                             aria-hidden="true">×</span>
                                 </button>
                                 <span class="wdt-alert-title f-600"><?php esc_html_e('Options Type in database and Type value are enabling you to choose how to save your data in the DB.', 'wpdatatables'); ?><br></span>
-                                <ul class="wdt-alert-subtitle"
-                                    style="list-style-type: disc;font-size: 13px;margin-top: 5px; color:red !important;">
+                                <ul class="wdt-alert-subtitle wdt-alert-caution"
+                                    style="list-style-type: disc;font-size: 13px;margin-top: 5px;">
                                     <li> <?php esc_html_e('If you are not familiar with types in the database, just select the wpdatatables column type, like you did in previous versions, and it will be filled by default.', 'wpdatatables'); ?></li>
                                 </ul>
                             </div>

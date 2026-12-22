@@ -19,6 +19,24 @@ class ColumnsTable extends AbstractDatabaseTable
     public const TABLE = 'wpdatatables_columns';
 
     /**
+     * @throws InvalidArgumentException
+     */
+    public static function init(): void
+    {
+        parent::init();
+
+        // Restore Hidden columns whose type was wiped by activations before 'hidden' was in the schema
+        global $wpdb;
+        $table = self::getTableName();
+        $wpdb->query(
+            "UPDATE {$table} SET column_type = 'hidden', input_type = 'hidden'
+             WHERE column_type = '' AND input_type = ''
+               AND advanced_settings LIKE '%\"editingDefaultValue\":\"%'
+               AND advanced_settings NOT LIKE '%\"editingDefaultValue\":\"\"%'"
+        );
+    }
+
+    /**
      * @return string
      * @throws InvalidArgumentException
      */
@@ -32,8 +50,8 @@ class ColumnsTable extends AbstractDatabaseTable
 						orig_header varchar(255) NOT NULL,
 						display_header varchar(255) NOT NULL,
 						filter_type enum('none','null_str','text','number','number-range','date-range','datetime-range','time-range','select','multiselect','checkbox') NOT NULL,
-						column_type enum('autodetect','string','int','float','date','link','email','image','formula','datetime','time','masterdetail', 'select', 'cart', 'index') NOT NULL,
-						input_type enum('none','text','textarea','mce-editor','date','datetime','time','link','email','selectbox','multi-selectbox','attachment') NOT NULL default 'text',
+						column_type enum('autodetect','string','int','float','date','link','email','image','formula','datetime','time','masterdetail','hidden','select','cart','index') NOT NULL,
+						input_type enum('none','text','textarea','mce-editor','date','datetime','time','link','email','selectbox','multi-selectbox','attachment','hidden') NOT NULL default 'text',
 						input_mandatory tinyint(1) NOT NULL default '0',
                         id_column tinyint(1) NOT NULL default '0',
 						group_column tinyint(1) NOT NULL default '0',

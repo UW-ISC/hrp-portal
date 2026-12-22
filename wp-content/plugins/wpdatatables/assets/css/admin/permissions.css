@@ -312,3 +312,10 @@
     white-space: normal;
 }
 
+.wdt-permissions-capabilities > summary {
+    cursor: pointer;
+}
+
+.wdt-permissions-capabilities[open] > summary {
+    margin-bottom: 8px;
+}

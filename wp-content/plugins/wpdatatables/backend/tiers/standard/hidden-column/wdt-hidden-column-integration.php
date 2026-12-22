@@ -48,9 +48,6 @@ class HiddenColumn
         add_filter('wpdatatables_filter_possible_column_types', array('WDTIntegration\HiddenColumn',
             'filterPossibleColumnTypes'));
 
-        // Extend column type value in DB
-        add_action('wpdatatables_after_activation_method', array('WDTIntegration\HiddenColumn', 'extendColumnTypeDB'));
-
         // Extend column properties
         add_filter('wpdatatables_filter_column_properties', array('WDTIntegration\HiddenColumn',
             'filterColumnProperties'), 10, 3);
@@ -154,17 +151,6 @@ class HiddenColumn
         }
 
         return $columnProperties;
-    }
-
-    public static function extendColumnTypeDB()
-    {
-        global $wpdb;
-        $alterDBColumnTypeQuery = "ALTER TABLE {$wpdb->prefix}wpdatatables_columns 
-                                MODIFY COLUMN column_type 
-                                    enum('autodetect','string','int','float','date','link','email','image','formula','datetime','time','masterdetail','hidden','select','cart','index'),
-                                MODIFY COLUMN input_type 
-                                    enum('none','text','textarea','mce-editor','date','datetime','time','link','email','selectbox','multi-selectbox','attachment','hidden')";
-        $wpdb->query($alterDBColumnTypeQuery);
     }
 
     public static function filterPossibleColumnTypes($possibleColumnTypes)

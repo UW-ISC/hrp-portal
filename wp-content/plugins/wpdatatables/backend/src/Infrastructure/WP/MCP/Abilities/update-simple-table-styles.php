@@ -281,7 +281,15 @@ function wdtmcp_execute_update_simple_table_styles( $input ) {
             }
 
             if ( $row_changed ) {
-                $encoded = wp_json_encode( $row_data );
+                // Preserve extension-owned JSON object/array types while patching only requested cells.
+                $preserved = json_decode( $row_db['data'] );
+                foreach ( $row_cell_updates as $cu ) {
+                    $ci = isset( $cu['col_index'] ) ? (int) $cu['col_index'] : -1;
+                    if ( $ci < 0 || ! isset( $preserved->cells[ $ci ], $row_data['cells'][ $ci ] ) ) { continue; }
+                    if ( isset( $cu['data'] ) || ! empty( $cu['attachment_id'] ) ) { $preserved->cells[ $ci ]->data = $row_data['cells'][ $ci ]['data']; }
+                    if ( isset( $cu['meta'] ) && is_array( $cu['meta'] ) ) { $preserved->cells[ $ci ]->meta = $row_data['cells'][ $ci ]['meta']; }
+                }
+                $encoded = wp_json_encode( $preserved );
                 $result  = $wpdb->update(
                     $wpdb->prefix . 'wpdatatables_rows',
                     array( 'data' => $encoded ),

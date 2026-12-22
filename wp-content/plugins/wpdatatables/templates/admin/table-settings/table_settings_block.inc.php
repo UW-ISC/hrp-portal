@@ -123,8 +123,7 @@ defined('ABSPATH') or die('Access denied.');
                 </li>
                 <li class="advanced-table-settings-tab hidden">
                     <a href="#advanced-table-settings" aria-controls="advanced-table-settings" role="tab"
-                       data-toggle="tab"><strong
-                                style="color: #ef8137"><?php esc_html_e('NEW!', 'wpdatatables'); ?></strong> <?php esc_html_e(' Advanced ', 'wpdatatables'); ?>
+                       data-toggle="tab"><?php esc_html_e(' Advanced ', 'wpdatatables'); ?>
                     </a>
                 </li>
 
@@ -210,6 +209,9 @@ defined('ABSPATH') or die('Access denied.');
                                 </div>
                             </div>
                             <!-- /input URL or path -->
+                            <?php if (isset($_GET['wdt_ui']) && $_GET['wdt_ui'] === 'preview') : ?>
+                                <p class="wdt-source-next"><?php esc_html_e('Choose a file or paste its URL, then select Save Changes to read the source and open the table preview.', 'wpdatatables'); ?></p>
+                            <?php endif; ?>
                         </div>
 
                         <div class="col-sm-6 input-nested-json-url-block hidden">
@@ -1536,6 +1538,9 @@ defined('ABSPATH') or die('Access denied.');
                                                         <option value="raspberry-cream"><?php esc_html_e('Raspberry Cream', 'wpdatatables'); ?></option>
                                                         <option value="mojito"><?php esc_html_e('Mojito', 'wpdatatables'); ?></option>
                                                         <option value="dark-mojito"><?php esc_html_e('Dark Mojito', 'wpdatatables'); ?></option>
+                                                        <option value="prism"><?php esc_html_e('Prism', 'wpdatatables'); ?></option>
+                                                        <option value="aurora"><?php esc_html_e('Aurora', 'wpdatatables'); ?></option>
+                                                        <option value="editorial"><?php esc_html_e('Editorial', 'wpdatatables'); ?></option>
                                                     </select>
                                                 </div>
                                             </div>

@@ -30,7 +30,13 @@ class JsonDataSource implements DataSourceInterface
     {
         $cache = WPDataTableCache::maybeCache($table->getCacheSourceData(), (int)$table->getWpId());
         if (!$cache) {
-            $jsonArray = WPDataTable::sourceRenderData($table, 'json', $source);
+            $managed = \WPDataTables\Services\Tabella\SourceService::managedSnapshot((int)$table->getWpId(), (string)$source);
+            if ($managed) {
+                $jsonArray = json_decode(file_get_contents($managed['path']), true, 32);
+                WPDataTableCache::maybeSaveData((int)$table->getWpId(), 'json', $source, $table->getAutoUpdateCache(), $jsonArray, $table->getCacheSourceData());
+            } else {
+                $jsonArray = WPDataTable::sourceRenderData($table, 'json', $source);
+            }
         } else {
             $jsonArray = $cache;
         }

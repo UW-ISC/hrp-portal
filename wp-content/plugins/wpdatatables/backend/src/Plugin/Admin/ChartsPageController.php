@@ -106,6 +106,17 @@ class ChartsPageController
         }
 
         if (!empty($chartId)) {
+            $storedChart = WPDataChart::getChartDataById($chartId);
+            if (!$storedChart) {
+                echo \WPDataTables\Services\Tools\ToolsService::wdtShowError(__('wpDataChart with provided ID not found!', 'wpdatatables'));
+
+                return;
+            }
+            if (!\WPDataTables\Services\Chart\ChartEngineService::isEngineAvailable((string) $storedChart->engine)) {
+                echo \WPDataTables\Services\Tools\ToolsService::wdtShowError(\WPDataTables\Services\Chart\ChartEngineService::unavailableEngineMessage());
+
+                return;
+            }
             try {
                 $chartData = [
                     'id' => $chartId,

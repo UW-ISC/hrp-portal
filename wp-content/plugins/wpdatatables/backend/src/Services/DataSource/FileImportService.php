@@ -11,6 +11,8 @@ use Connection;
 use Exception;
 use WDTConfigController;
 use WDTException;
+use WPDataTables\Plugin\Plugin;
+use WPDataTables\Services\Table\TableService;
 use WPDataTables\Services\Tools\ToolsService;
 use WPDataTables\Infrastructure\Excel\SpreadsheetReaderAdapter;
 use wpDataTableConstructor;
@@ -171,12 +173,18 @@ class FileImportService
             $columnQuoteEnd
         );
 
-        $objSourceFile->prepareInsertBlocks(
-            $insertStatementBeginning,
-            $columnHeaders,
-            $constructor->getTableName(),
-            'import'
-        );
+        try {
+            $objSourceFile->prepareInsertBlocks(
+                $insertStatementBeginning,
+                $columnHeaders,
+                $constructor->getTableName(),
+                'import'
+            );
+        } catch (Exception $e) {
+            // No half-imported table is left behind
+            Plugin::container()->get(TableService::class)->deleteTable((int) $constructor->getTableId(), true);
+            throw $e;
+        }
     }
 
     /**

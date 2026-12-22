@@ -451,6 +451,17 @@
 
     $(function () {
         var $section = $('.wdt-ai-table-generator-section');
+        // Explicit Dashboard handoff only: fill the existing form, never auto-generate or save.
+        var description = $section.find('.wdt-ai-tg-description');
+        if (description.length) {
+            try {
+                var draft = JSON.parse(sessionStorage.getItem('wdtTabellaConstructorPrompt') || 'null');
+                if (draft && typeof draft.text === 'string' && Date.now() - draft.created < 3600000) {
+                    description.val(draft.text.slice(0, 4000));
+                    sessionStorage.removeItem('wdtTabellaConstructorPrompt');
+                }
+            } catch (e) {}
+        }
         if ($section.length) {
             initControls($section);
         }

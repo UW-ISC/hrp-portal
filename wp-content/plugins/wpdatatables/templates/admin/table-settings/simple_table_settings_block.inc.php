@@ -722,7 +722,7 @@ defined('ABSPATH') or die('Access denied.');
             <div class="row m-l-0 m-r-0">
 
                 <div class="col-md-12 p-l-0  wdt-table-settings-col">
-                    <button class="btn btn-default btn-icon-text wdt-documentation wdt-table-settings"
+                    <button class="btn btn-default btn-icon-text wdt-documentation<?php echo (isset($_GET['wdt_ui']) && $_GET['wdt_ui'] === 'preview') ? '' : ' wdt-table-settings'; ?>"
                             data-doc-page="simple_table_settings">
                         <i class="wpdt-icon-file-thin"></i><?php esc_html_e('View Documentation', 'wpdatatables'); ?>
                     </button>

@@ -683,7 +683,7 @@ class wpDataTableConstructor
                 array(
                     'table_id' => $wpdatatable_id,
                     'orig_header' => $column_header,
-                    'display_header' => sanitize_text_field($column['name']),
+                    'display_header' => sanitize_text_field($column['display_header'] ?? $column['name']),
                     'filter_type' => sanitize_text_field($columnProperties['filter_type']),
                     'column_type' => sanitize_text_field($columnProperties['column_type']),
                     'visible' => (int)$columnProperties['visible'],
@@ -700,8 +700,13 @@ class wpDataTableConstructor
         }
 
         // Add the ID unique key
+        $utf8Options = " UNIQUE KEY wdt_ID (wdt_ID)) CHARACTER SET=utf8 COLLATE utf8_general_ci";
+        $utf8mb4Options = " UNIQUE KEY wdt_ID (wdt_ID)) CHARACTER SET=utf8mb4 COLLATE utf8mb4_general_ci";
+        // utf8 (3-byte) rejects emoji, so the WordPress database gets utf8mb4 when it uses it
+        $useUtf8mb4 = $isMySql && !Connection::isSeparate($connection) && $wpdb->charset === 'utf8mb4';
+        $columnsStatement = $create_statement;
         if ($isMySql) {
-            $create_statement .= " UNIQUE KEY wdt_ID (wdt_ID)) CHARACTER SET=utf8 COLLATE utf8_general_ci";
+            $create_statement .= $useUtf8mb4 ? $utf8mb4Options : $utf8Options;
         }
 
         if ($isMSSql) {
@@ -722,8 +727,17 @@ class wpDataTableConstructor
                 throw new Exception(__('There was an error when trying to create the table on MySQL side', 'wpdatatables') . ': ' . $this->_db->getLastError());
             }
         } else {
+            $suppressErrors = $useUtf8mb4 ? $wpdb->suppress_errors() : false;
             $wpdb->query($create_statement);
             $db_error = $wpdb->last_error;
+            if ($useUtf8mb4) {
+                $wpdb->suppress_errors($suppressErrors);
+            }
+            // Many string columns fit the MySQL row size limit in utf8 only
+            if ($useUtf8mb4 && stripos($db_error, 'Row size too large') !== false) {
+                $wpdb->query($columnsStatement . $utf8Options);
+                $db_error = $wpdb->last_error;
+            }
             if ($db_error != '') {
                 WPDataTable::deleteTable($wpdatatable_id);
                 throw new Exception(__('There was an error when trying to create the table on MySQL side', 'wpdatatables') . ': ' . $db_error);

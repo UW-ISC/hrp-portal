@@ -12,7 +12,7 @@ defined('ABSPATH') or die('Access denied.');
 
 /**
  * mcp-adapter stores every session for a user under one `mcp_adapter_sessions`
- * user meta key and replaces the whole array on each write. Concurrent
+ * user meta key (blog-suffixed on multisite) and replaces the whole array on each write. Concurrent
  * initialize requests from this plugin and any other MCP plugin that shares
  * that key drop each other's sessions (-32005 / HTTP 404).
  *
@@ -58,7 +58,7 @@ class WdtmcpSessionMetaLock
      */
     public static function onGetUserMeta($check, $object_id, $meta_key, $single)
     {
-        if (self::META_KEY !== $meta_key) {
+        if (!self::isSessionMetaKey((string) $meta_key)) {
             return $check;
         }
 
@@ -126,6 +126,17 @@ class WdtmcpSessionMetaLock
             // and drops sessions created while it was waiting.
             wp_cache_delete($user_id, 'user_meta');
         }
+    }
+
+    /**
+     * mcp-adapter 0.6+ suffixes the key with the blog ID on multisite (`mcp_adapter_sessions_2`).
+     *
+     * @param string $meta_key Meta key being read.
+     * @return bool
+     */
+    private static function isSessionMetaKey(string $meta_key): bool
+    {
+        return self::META_KEY === $meta_key || 1 === preg_match('/^' . self::META_KEY . '_\d+$/', $meta_key);
     }
 
     /**

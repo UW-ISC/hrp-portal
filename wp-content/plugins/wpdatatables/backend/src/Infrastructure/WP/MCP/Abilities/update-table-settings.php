@@ -49,7 +49,7 @@ function wdtmcp_register_update_table_settings_ability() {
                                 'filter_type'    => array( 'type' => 'string',  'description' => 'Filter widget: none, text, number, number-range, date-range, datetime-range, time-range, select, multiselect, checkbox.' ),
                                 'display_header' => array( 'type' => 'string',  'description' => 'New display label.' ),
                                 'visible'        => array( 'type' => 'boolean', 'description' => 'Column visibility.' ),
-                                'width'          => array( 'type' => 'string',  'description' => 'Column width (e.g. "150px").' ),
+                                'width'          => array( 'type' => 'string',  'description' => 'Column width: "150" for pixels, "25%" for percentage, or an empty string for automatic sizing.' ),
                                 'sorting'        => array( 'type' => 'boolean', 'description' => 'Enable/disable sorting for this column.' ),
                                 'text_before'    => array( 'type' => 'string',  'description' => 'Cell content prefix (e.g. "$" for currency, shown before value).' ),
                                 'text_after'     => array( 'type' => 'string',  'description' => 'Cell content suffix (e.g. "%" for percentages, shown after value).' ),
@@ -192,12 +192,12 @@ function wdtmcp_execute_update_table_settings( $input ) {
     if ( ! empty( $adv_updates ) ) {
         $row = $wpdb->get_row( $wpdb->prepare( "SELECT advanced_settings FROM {$wpdb->prefix}wpdatatables WHERE id = %d", $table_id ), ARRAY_A );
         if ( $row ) {
-            $adv = ! empty( $row['advanced_settings'] ) ? json_decode( $row['advanced_settings'], true ) : array();
-            if ( ! is_array( $adv ) ) {
-                $adv = array();
+            $adv = ! empty( $row['advanced_settings'] ) ? json_decode( $row['advanced_settings'] ) : new \stdClass();
+            if ( ! is_object( $adv ) ) {
+                $adv = new \stdClass();
             }
             foreach ( $adv_updates as $k => $v ) {
-                $adv[ $k ] = $v;
+                $adv->{$k} = $v;
             }
             $result = $wpdb->update(
                 $wpdb->prefix . 'wpdatatables',

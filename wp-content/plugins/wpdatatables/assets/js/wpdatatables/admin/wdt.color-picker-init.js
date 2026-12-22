@@ -58,7 +58,7 @@ var wdtApplyColorPicker = function (selecter) {
         default: defoult,
         theme: 'classic',
         autoReposition: true,
-        position: 'bottom-end',
+        position: document.documentElement.classList.contains('wdt-preview-document') ? 'bottom-start' : 'bottom-end',
         swatches: [
             'rgba(244, 67, 54, 1)',
             'rgba(233, 30, 99, 1)',

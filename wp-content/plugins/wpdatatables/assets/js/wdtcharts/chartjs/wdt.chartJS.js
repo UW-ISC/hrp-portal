@@ -109,12 +109,17 @@ var wpDataTablesChartJS = function () {
         getOptions: function () {
             return this.options;
         },
+        // The historical globalOptions payload contains defaults for this chart only.
+        // Merge into a fresh options object so repeated renders do not retain old
+        // inherited values, and scriptable callbacks/functions remain intact.
+        getRenderConfig: function () {
+            var config = jQuery.extend({}, this.options);
+            config.options = jQuery.extend(true, {}, this.globalOptions, this.options.options);
+            return config;
+        },
         render: function () {
             if (this.renderCallback !== null) {
                 this.renderCallback(this);
-            }
-            for (var property in this.globalOptions) {
-                Chart.defaults[property] = this.globalOptions[property];
             }
             var chartID = this.container.id.replace(/.*_(\d+)/, '$1');
             if (jQuery(this.container).parent().find('.wdt-wrapper-chart-loader').length != 0) {
@@ -124,47 +129,49 @@ var wpDataTablesChartJS = function () {
                     }
                 });
             }
-            this.chart = new Chart(this.canvas, this.options);
+            this.chart = new Chart(this.canvas, this.getRenderConfig());
         },
         setType: function (type) {
+            this.options.options.elements = this.options.options.elements || {};
+            this.options.options.elements.line = this.options.options.elements.line || {};
             switch (type) {
                 case 'chartjs_line_chart':
-                    Chart.defaults.elements.line.fill = false;
+                    this.options.options.elements.line.fill = false;
                     this.options.type = 'line';
                     break;
                 case 'chartjs_area_chart':
-                    Chart.defaults.elements.line.fill = true;
+                    this.options.options.elements.line.fill = true;
                     this.options.type = 'line';
                     break;
                 case 'chartjs_stacked_area_chart':
-                    Chart.defaults.elements.line.fill = true;
+                    this.options.options.elements.line.fill = true;
                     this.options.type = 'line';
                     this.options.options.scales.y.stacked = true;
                     break;
                 case 'chartjs_column_chart':
-                    Chart.defaults.elements.line.fill = true;
+                    this.options.options.elements.line.fill = true;
                     this.options.type = 'bar';
                     break;
                 case 'chartjs_stacked_column_chart':
-                    Chart.defaults.elements.line.fill = true;
+                    this.options.options.elements.line.fill = true;
                     this.options.type = 'bar';
                     this.options.options.scales.y.stacked = true;
                     this.options.options.scales.x.stacked = true;
                     break;
                 case 'chartjs_bar_chart':
-                    Chart.defaults.elements.line.fill = true;
+                    this.options.options.elements.line.fill = true;
                     this.options.type = 'bar';
                     this.options.options.indexAxis = 'y';
                     break;
                 case 'chartjs_stacked_bar_chart':
-                    Chart.defaults.elements.line.fill = true;
+                    this.options.options.elements.line.fill = true;
                     this.options.type = 'bar';
                     this.options.options.scales.y.stacked = true;
                     this.options.options.scales.x.stacked = true;
                     this.options.options.indexAxis = 'y';
                     break;
                 case 'chartjs_radar_chart':
-                    Chart.defaults.elements.line.fill = true;
+                    this.options.options.elements.line.fill = true;
                     this.options.type = 'radar';
                     break;
                 case 'chartjs_polar_area_chart':
@@ -576,7 +583,7 @@ var wpDataTablesChartJS = function () {
                         obj.renderCallback(obj);
                     }
 
-                    obj.chart = new Chart(obj.canvas, obj.options);
+                    obj.chart = new Chart(obj.canvas, obj.getRenderConfig());
                     var chartID = obj.container.id.replace(/.*_(\d+)/, '$1');
                     if (jQuery(obj.container).parent().find('.wdt-wrapper-chart-loader').length != 0) {
                         jQuery(obj.container).parent().find('.wdt-wrapper-chart-loader').each(function () {

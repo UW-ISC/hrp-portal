@@ -8,7 +8,7 @@
 namespace WPDataTables\Services\InstallActions;
 
 use WPDT\Melograno\UsageTracker\Collectors\Plugin\WpDataTablesCollector;
-use WPDT\Melograno\UsageTracker\Core\UsageTracker;
+use WPDT\Melograno\UsageTracker\Collectors\Plugin\WpDataTablesFeatureTelemetry;
 use WPDataTables\Common\Exceptions\InvalidArgumentException;
 use WPDataTables\Services\InstallActions\DB\CacheTable;
 use WPDataTables\Services\InstallActions\DB\ChartsTable;
@@ -60,6 +60,12 @@ class UninstallHook
      */
     public static function delete(): void
     {
+        // Tabella drafts are removed on every site, also when the tables are kept.
+        \WPDataTables\Plugin\TabellaHooks::uninstall();
+        \WPDataTables\Plugin\DesignMode::uninstall();
+        \WPDataTables\Plugin\DashboardChat::uninstall();
+        \WPDataTables\Plugin\WhatsNew::uninstall();
+
         global $wpdb;
 
         if (get_option('wdtPreventDeletingTables') == false) {
@@ -133,6 +139,7 @@ class UninstallHook
             delete_option('wdtShowBundlesNotice');
             delete_option('wdtShowAmeliaBanner');
             delete_option('wdtShowIvyFormsBanner');
+            delete_option('wdtLicenseActivationNotice');
             delete_option('wdtGoogleApiMaps');
             delete_option('wdtGoogleApiMapsValidated');
             delete_option('wdtHideUpdateModal');
@@ -140,8 +147,23 @@ class UninstallHook
             delete_option('wdtHighchartsCdnNotice');
             delete_option('wdtGlobalTableLoader');
             delete_option('wdtGlobalChartLoader');
-            UsageTracker::deleteStoredOptions(new WpDataTablesCollector());
+            // The tracker boots on a hook that has already run when WordPress loads the plugin for uninstall.
+            $collector = new WpDataTablesCollector();
+            delete_option($collector->getConsentOptionName());
+            delete_option($collector->getNoticeOptionName());
+            WpDataTablesFeatureTelemetry::deleteStoredCounters();
+            delete_option(\WPDataTables\Services\Ai\AiUsageService::OPTION);
             delete_option('wpdatatables_usage_tracking_settings_optout_notice_handled');
+            foreach (array('wpdt_access_rules', 'wpdt_access_rules_migrated', 'wpdt_legacy_access_meta_cleaned', 'wpdt_access_plugin_cap_synced', 'wpdt_managed_role_caps', 'wdtMcpEnabled', 'wdtmcp_css_uses_global', 'wdtUsageTrackingEnabled', 'wdtVersion', 'wdtFolderOptions', 'wdtActivationSimpleTableTemplates', 'wdtSortingOrderBrowseTables') as $option) {
+                delete_option($option);
+            }
+            // Capabilities the plugin added to roles.
+            $capabilities = array_merge(\WPDataTables\Services\Permissions\PermissionCatalog::wpCapabilities(), array(\WPDataTables\Services\Permissions\WpdtAccess::CAP_ACCESS_PLUGIN));
+            foreach (wp_roles()->role_objects as $role) {
+                foreach ($capabilities as $capability) {
+                    $role->remove_cap($capability);
+                }
+            }
 
             TablesTable::delete();
             ColumnsTable::delete();

@@ -13,9 +13,9 @@ class WDTTools
 {
     /** @var array<string, mixed> */
     public static $jsVars = array();
-public static function applyPlaceholders($string)
+public static function applyPlaceholders($string, $vendor = null)
     {
-        return ToolsService::applyPlaceholders($string);
+        return ToolsService::applyPlaceholders($string, $vendor);
     }
 public static function checkCurrentUsersActionsPermissions($tableData, $mySqlTableName, $columnsData, $id, $action)
     {
@@ -397,6 +397,3 @@ public static function checkCurrentUsersActionsPermissions($tableData, $mySqlTab
         return ToolsService::wdtShowError($errorMessage);
     }
 }
-
-add_action('admin_footer', array('WDTTools', 'printJSVars'), 100);
-add_action('wp_footer', array('WDTTools', 'printJSVars'), 100);
