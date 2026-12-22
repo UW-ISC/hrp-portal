@@ -15,6 +15,10 @@
         const $wrap        = $menu.parent();
         const $toggle_bar  = $menu.siblings(".mega-menu-toggle");
 
+        // Accordion menus (Max Mega Menu Pro) show sub menus inline, and may expand the
+        // active branch on page load, so keyboard focus changes must not collapse them.
+        const isAccordion  = $menu.hasClass("mega-menu-accordion");
+
         // --- Instance identifiers ---
         const menuId            = $menu.attr("id");
         const instanceId        = menuId + '-' + (++instanceCounter);
@@ -757,7 +761,7 @@
                 $wrap.addClass("mega-keyboard-navigation");
                 plugin.bindClickEvents(); // Windows Narrator ignores Enter, so ensure click events are bound on tab
                 const $target = $(e.target);
-                if ( plugin.isDesktopView() && $target.is(".mega-menu-link") && $target.parent().parent().hasClass('max-mega-menu') ) {
+                if ( plugin.isDesktopView() && !isAccordion && $target.is(".mega-menu-link") && $target.parent().parent().hasClass('max-mega-menu') ) {
                     plugin.hideAllPanels();
                 }
             });
@@ -818,7 +822,9 @@
                     setTimeout(function() {
                         if ( !$wrap[0].contains(document.activeElement) ) {
                             $wrap.removeClass("mega-keyboard-navigation");
-                            plugin.hideAllPanels();
+                            if ( !isAccordion || plugin.isMobileView() ) {
+                                plugin.hideAllPanels();
+                            }
                             plugin.hideMobileMenu();
                         }
                     }, 10);

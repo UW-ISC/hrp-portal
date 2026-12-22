@@ -45,7 +45,7 @@ if ( empty( $supported_taxonomies ) ) {
 <span <?php echo wp_kses( $controls_style, 'post' ) ?>>
 <span id="search-title-span">
 <input name="mla_search_fields[]" id="search-title" type="checkbox" <?php echo ( in_array( 'title', $search_fields ) ) ? 'checked="checked"' : ''; ?> value="title" /><?php esc_html_e( 'Title', 'media-library-assistant' )?>&nbsp;</span>
-<span id="search-title-span">
+<span id="search-name-span">
 <input name="mla_search_fields[]" id="search-name" type="checkbox" <?php echo ( in_array( 'name', $search_fields ) ) ? 'checked="checked"' : ''; ?> value="name" /><?php esc_html_e( 'Name', 'media-library-assistant' )?>&nbsp;</span>
 <span id="search-alt-text-span">
 <input name="mla_search_fields[]" id="search-alt-text" type="checkbox" <?php echo ( in_array( 'alt-text', $search_fields ) ) ? 'checked="checked"' : ''; ?> value="alt-text" /><?php esc_html_e( 'ALT Text', 'media-library-assistant' )?>&nbsp;</span>

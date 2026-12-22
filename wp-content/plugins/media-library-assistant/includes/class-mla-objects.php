@@ -274,7 +274,7 @@ class MLAObjects {
 
 			if ( is_wp_error( $term ) ) {
 				/* translators: 1: ERROR tag 2: taxonomy 3: error message */
-				MLACore::mla_debug_add( sprintf( _x( '%1$s: mla_taxonomy_column_filter( "%2$s" ) - get_term failed: "%3$s"', 'error_log', 'media-library-assistant' ), __( 'ERROR', 'media-library-assistant' ), $taxonomy, $term->get_error_message() ), MLACore::MLA_DEBUG_CATEGORY_ANY );
+				MLACore::mla_debug_add( sprintf( _x( '%1$s: mla_taxonomy_column_filter( "%2$s" ) - get_term failed: "%3$s"', 'error_log', 'media-library-assistant' ), __( 'ERROR', 'media-library-assistant' ), $taxonomy, esc_html( $term->get_error_message() ) ), MLACore::MLA_DEBUG_CATEGORY_ANY );
 				return 0;
 			} elseif ( $count_terms ) {
 				// Default to zero, then try to find a real count

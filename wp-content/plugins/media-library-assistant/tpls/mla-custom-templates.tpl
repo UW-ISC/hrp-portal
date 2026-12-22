@@ -416,7 +416,7 @@ For the "flat,div" output format, this template wraps the list/cloud in a DIV ta
 <!-- template="custom-list-flat-div-arguments-markup" -->
 mla_shortcode_slug="custom-list"
 <!-- template="custom-list-flat-div-open-markup" -->
-<div id='[+selector+]' class='custom-list custom-list-key-[+meta_key+]'>
+<div id='[+selector+]' class='custom-list [+meta_key_class+]'>
 
 <!-- template="custom-list-flat-div-close-markup" -->
 </div>
@@ -426,7 +426,7 @@ For the "grid" output format, this template wraps each item in a "dl,dd,dt" list
 <!-- template="custom-list-grid-arguments-markup" -->
 mla_shortcode_slug="custom-list"
 <!-- template="custom-list-grid-open-markup" -->
-<div id='[+selector+]' class='custom-list custom-list-key-[+meta_key+] custom-list-columns-[+columns+]'>
+<div id='[+selector+]' class='custom-list [+meta_key_class+] custom-list-columns-[+columns+]'>
 
 <!-- template="custom-list-grid-row-open-markup" -->
 <!-- row-open -->
@@ -510,7 +510,7 @@ For the "dropdown" output format, this template generates the "select" and "opti
 <!-- template="custom-list-dropdown-arguments-markup" -->
 mla_shortcode_slug="custom-list"
 <!-- template="custom-list-dropdown-open-markup" -->
-<[+itemtag+] [+multiple+] name='[+thename+]' id='[+selector+]' class='custom-list custom-list-dropdown custom-list-key-[+meta_key+]'>
+<[+itemtag+] [+multiple+] name='[+thename+]' id='[+selector+]' class='custom-list custom-list-dropdown [+meta_key_class+]'>
 
 <!-- template="custom-list-dropdown-item-markup" -->
 	<[+valuetag+] class='custom-list-value custom-list-dropdown-value' value='[+thevalue+]' [+selected+]>[+thelabel+]</[+valuetag+]>
@@ -523,7 +523,7 @@ For the "checklist" output format, this template wraps checkbox elements in a "u
 <!-- template="custom-list-checklist-arguments-markup" -->
 mla_shortcode_slug="custom-list"
 <!-- template="custom-list-checklist-open-markup" -->
-<[+itemtag+] id='[+selector+]' class='custom-list custom-list-checklist custom-list-key-[+meta_key+]'>
+<[+itemtag+] id='[+selector+]' class='custom-list custom-list-checklist [+meta_key_class+]'>
 
 <!-- template="custom-list-checklist-item-markup" -->
 	<[+valuetag+] class='custom-list-value custom-list-checklist-value [+popular+]' id='[+valuetag_id+]'><label class='selectit'><input name='[+thename+]' id='in-[+valuetag_id+]' type='checkbox' value='[+thevalue+]' [+selected+]>[+thelabel+]</label></[+valuetag+]>
@@ -536,8 +536,8 @@ For the "checklist,div" output format, this template wraps the list in a DIV tag
 <!-- template="custom-list-checklist-div-arguments-markup" -->
 mla_shortcode_slug="custom-list"
 <!-- template="custom-list-checklist-div-open-markup" -->
-<div id='[+selector+]-div' class='custom-list custom-list-key-[+meta_key+]'>
-<[+itemtag+] id='[+selector+]' class='custom-list custom-list-checklist custom-list-key-[+meta_key+]'>
+<div id='[+selector+]-div' class='custom-list [+meta_key_class+]'>
+<[+itemtag+] id='[+selector+]' class='custom-list custom-list-checklist [+meta_key_class+]'>
 
 <!-- template="custom-list-checklist-div-item-markup" -->
 	<[+valuetag+] class='custom-list-value custom-list-checklist-value [+popular+]' id='[+valuetag_id+]'><label class='selectit'><input name='[+thename+]' id='in-[+valuetag_id+]' type='checkbox' value='[+thevalue+]' [+selected+]>[+thelabel+]</label></[+valuetag+]>

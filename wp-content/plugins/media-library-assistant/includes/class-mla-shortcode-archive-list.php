@@ -233,7 +233,7 @@ class MLAArchiveList {
 
 		if ( ( 1 > count( $items ) ) ) {
 			if ( ! empty( $markup_values['option_none_label'] ) ) {
-				$list = MLAShortcode_Support::mla_process_shortcode_parameter( $markup_values['option_none_label'], $markup_values );
+				$list = wp_kses( MLAShortcode_Support::mla_process_shortcode_parameter( $markup_values['option_none_label'], $markup_values ), 'post' );
 			}
 
 			return false;
@@ -396,7 +396,7 @@ class MLAArchiveList {
 
 		// Handle an empty, hidden archive
 		if ( ( 0 === $found_rows ) && $markup_values['hide_if_empty'] ) {
-			$option_none_label = MLAShortcode_Support::mla_process_shortcode_parameter( $markup_values['option_none_label'], $markup_values );
+			$option_none_label = wp_kses( MLAShortcode_Support::mla_process_shortcode_parameter( $markup_values['option_none_label'], $markup_values ), 'post' );
 
 			if ( $is_list || $is_dropdown ) {
 				$list .= $option_none_label;
@@ -910,7 +910,7 @@ class MLAArchiveList {
 			if ( ! empty( $item ) ) {
 				$items = array( $item );
 			} elseif ( ! empty( $item_default_values['option_none_label'] ) ) {
-				$list = MLAShortcode_Support::mla_process_shortcode_parameter( $item_default_values['option_none_label'], $item_default_values );
+				$list = wp_kses( MLAShortcode_Support::mla_process_shortcode_parameter( $item_default_values['option_none_label'], $item_default_values ), 'post' );
 				return false;
 			} else {
 				return false;
@@ -1580,17 +1580,27 @@ class MLAArchiveList {
 		$arguments['mla_page_parameter'] = $mla_page_parameter;
 		$arguments['mla_archive_list_current'] = $arguments[ $mla_page_parameter ];
 
-		if ( ! isset( $attr['listtag_name'] ) ) {
-			$arguments['listtag_name'] = $mla_archive_parameter;
+		if ( isset( $attr['listtag_name'] ) ) {
+			$arguments['listtag_name'] = esc_attr( $attr['listtag_name'] );
+		} else {
+			$arguments['listtag_name'] = esc_attr( $mla_archive_parameter );
 		}
 
-		if ( ! isset( $attr['current_archive_class'] ) ) {
-			$arguments['current_archive_class'] = $mla_archive_parameter;
+		if ( isset( $attr['current_archive_class'] ) ) {
+			$arguments['current_archive_class'] = sanitize_html_class( $attr['current_archive_class'] );
+		} else {
+			$arguments['current_archive_class'] = sanitize_html_class( $mla_archive_parameter );
 		}
+
+		$arguments['limit'] = absint( $arguments['limit'] );
 
 		// Process the pagination parameter, if present
 		if ( isset( $arguments[ $mla_page_parameter ] ) ) {
-			$arguments['offset'] = absint( $arguments['limit'] ) * ( absint( $arguments[ $mla_page_parameter ] ) - 1);
+			$arguments[ $mla_page_parameter ] = absint( $arguments[ $mla_page_parameter ] );
+			$arguments['offset'] = $arguments['limit'] * ( $arguments[ $mla_page_parameter ] - 1);
+		} else {
+			$arguments[ $mla_page_parameter ] = 1;
+			$arguments['offset'] = absint( $arguments['offset'] );
 		}
 
 		// Separate output type from qualifier
@@ -1750,20 +1760,26 @@ class MLAArchiveList {
 		}
 
 		$arguments['archive_limit'] = absint( $arguments['archive_limit'] );
-
-		$arguments = apply_filters( 'mla_archive_list_arguments', $arguments );
+		$arguments['separator'] = wp_kses( $arguments['separator'], 'post' );
+		$arguments['default_size'] = absint( $arguments['default_size'] );
 
 		if ( empty( $attr['smallest'] ) ) {
 			$arguments['smallest'] = $arguments['default_size'];
+		} else {
+			$arguments['smallest'] = absint( $attr['smallest'] );
 		}
 
 		if ( empty( $attr['largest'] ) ) {
 			$arguments['largest'] = $arguments['default_size'];
+		} else {
+			$arguments['largest'] = absint( $attr['largest'] );
 		}
 
 		if ( ! in_array( $arguments['unit'], array( 'pt', 'px', 'em', '%' ) ) ) {
 			$arguments['unit'] = 'pt';
 		}
+
+		$arguments = apply_filters( 'mla_archive_list_arguments', $arguments );
 
 		// Validate post_type and post_status values for passing to mla_get_shortcode_attachments() and mla_archive_posts_clauses_request()
 		$attr['post_type'] = ( isset( $attr['post_type'] )  ? MLAShortcode_Support::mla_validate_post_types( $attr['post_type'] ) : array( 'attachment' ));

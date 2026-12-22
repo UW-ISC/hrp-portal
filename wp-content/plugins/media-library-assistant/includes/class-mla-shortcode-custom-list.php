@@ -279,8 +279,8 @@ class MLACustomList {
 				'no.values.assigned' => 0,
 				'any.values.assigned' => 0,
 				'wp_error_code' => $results->get_error_code(),
-				'wp_error_message' => $results->get_error_message(),
-				'wp_error_data' => $results->get_error_data( $results->get_error_code() ),
+				'wp_error_message' => esc_html( $results->get_error_message() ),
+				'wp_error_data' => esc_html( $results->get_error_data( $results->get_error_code() ) ),
 			);
 		} elseif ( isset( $results[0] ) ) {
 			$results = array_map( 'absint', (array) $results[0] );
@@ -377,7 +377,7 @@ class MLACustomList {
 				foreach( $arguments[ $mla_item_parameter ] as $item ) {
 					if ( sanitize_title_for_query( $value->meta_value ) === sanitize_title_for_query( $item ) ) {
 						$is_current = true;
-						$item_values['current_item_class'] = $arguments['current_item_class'];
+						$item_values['current_item_class'] = sanitize_html_class( $arguments['current_item_class'] );
 						break;
 					}
 				}
@@ -385,7 +385,7 @@ class MLACustomList {
 				// Must work for special values, e.g., any.values.assigned or -2
 				if ( sanitize_title_for_query( $value->meta_value ) === sanitize_title_for_query( $arguments[ $mla_item_parameter ] ) ) {
 					$is_current = true;
-					$item_values['current_item_class'] = $arguments['current_item_class'];
+					$item_values['current_item_class'] = sanitize_html_class( $arguments['current_item_class'] );
 				}
 			}
 		}
@@ -416,17 +416,17 @@ class MLACustomList {
 		}
 
 		if ( ! empty( $item_values['current_item_class'] ) ) {
-			$class_attributes = $item_values['current_item_class'];
+			$class_attributes = sanitize_html_class( $item_values['current_item_class'] );
 		} else {
 			$class_attributes = '';
 		}
 
 		if ( ! empty( $arguments['mla_link_class'] ) ) {
-			$class_attributes .= ' ' . esc_attr( MLAShortcode_Support::mla_process_shortcode_parameter( $arguments['mla_link_class'], $item_values ) );
+			$class_attributes .= ' ' . sanitize_html_class( MLAShortcode_Support::mla_process_shortcode_parameter( $arguments['mla_link_class'], $item_values ) );
 		}
 
 		if ( ! empty( $class_attributes ) ) {
-			$link_attributes .= ' class="' . trim( $class_attributes ) . '" ';
+			$link_attributes .= ' class="' . esc_attr( trim( $class_attributes ) ) . '" ';
 		}
 
 		$item_values['link_attributes'] = $link_attributes;
@@ -851,7 +851,7 @@ class MLACustomList {
 		}
 
 		if ( $is_flat_div ) {
-			$list .= join( $markup_values['separator'], $links );
+			$list .= join( wp_kses( $markup_values['separator'], 'post' ), $links );
 		}
 		
 		if ( $is_flat_div || $is_list || $is_dropdown || $is_checklist ) {
@@ -866,7 +866,7 @@ class MLACustomList {
 				break;
 			case 'flat' :
 			default :
-				$list .= join( $markup_values['separator'], $links );
+				$list .= join( wp_kses( $markup_values['separator'], 'post' ), $links );
 			} // switch format
 		}
 
@@ -1306,7 +1306,7 @@ class MLACustomList {
 	
 			// Future possible return WP_Error
 			if ( is_wp_error( $values ) ) {
-				$list =  '<strong>' . __( 'ERROR', 'media-library-assistant' ) . ': ' . $values->get_error_message() . '</strong>, ' . $values->get_error_data( $values->get_error_code() );
+				$list =  '<strong>' . __( 'ERROR', 'media-library-assistant' ) . ': ' . esc_html( $values->get_error_message() ) . '</strong>, ' . esc_html( $values->get_error_data( $values->get_error_code() ) );
 	
 				if ( 'array' === $mla_output ) {
 					return array( $list );
@@ -1492,10 +1492,6 @@ class MLACustomList {
 			}
 		}
 
-		if ( ! in_array( $arguments['unit'], array( 'pt', 'px', 'em', '%' ) ) ) {
-			$arguments['unit'] = 'pt';
-		}
-
 		/*
 		 * The default MLA style template includes "margin: 1.5%" to put a bit of
 		 * minimum space between the columns. "mla_margin" can be used to change
@@ -1515,9 +1511,28 @@ class MLACustomList {
 
 		$width_string = MLAShortcode_Support::mla_validate_itemwidth( $arguments['mla_itemwidth'], $columns, $margin_percent, 'calculate' );
 
+		// Sanitize input values
 		$float = strtolower( $arguments['mla_float'] );
 		if ( ! in_array( $float, array( 'left', 'none', 'right' ) ) ) {
 			$float = is_rtl() ? 'right' : 'left';
+		}
+
+		$arguments['echo'] = 'true' === trim( strtolower( $arguments['echo'] ) );
+		$arguments['smallest'] = (int) $arguments['smallest'];
+		$arguments['largest'] = (int) $arguments['largest'];
+		$arguments['separator'] = wp_kses( $arguments['separator'], 'post' );
+		$arguments['single_text'] = esc_attr( $arguments['single_text'] );
+		$arguments['multiple_text'] = esc_attr( $arguments['multiple_text'] );
+		$arguments['current_item_class'] = sanitize_html_class( $arguments['current_item_class'] );
+
+		$arguments['unit'] = strtolower( $arguments['unit'] );
+		if ( ! in_array( $arguments['unit'], array( 'pt', 'px', 'em', '%' ) ) ) {
+			$arguments['unit'] = 'pt';
+		}
+
+		$arguments['link'] = strtolower( $arguments['link'] );
+		if ( ! in_array( $arguments['link'], array( 'current', 'span', 'none' ) ) ) {
+			$arguments['link'] = 'current';
 		}
 
 		// Calculate cloud parameters
@@ -1539,6 +1554,7 @@ class MLACustomList {
 			'mla_style' => $arguments['mla_style'],
 			'mla_markup' => $arguments['mla_markup'],
 			'meta_key' => $arguments['meta_key'],
+			'meta_key_class' => 'custom-list-key-' . sanitize_title( $arguments['meta_key'] ),
 			'current_item' => $arguments['current_item'],
 			'current_item_class' => $arguments['current_item_class'],
 			'itemtag' => MLAShortcode_Support::mla_esc_tag( $arguments['itemtag'], $default_itemtag ),

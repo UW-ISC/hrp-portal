@@ -23,7 +23,7 @@
             <a href="#backtotop">[+Go to Top+]</a> | <a href="#gotobottom">[+Go to Bottom+]</a>
         </td></tr>
         <tr><td colspan="2">
-            <h3 id="[+key+]">[+value+]</h3>[+help+]
+            [+link+]<h3 id="[+key+]">[+value+]</h3>[+help+]
         </td></tr>
 <!-- template="subheader" -->
         <tr><td colspan="2">
