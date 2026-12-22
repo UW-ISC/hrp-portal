@@ -28,7 +28,20 @@ if ( ! class_exists( 'Mega_Menu_Dashicons' ) ) :
 		 * Enqueue the Dashicons stylesheet on the frontend.
 		 */
 		public function enqueue_styles() {
-			wp_enqueue_style( 'dashicons' );
+			/**
+			 * Filters whether the Dashicons stylesheet is enqueued on the front end.
+			 *
+			 * Return false when no menu theme (arrows, close icon), toggle block or menu item uses a Dashicon
+			 * to save a render blocking request. Unlike the MEGAMENU_DASHICONS_ENABLED constant, this keeps
+			 * Dashicons available in the admin icon pickers. Note: WordPress still loads Dashicons for
+			 * logged in users when the admin bar is showing.
+			 *
+			 * @since 3.11
+			 * @param bool $enqueue Whether to enqueue Dashicons. Default true.
+			 */
+			if ( apply_filters( 'megamenu_enqueue_dashicons', true ) ) {
+				wp_enqueue_style( 'dashicons' );
+			}
 		}
 
 		/**

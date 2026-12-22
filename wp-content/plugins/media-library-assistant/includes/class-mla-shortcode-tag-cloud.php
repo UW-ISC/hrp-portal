@@ -491,11 +491,11 @@ class MLATagCloud {
 		}
 
 		$tags = MLAShortcode_Support::mla_get_terms( $arguments );
-		$arguments['echo'] = 'true' === strtolower( $arguments['echo'] );
+		$arguments['echo'] = 'true' === trim( strtolower( $arguments['echo'] ) );
 
 		// Invalid taxonomy names return WP_Error
 		if ( is_wp_error( $tags ) ) {
-			$cloud =  '<strong>' . __( 'ERROR', 'media-library-assistant' ) . ': ' . $tags->get_error_message() . '</strong>, ' . $tags->get_error_data( $tags->get_error_code() );
+		$cloud =  '<strong>' . __( 'ERROR', 'media-library-assistant' ) . ': ' . esc_html( $tags->get_error_message() ) . '</strong>, ' . esc_html( $tags->get_error_data( $tags->get_error_code() ) );
 
 			if ( 'array' === $arguments['mla_output'] ) {
 				return array( $cloud );
@@ -590,7 +590,7 @@ class MLATagCloud {
 			}
 
 			if ( is_wp_error( $link ) ) {
-				$cloud =  '<strong>' . __( 'ERROR', 'media-library-assistant' ) . ': ' . $link->get_error_message() . '</strong>, ' . $link->get_error_data( $link->get_error_code() );
+				$cloud =  '<strong>' . __( 'ERROR', 'media-library-assistant' ) . ': ' . esc_html( $link->get_error_message() ) . '</strong>, ' . esc_html( $link->get_error_data( $link->get_error_code() ) );
 
 				if ( 'array' === $arguments['mla_output'] ) {
 					return array( $cloud );
@@ -745,12 +745,6 @@ class MLATagCloud {
 
 		$width_string = MLAShortcode_Support::mla_validate_itemwidth( $arguments['mla_itemwidth'], $columns, $margin_percent, 'calculate' );
 
-		// Calculate cloud parameters
-		$spread = $max_scaled_count - $min_scaled_count;
-		if ( $spread <= 0 ) {
-			$spread = 1;
-		}
-
 		// Sanitize input values
 		$float = strtolower( $arguments['mla_float'] );
 		if ( ! in_array( $float, array( 'left', 'none', 'right' ) ) ) {
@@ -772,6 +766,12 @@ class MLATagCloud {
 		$arguments['link'] = strtolower( $arguments['link'] );
 		if ( ! in_array( $arguments['link'], array( 'current', 'view', 'edit', 'span', 'none' ) ) ) {
 			$arguments['link'] = 'current';
+		}
+
+		// Calculate cloud parameters
+		$spread = $max_scaled_count - $min_scaled_count;
+		if ( $spread <= 0 ) {
+			$spread = 1;
 		}
 
 		$font_spread = $arguments['largest'] - $arguments['smallest'];
@@ -1004,12 +1004,12 @@ class MLATagCloud {
 
 			$item_values['key'] = $key;
 			$item_values['term_id'] = $tag->term_id;
-			$item_values['name'] = wptexturize( $tag->name );
+			$item_values['name'] = esc_html( wptexturize( $tag->name ) );
 			$item_values['slug'] = $tag->slug;
 			$item_values['term_group'] = $tag->term_group;
 			$item_values['term_taxonomy_id'] = $tag->term_taxonomy_id;
 			$item_values['taxonomy'] = $tag->taxonomy;
-			$item_values['description'] = wptexturize( $tag->description );
+			$item_values['description'] = wp_kses( wptexturize( $tag->description ), 'post' );
 			$item_values['parent'] = $tag->parent;
 			$item_values['count'] = isset ( $tag->count ) ? (int) $tag->count : 0; 
 			$item_values['term_count'] = isset ( $tag->term_count ) ? (int) $tag->term_count : 0; 
@@ -1052,11 +1052,11 @@ class MLATagCloud {
 			if ( ! empty( $arguments[ $mla_item_parameter ] ) ) {
 				if ( is_integer( $arguments[ $mla_item_parameter ] ) ) {
 					if ( intval( $tag->term_id ) === $arguments[ $mla_item_parameter ] ) {
-						$item_values['current_item_class'] = $arguments['current_item_class'];
+						$item_values['current_item_class'] = sanitize_html_class( $arguments['current_item_class'] );
 					}
 				} else {
 					if ( sanitize_title_for_query( $tag->slug ) === sanitize_title_for_query( $arguments[ $mla_item_parameter ] ) ) {
-						$item_values['current_item_class'] = $arguments['current_item_class'];
+						$item_values['current_item_class'] = sanitize_html_class( $arguments['current_item_class'] );
 					}
 				}
 			}
@@ -1070,7 +1070,7 @@ class MLATagCloud {
 			$item_values = MLAData::mla_expand_field_level_parameters( $new_text, $attr, $item_values );
 
 			if ( $item_values['captiontag'] ) {
-				$item_values['caption'] = wptexturize( $tag->description );
+				$item_values['caption'] = $item_values['description'];
 				if ( ! empty( $arguments['mla_caption'] ) ) {
 					$item_values['caption'] = wp_kses( wptexturize( MLAShortcode_Support::mla_process_shortcode_parameter( $arguments['mla_caption'], $item_values ) ), 'post' );
 				}
@@ -1100,7 +1100,7 @@ class MLATagCloud {
 			}
 
 			if ( ! empty( $class_attributes ) ) {
-				$link_attributes .= ' class="' . trim( $class_attributes ) . '" ';
+				$link_attributes .= ' class="' . esc_attr( trim( $class_attributes ) ) . '" ';
 			}
 
 			$item_values['link_attributes'] = $link_attributes;

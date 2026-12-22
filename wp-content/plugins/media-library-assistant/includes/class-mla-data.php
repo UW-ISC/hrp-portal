@@ -88,7 +88,7 @@ class MLAData {
 	 * to the keys of the markup_values will be replaced with their values.
 	 */
 	public static function mla_parse_array_template( $tpl, $markup_values, $option = 'export' ) {
-		$result = array();	
+		$result = array();
 		$offset = 0;
 		while ( false !== $start = strpos( $tpl, '[+', $offset ) ) {
 			if ( $offset < $start ) {
@@ -133,7 +133,7 @@ class MLAData {
 			if ( is_scalar( $element ) ) {
 				$element = trim( $element );
 				if ( ! empty( $element ) ) {
-					$final[] = $element;	
+					$final[] = $element;
 				}
 			} elseif ( is_array( $element ) ) {
 				foreach ($element as $key => $value ) {
@@ -151,7 +151,7 @@ class MLAData {
 						if ( is_integer( $key ) ) {
 							$final[] = $value;
 						} else {
-							$final[ $key ] = $value;					
+							$final[ $key ] = $value;
 						}
 					}
 				}
@@ -247,14 +247,14 @@ class MLAData {
 	 * @return	integer	length of substitution parameter
 	 */
 	private static function _find_parameter( $tpl, $offset ) {
-		// Parameter must start with opening delimiter 
+		// Parameter must start with opening delimiter
 		if ( $offset === strpos( $tpl, '[+', $offset ) ) {
 			$start = $offset;
 			$offset += 2;
 			$level = 1;
 			do {
-				$next_open = strpos( $tpl, '[+', $offset ); 
-				$next_close = strpos( $tpl, '+]', $offset ); 
+				$next_open = strpos( $tpl, '[+', $offset );
+				$next_close = strpos( $tpl, '+]', $offset );
 
 				// See if a nested opening delimiter is next
 				if ( ( false !== $next_open ) && ( $next_open < $next_close ) ) {
@@ -295,14 +295,14 @@ class MLAData {
 	 * @return	string	'' or template substring including the opening and closing delimiters
 	 */
 	private static function _find_delimited_substring( $tpl, $open_delimiter = '(', $close_delimiter = ')' ) {
-		// Template must start with opening delimiter 
+		// Template must start with opening delimiter
 		if ( $open_delimiter == $tpl[0] ) {
 			$offset = 1;
 			$level = 1;
 			do {
-				$next_parameter = strpos( $tpl, '[+', $offset ); 
+				$next_parameter = strpos( $tpl, '[+', $offset );
 
-				$next_open = strpos( $tpl, $open_delimiter, $offset ); 
+				$next_open = strpos( $tpl, $open_delimiter, $offset );
 				// Skip over escaped opening delimiters
 				if ( $next_open ) {
 					while ( $next_open && '\\' === $tpl[ $next_open - 1 ] ) {
@@ -310,7 +310,7 @@ class MLAData {
 					}
 				}
 
-				$next_close = strpos( $tpl, $close_delimiter, $offset ); 
+				$next_close = strpos( $tpl, $close_delimiter, $offset );
 				// Skip over escaped closing delimiters
 				if ( $next_close ) {
 					while ( $next_close && '\\' === $tpl[ $next_close - 1 ] ) {
@@ -417,7 +417,7 @@ class MLAData {
 			elseif ( '(' == $byte ) {
 				if ( ! empty( $output ) ) {
 					$output_values[] = array( 'type' => 'string', 'value' => $output, 'length' => strlen( $output ) );
-					$output = '';				
+					$output = '';
 				}
 
 				$test_content = self::_find_delimited_substring( substr( $tpl, $index - 1 ) );
@@ -437,11 +437,11 @@ class MLAData {
 				// Turn each alternative within a choice element into a conditional
 				if ( ! empty( $output ) ) {
 					$output_values[] = array( 'type' => 'string', 'value' => $output, 'length' => strlen( $output ) );
-					$output = '';				
+					$output = '';
 				}
 
 				$length = 0;
-				foreach ( $output_values as $value ) 
+				foreach ( $output_values as $value )
 					if ( isset( $value['length'] ) ) {
 						$length += $value['length'];
 					}
@@ -452,7 +452,7 @@ class MLAData {
 			elseif ( '[' == $byte && '+template:' == substr( $tpl, $index, 10 ) ) {
 				if ( ! empty( $output ) ) {
 					$output_values[] = array( 'type' => 'string', 'value' => $output, 'length' => strlen( $output ) );
-					$output = '';				
+					$output = '';
 				}
 
 				$template_content = self::_find_template_substring( substr( $tpl, $index - 1 ) );
@@ -487,7 +487,7 @@ class MLAData {
 		if ( ! empty( $choice_values ) ) {
 			if ( ! empty( $output_values ) ) {
 				$length = 0;
-				foreach ( $output_values as $value ) 
+				foreach ( $output_values as $value )
 					if ( isset( $value['length'] ) ) {
 						$length += $value['length'];
 					}
@@ -552,7 +552,7 @@ class MLAData {
 							$result = array();
 							break;
 						} elseif ( is_array( $element ) ) {
-							foreach ( $element as $value ) 
+							foreach ( $element as $value )
 								if ( is_scalar( $value ) && false !== strpos( $value, '[+' ) ) {
 									$result = array();
 									break;
@@ -585,7 +585,7 @@ class MLAData {
 			} // node type
 		} // isset node type
 
-		return $result;				
+		return $result;
 	}
 
 	/**
@@ -647,7 +647,7 @@ class MLAData {
 				MLACore::mla_debug_add( __LINE__ . sprintf( _x( '%1$s: _evaluate_template_node unknown type "%2$s".', 'error_log', 'media-library-assistant' ), __( 'ERROR', 'media-library-assistant' ), $node ), MLACore::MLA_DEBUG_CATEGORY_ANY );
 		} // node type
 
-		return '';				
+		return '';
 	}
 
 	/**
@@ -875,7 +875,7 @@ class MLAData {
 
 	/**
 	 * Intercept regex pattern matching errors
-	 * 
+	 *
 	 * @since 2.54
 	 *
 	 * @param	int		the level of the error raised
@@ -907,7 +907,7 @@ class MLAData {
 			if ( 0 === strpos( $parameter, '[+' ) ) {
 				$parameter = substr( $parameter, 2, (strlen( $parameter ) - 4 ) );
 			}
-			
+
 			$result = array( 'prefix' => '', 'value' => '', 'qualifier' => '', 'option' => $default_option, 'format' => 'native', 'args' => '' );
 
 			// Split the prefix, name and qualifier from the format/option code
@@ -1487,7 +1487,7 @@ class MLAData {
 	 * Analyze a template, expanding Field-level Markup Substitution Parameters
 	 *
 	 * Field-level parameters must have one of the following prefix values:
-	 *     template, meta, query, request, terms, page_terms, parent_terms, custom, page_custom, parent_custom, 
+	 *     template, meta, query, request, terms, page_terms, parent_terms, custom, page_custom, parent_custom,
 	 *     parent, author, iptc, exif, xmp, id3, pdf, png, mso, matches.
 	 * All but request and query require an attachment ID.
 	 *
@@ -1507,13 +1507,13 @@ class MLAData {
 		static $cached_post_id = 0, $parent_cache = array(), $author_cache = array(), $item_metadata = NULL, $attachment_metadata = NULL, $id3_metadata = NULL;
 
 		if ( $cached_post_id !== $post_id ) {
-			
+
 			$item_metadata = NULL;
 			$attachment_metadata = NULL;
 			$id3_metadata = NULL;
 			MLAData::mla_reset_regex_matches( $post_id );
 			$cached_post_id = $post_id;
-			
+
 			if ( -1 === $post_id ) {
 				$cached_post_id = 0;
 				return array();
@@ -1597,7 +1597,7 @@ class MLAData {
 				case 'terms':
 					if ( 0 < $post_id ) {
 						$text = self::_expand_terms( $value, $post_id, $query, $markup_values );
-						
+
 						if ( false !== $text ) {
 							$markup_values[ $markup_key ] = $text;
 						}
@@ -1606,10 +1606,10 @@ class MLAData {
 					break;
 				case 'page_terms':
 					$page_id = isset( $markup_values[ 'page_ID' ] ) ? (int) $markup_values[ 'page_ID' ] : 0;
-					
+
 					if ( 0 < $page_id ) {
 						$text = self::_expand_terms( $value, $page_id, $query, $markup_values );
-						
+
 						if ( false !== $text ) {
 							$markup_values[ $markup_key ] = $text;
 						}
@@ -1618,10 +1618,10 @@ class MLAData {
 					break;
 				case 'parent_terms':
 					$parent_id = isset( $markup_values[ 'parent' ] ) ? (int) $markup_values[ 'parent' ] : 0;
-					
+
 					if ( 0 < $parent_id ) {
 						$text = self::_expand_terms( $value, $parent_id, $query, $markup_values );
-						
+
 						if ( false !== $text ) {
 							$markup_values[ $markup_key ] = $text;
 						}
@@ -1636,7 +1636,7 @@ class MLAData {
 					break;
 				case 'page_custom':
 					$page_id = isset( $markup_values[ 'page_ID' ] ) ? (int) $markup_values[ 'page_ID' ] : 0;
-					
+
 					if ( 0 < $page_id ) {
 						$markup_values[ $markup_key ] = self::_expand_custom_field( $value, $page_id );
 					}
@@ -1656,7 +1656,9 @@ class MLAData {
 						break;
 					}
 
-					if ( post_password_required( $parent_id ) ) {
+					// Disallow if the user cannot read the parent post or it is password-protected.
+					if ( ! is_post_publicly_viewable( $parent_id ) && ! current_user_can( 'read_post', $parent_id )
+						|| post_password_required( $parent_id ) ) {
 						$markup_values[ $markup_key ] = '';
 						break;
 					}
@@ -1677,17 +1679,10 @@ class MLAData {
 						$parent = $parent_cache[ $parent_id ];
 					} else {
 						$parent = get_post( $parent_id );
-		
+
 						if ( $parent instanceof WP_Post && $parent->ID === $parent_id ) {
 							$parent_cache[ $parent_id ] = $parent;
 						} else {
-							$markup_values[ $markup_key ] = '';
-							break;
-						}
-					}
-
-					if( in_array( $parent->post_status, array( 'draft', 'future', 'pending', 'private', 'trash' ) ) ) {
-						if ( ! current_user_can( 'read_post', $parent_id ) ) {
 							$markup_values[ $markup_key ] = '';
 							break;
 						}
@@ -1710,7 +1705,7 @@ class MLAData {
 							$parent_value = $meta_value;
 						}
 					}
-		
+
 					$raw_format = 'raw' === $value['format'];
 					if ( is_scalar( $parent_value ) ) {
 						$parent_value = $raw_format ? (string) $parent_value : sanitize_text_field( (string) $parent_value );
@@ -1725,17 +1720,17 @@ class MLAData {
 							} else {
 								$new_value = '';
 							}
-		
+
 							foreach ( $parent_value as $element ) {
 								$field_value = $raw_format ? (string) $element : sanitize_text_field( (string) $element );
-		
+
 								if ( 'array' === $value['option'] ) {
 									$new_value[] = $field_value;
 								} else {
 									$new_value .= strlen( $field_value ) ? ', ' . $field_value : $field_value;
 								}
 							}
-		
+
 							$parent_value = $new_value;
 						}
 					}
@@ -1749,7 +1744,7 @@ class MLAData {
 						$item = get_post( $post_id );
 						$item_author = absint( $item->post_author );
 					}
-		
+
 					if ( isset( $author_cache[ $item_author ] ) ) {
 						$author = $author_cache[ $item_author ];
 					} else {
@@ -1771,7 +1766,7 @@ class MLAData {
 					} else {
 						$author_value = ''; // Security violation
 					}
-		
+
 					$raw_format = 'raw' === $value['format'];
 					if ( is_scalar( $author_value ) ) {
 						$author_value = $raw_format ? (string) $author_value : sanitize_text_field( (string) $author_value );
@@ -1786,17 +1781,17 @@ class MLAData {
 							} else {
 								$new_value = '';
 							}
-		
+
 							foreach ( $author_value as $element ) {
 								$field_value = $raw_format ? (string) $element : sanitize_text_field( (string) $element );
-		
+
 								if ( 'array' === $value['option'] ) {
 									$new_value[] = $field_value;
 								} else {
 									$new_value .= strlen( $new_value ) ? ', ' . $field_value : $field_value;
 								}
 							}
-		
+
 							$author_value = $new_value;
 						}
 					};
@@ -2056,14 +2051,14 @@ class MLAData {
 		return MLAQuery::mla_query_list_table_items( $request, $offset, $count );
 	}
 
-	/** 
+	/**
 	 * Retrieve an Attachment array given a $post_id
 	 *
 	 * The (associative) array will contain every field that can be found in
 	 * the posts and postmeta tables, and all references to the attachment.
-	 * 
+	 *
 	 * @since 0.1
-	 * 
+	 *
 	 * @param	integer	The ID of the attachment post
 	 * @param	boolean	True to add references, false to skip references
 	 *
@@ -2203,12 +2198,12 @@ class MLAData {
 			foreach ( $key_array as $key ) {
 				/*
 				 * The '*' key means:
-				 * 1) needle.* => accept any value, or 
+				 * 1) needle.* => accept any value, or
 				 * 2) needle.*.tail => search each sub-array using "tail"
 				 *    and build an array of results.
 				 */
 				if ( '*' == $key ) {
-					if ( false !== ( $tail = strpos( $needle, '*.' ) ) ) { 
+					if ( false !== ( $tail = strpos( $needle, '*.' ) ) ) {
 						$tail = substr( $needle, $tail + 2 );
 						if ( ! empty( $tail ) ) {
 							if ( is_array( $haystack ) ) {
@@ -2302,7 +2297,7 @@ class MLAData {
 
 	/**
 	 * Parse a PDF date string
-	 * 
+	 *
 	 * @since 1.50
 	 *
 	 * @param	string	PDF date string of the form D:YYYYMMDDHHmmSSOHH'mm
@@ -2325,7 +2320,7 @@ class MLAData {
 
 	/**
 	 * Parse a ISO 8601 Timestamp
-	 * 
+	 *
 	 * @since 1.50
 	 *
 	 * @param	string	ISO string of the form YYYY-MM-DDTHH:MM:SS-HH:MM (inc time zone)
@@ -2348,7 +2343,7 @@ class MLAData {
 
 	/**
 	 * Parse an XMP array value, stripping namespace prefixes and Seq/Alt/Bag arrays
-	 * 
+	 *
 	 * @since 2.10
 	 *
 	 * @param	array	XMP multi-valued element
@@ -2392,7 +2387,7 @@ class MLAData {
 
 	/**
 	 * Search the namespace array for a non-empty value
-	 * 
+	 *
 	 * @since 2.10
 	 *
 	 * @param	array	namespace array
@@ -2422,7 +2417,7 @@ class MLAData {
 
 	/**
 	 * Extract XML meta data from a string; for XMP and MS Office files
-	 * 
+	 *
 	 * @since 2.82
 	 *
 	 * @param	string	XML structure
@@ -2433,7 +2428,7 @@ class MLAData {
 //error_log( __LINE__ . " MLAData::mla_parse_xml_string xml_string = " . var_export( $xml_string, true ), 0 );
 //error_log( __LINE__ . "  MLAData::mla_parse_xml_string xml_string = \r\n" . MLAData::mla_hex_dump( $xml_string ), 0 );
 
-		// damage repair for GodsHillPC 
+		// damage repair for GodsHillPC
 		$xml_string = str_replace( "\000", '0', $xml_string );
 		$xml_values = array();
 		$xml_parser = xml_parser_create('UTF-8');
@@ -2599,12 +2594,12 @@ class MLAData {
 						} elseif ( is_array( $value ) ) {
 							$value = self::_parse_xmp_array( $value );
 						}
-	
+
 						if ( false !== ($colon = strpos( $key, ':' ) ) ) {
 							$array_name = substr( $key, 0, $colon );
 							$array_index = substr( $key, $colon + 1 );
 							$namespace_arrays[ $array_name ][ $array_index ] = $value;
-	
+
 							if ( ! isset( $results[ $array_index ] ) && in_array( $array_name, array( 'xmp', 'xmpMM', 'xmpRights', 'xap', 'xapMM', 'dc', 'pdf', 'pdfx', 'mwg-rs' ) ) ) {
 								if ( is_array( $value ) && 1 == count( $value ) && isset( $value[0] ) ) {
 									$results[ $array_index ] = $value[0];
@@ -2654,9 +2649,9 @@ class MLAData {
 							}
 						}
 					} // $is_app_xml
-				} // foreach Description				
+				} // foreach Description
 			}
-		} // isset( $levels[1]['values'] 
+		} // isset( $levels[1]['values']
 //error_log( __LINE__ . " MLAData::mla_parse_xml_string results = " . var_export( $results, true ), 0 );
 
 		/*
@@ -2862,7 +2857,7 @@ class MLAData {
 
 	/**
 	 * Extract XMP meta data from a file
-	 * 
+	 *
 	 * @since 2.10
 	 *
 	 * @param	string	full path and file name
@@ -2872,7 +2867,7 @@ class MLAData {
 	 */
 	public static function mla_parse_xmp_metadata( $file_name, $file_offset ) {
 //error_log( __LINE__ . " MLAData::mla_parse_xmp_metadata( {$file_name}, {$file_offset} ) ", 0 );
-		$chunksize = 16384; // 524288 65536 16384;			
+		$chunksize = 16384; // 524288 65536 16384;
 		$xmp_chunk = file_get_contents( $file_name, true, NULL, $file_offset, $chunksize );
 //error_log( __LINE__ . " MLAData::mla_parse_xmp_metadata( {$file_offset} ) chunk = \r\n" . MLAData::mla_hex_dump( $xmp_chunk, 0, 32, 0 ), 0 );
 
@@ -2934,7 +2929,7 @@ return $results;
 
 	/**
 	 * Decode AVIF boxes
-	 * 
+	 *
 	 * @since 3.27
 	 *
 	 * @param	string	full path and file name
@@ -2946,10 +2941,10 @@ return $results;
 
 		$results = MLAAVIF::mla_extract_AVIF_metadata( $path );
 		MLACore::mla_debug_add( __LINE__ . ' mla_extract_AVIF_metadata() = ' . var_export( $results, true ), MLACore::MLA_DEBUG_CATEGORY_METADATA );
-	
+
 		return $results;
 
-		// NOTHING BELOW THIS LINE IS EXECUTED	
+		// NOTHING BELOW THIS LINE IS EXECUTED
 		$properties = array();
 
 		set_error_handler( 'MLAData::mla_metadata_error_handler' );
@@ -2964,11 +2959,11 @@ return $results;
 			$tmpfile_metadata = NULL;
 		}
 		restore_error_handler();
-	
+
 		if ( ! empty( $exception ) ) {
 			MLAData::$mla_metadata_errors[] = sprintf( '%1$d ERROR: (%2$s) %3$s', __LINE__, $exception->getCode(), $exception->getMessage() );
 		}
-	
+
 		// Combine exceptions with PHP notice/warning/error messages
 		if ( ! empty( MLAData::$mla_metadata_errors ) ) {
 			$results['mla_avif_exif_errors'] = MLAData::$mla_metadata_errors;
@@ -2984,13 +2979,13 @@ return $results;
 //error_log( __LINE__ . "  MLAData::mla_parse_avif_metadata( {$name } ) value dump = \r\n" . MLAData::mla_hex_dump( $value, 128 ), 0 );
 			$results['mla_avif_exif'][ $name ] = $value;
 		}
-		
+
 		return $results;
 	}
 
 	/**
 	 * Convert a big-endian string to an integer
-	 * 
+	 *
 	 * @since 3.07
 	 *
 	 * @param	string	Source string
@@ -3000,7 +2995,7 @@ return $results;
 	 */
 	public static function mla_convert_to_integer( $source, $length ) {
 		$result = 0;
-		
+
 		for ( $index = 0; $index < $length; $index++ ) {
 			$result = ( $result << 8 ) + ord( $source[ $index ] );
 		}
@@ -3010,7 +3005,7 @@ return $results;
 
 	/**
 	 * Parse a PNG chunk header; length and type
-	 * 
+	 *
 	 * @since 3.07
 	 *
 	 * @param	string	Chunk of file data
@@ -3033,14 +3028,14 @@ return $results;
 
 		// Type is four byte ISO 646 alphabetic (A-Z and a-z) string
 		$results['type'] = substr( $chunk_header, 4, 4 );
-		
+
 //error_log( __LINE__ . "  MLAData::mla_parse_png_chunk_header results = " . var_export( $results, true ), 0 );
 		return $results;
 	}
 
 	/**
 	 * Extract meta data from a PNG file
-	 * 
+	 *
 	 * @since 3.07
 	 *
 	 * @param	string	full path and file name
@@ -3049,12 +3044,12 @@ return $results;
 	 */
 	public static function mla_parse_png_metadata( $file_name ) {
 		$file_offset = 0;
-		$chunksize = 16384;			
+		$chunksize = 16384;
 		$metadata = array();
 		$chunk_list = array();
-		
+
 //error_log( __LINE__ . " MLAData::mla_parse_png_metadata( {$file_name}, {$file_offset} ) ", 0 );
-		
+
 		$file_chunk = file_get_contents( $file_name, true, NULL, $file_offset, $chunksize );
 //error_log( __LINE__ . " MLAData::mla_parse_png_metadata( {$file_offset} ) chunk = \r\n" . MLAData::mla_hex_dump( $file_chunk, 1024 ), 0 );
 
@@ -3063,14 +3058,14 @@ return $results;
 		if ( 0 !== strpos( $file_chunk, $png_signature ) ) {
 			return NULL;
 		}
-		
+
 		// Find and parse the iHDR chunk
 		$chunk_header = self::mla_parse_png_chunk_header( $file_chunk, 8 );
 		if ( ! empty( $chunk_header['type'] ) && ( 'IHDR' === $chunk_header['type'] ) && ( 13 === $chunk_header['length'] ) ) {
 			$chunk_header['offset'] = 8;
 			$chunk_list[] = $chunk_header;
 			$ihdr = substr( $file_chunk, 8+8, 13 );
-			
+
 			$metadata['IHDR']['Width'] = self::mla_convert_to_integer( substr( $ihdr, 0, 4 ), 4 );
 			$metadata['IHDR']['Height'] = self::mla_convert_to_integer( substr( $ihdr, 4, 4 ), 4 );
 			$metadata['IHDR']['BitDepth'] = ord( $ihdr[8] );
@@ -3098,7 +3093,7 @@ return $results;
 				default:
 					$metadata['IHDR']['ColorType'] = 'Unknown';
 			}
-			
+
 			switch ( $metadata['IHDR']['CompressionRaw'] ) {
 				case 0:
 					$metadata['IHDR']['Compression'] = 'Deflate';
@@ -3106,7 +3101,7 @@ return $results;
 				default:
 					$metadata['IHDR']['Compression'] = 'Unknown';
 			}
-			
+
 			switch ( $metadata['IHDR']['FilterRaw'] ) {
 				case 0:
 					$metadata['IHDR']['Filter'] = 'Adaptive';
@@ -3114,7 +3109,7 @@ return $results;
 				default:
 					$metadata['IHDR']['Filter'] = 'Unknown';
 			}
-			
+
 			switch ( $metadata['IHDR']['InterlaceRaw'] ) {
 				case 0:
 					$metadata['IHDR']['Interlace'] = 'Noninterlaced';
@@ -3148,7 +3143,7 @@ return $results;
 					$metadata[ $keyword ] = $text;
 				}
 			}
-			
+
 			$file_offset += 8 + $chunk_header['length'] + 4;
 			$file_chunk = file_get_contents( $file_name, true, NULL, $file_offset, $chunksize );
 //error_log( __LINE__ . " MLAData::mla_parse_png_metadata( {$file_offset} ) chunk = \r\n" . MLAData::mla_hex_dump( $file_chunk, 1024 ), 0 );
@@ -3157,14 +3152,14 @@ return $results;
 		if ( ! empty( $chunk_list ) ) {
 			//$metadata['chunk_list'] = $chunk_list;
 		}
-		
+
 //error_log( __LINE__ . " MLAData::mla_parse_png_metadata() metadata = " . var_export( $metadata, true ), 0 );
 		return $metadata;
 	}
 
 	/**
 	 * Parse an array of ASCII integer values to a string
-	 * 
+	 *
 	 * @since 3.21
 	 *
 	 * @param	array	integer representation of ASCII characters
@@ -3179,14 +3174,14 @@ return $results;
 				$output .= chr( $value );
 			}
 		}
-		
+
 		return $output;
 	}
 
 	/**
 	 * Parse a Windows Unicode (16-bit Little Endian) string to UTF-8
 	 * From https://stackoverflow.com/questions/1805802/php-convert-unicode-codepoint-to-utf-8
-	 * 
+	 *
 	 * @since 3.10
 	 *
 	 * @param	string	string of probable 16-bit characters
@@ -3196,7 +3191,7 @@ return $results;
 	private static function _parse_UTF16LE( &$source_string ) {
 		$output = '';
 		$null_bytes = 0;
-		
+
 		for ($index = 0; $index < strlen( $source_string ); ) {
 			$value = ord( $source_string[ $index++ ] );
 
@@ -3205,7 +3200,7 @@ return $results;
 				$null_bytes += ( 0 === ord( $source_string[ $index ] ) ) ? 1 : 0;
 				$value += ( ord( $source_string[ $index++ ] ) << 8 );
 			}
-			
+
  			if ( $value === 0x00 ) {
 				continue;
  			} elseif ( $value < 0x80 ) {
@@ -3237,27 +3232,27 @@ return $results;
 	 * @var	array
 	 */
 	public static $utf8_chars = array(
-		"\xC2\x80", "\xC2\x81", "\xC2\x82", "\xC2\x83", "\xC2\x84", "\xC2\x85", "\xC2\x86", "\xC2\x87", 
-		"\xC2\x88", "\xC2\x89", "\xC2\x8A", "\xC2\x8B", "\xC2\x8C", "\xC2\x8D", "\xC2\x8E", "\xC2\x8F", 
-		"\xC2\x90", "\xC2\x91", "\xC2\x92", "\xC2\x93", "\xC2\x94", "\xC2\x95", "\xC2\x96", "\xC2\x97", 
-		"\xC2\x98", "\xC2\x99", "\xC2\x9A", "\xC2\x9B", "\xC2\x9C", "\xC2\x9D", "\xC2\x9E", "\xC2\x9F", 
-		"\xC2\xA0", "\xC2\xA1", "\xC2\xA2", "\xC2\xA3", "\xC2\xA4", "\xC2\xA5", "\xC2\xA6", "\xC2\xA7", 
-		"\xC2\xA8", "\xC2\xA9", "\xC2\xAA", "\xC2\xAB", "\xC2\xAC", "\xC2\xAD", "\xC2\xAE", "\xC2\xAF", 
-		"\xC2\xB0", "\xC2\xB1", "\xC2\xB2", "\xC2\xB3", "\xC2\xB4", "\xC2\xB5", "\xC2\xB6", "\xC2\xB7", 
-		"\xC2\xB8", "\xC2\xB9", "\xC2\xBA", "\xC2\xBB", "\xC2\xBC", "\xC2\xBD", "\xC2\xBE", "\xC2\xBF", 
-		"\xC3\x80", "\xC3\x81", "\xC3\x82", "\xC3\x83", "\xC3\x84", "\xC3\x85", "\xC3\x86", "\xC3\x87", 
-		"\xC3\x88", "\xC3\x89", "\xC3\x8A", "\xC3\x8B", "\xC3\x8C", "\xC3\x8D", "\xC3\x8E", "\xC3\x8F", 
-		"\xC3\x90", "\xC3\x91", "\xC3\x92", "\xC3\x93", "\xC3\x94", "\xC3\x95", "\xC3\x96", "\xC3\x97", 
-		"\xC3\x98", "\xC3\x99", "\xC3\x9A", "\xC3\x9B", "\xC3\x9C", "\xC3\x9D", "\xC3\x9E", "\xC3\x9F", 
-		"\xC3\xA0", "\xC3\xA1", "\xC3\xA2", "\xC3\xA3", "\xC3\xA4", "\xC3\xA5", "\xC3\xA6", "\xC3\xA7", 
-		"\xC3\xA8", "\xC3\xA9", "\xC3\xAA", "\xC3\xAB", "\xC3\xAC", "\xC3\xAD", "\xC3\xAE", "\xC3\xAF", 
-		"\xC3\xB0", "\xC3\xB1", "\xC3\xB2", "\xC3\xB3", "\xC3\xB4", "\xC3\xB5", "\xC3\xB6", "\xC3\xB7", 
+		"\xC2\x80", "\xC2\x81", "\xC2\x82", "\xC2\x83", "\xC2\x84", "\xC2\x85", "\xC2\x86", "\xC2\x87",
+		"\xC2\x88", "\xC2\x89", "\xC2\x8A", "\xC2\x8B", "\xC2\x8C", "\xC2\x8D", "\xC2\x8E", "\xC2\x8F",
+		"\xC2\x90", "\xC2\x91", "\xC2\x92", "\xC2\x93", "\xC2\x94", "\xC2\x95", "\xC2\x96", "\xC2\x97",
+		"\xC2\x98", "\xC2\x99", "\xC2\x9A", "\xC2\x9B", "\xC2\x9C", "\xC2\x9D", "\xC2\x9E", "\xC2\x9F",
+		"\xC2\xA0", "\xC2\xA1", "\xC2\xA2", "\xC2\xA3", "\xC2\xA4", "\xC2\xA5", "\xC2\xA6", "\xC2\xA7",
+		"\xC2\xA8", "\xC2\xA9", "\xC2\xAA", "\xC2\xAB", "\xC2\xAC", "\xC2\xAD", "\xC2\xAE", "\xC2\xAF",
+		"\xC2\xB0", "\xC2\xB1", "\xC2\xB2", "\xC2\xB3", "\xC2\xB4", "\xC2\xB5", "\xC2\xB6", "\xC2\xB7",
+		"\xC2\xB8", "\xC2\xB9", "\xC2\xBA", "\xC2\xBB", "\xC2\xBC", "\xC2\xBD", "\xC2\xBE", "\xC2\xBF",
+		"\xC3\x80", "\xC3\x81", "\xC3\x82", "\xC3\x83", "\xC3\x84", "\xC3\x85", "\xC3\x86", "\xC3\x87",
+		"\xC3\x88", "\xC3\x89", "\xC3\x8A", "\xC3\x8B", "\xC3\x8C", "\xC3\x8D", "\xC3\x8E", "\xC3\x8F",
+		"\xC3\x90", "\xC3\x91", "\xC3\x92", "\xC3\x93", "\xC3\x94", "\xC3\x95", "\xC3\x96", "\xC3\x97",
+		"\xC3\x98", "\xC3\x99", "\xC3\x9A", "\xC3\x9B", "\xC3\x9C", "\xC3\x9D", "\xC3\x9E", "\xC3\x9F",
+		"\xC3\xA0", "\xC3\xA1", "\xC3\xA2", "\xC3\xA3", "\xC3\xA4", "\xC3\xA5", "\xC3\xA6", "\xC3\xA7",
+		"\xC3\xA8", "\xC3\xA9", "\xC3\xAA", "\xC3\xAB", "\xC3\xAC", "\xC3\xAD", "\xC3\xAE", "\xC3\xAF",
+		"\xC3\xB0", "\xC3\xB1", "\xC3\xB2", "\xC3\xB3", "\xC3\xB4", "\xC3\xB5", "\xC3\xB6", "\xC3\xB7",
 		"\xC3\xB8", "\xC3\xB9", "\xC3\xBA", "\xC3\xBB", "\xC3\xBC", "\xC3\xBD", "\xC3\xBE", "\xC3\xBF"
 	);
 
 	/**
 	 * Replace SQL incorrect characters (0x80 - 0xFF) with their UTF-8 equivalents
-	 * 
+	 *
 	 * @since 1.41
 	 *
 	 * @param	string	unencoded string
@@ -3658,7 +3653,7 @@ return $results;
 
 	/**
 	 * Parse one IPTC metadata field
-	 * 
+	 *
 	 * @since 1.41
 	 *
 	 * @param	string	field name - IPTC Identifier or friendly name/slug
@@ -3699,7 +3694,7 @@ return $results;
 
 	/**
 	 * Parse one EXIF metadata field
-	 * 
+	 *
 	 * Also handles the special pseudo-values 'ALL_EXIF' and 'ALL_IPTC'.
 	 *
 	 * @since 1.13
@@ -3752,7 +3747,7 @@ return $results;
 
 	/**
 	 * Parse one PNG image metadata field
-	 * 
+	 *
 	 * Also handles the special pseudo-value 'ALL_PNG'.
 	 *
 	 * @since 3.08
@@ -3787,7 +3782,7 @@ return $results;
 
 	/**
 	 * Parse one MS Office metadata field
-	 * 
+	 *
 	 * Also handles the special pseudo-value 'ALL_MSO'.
 	 *
 	 * @since 2.82
@@ -3822,7 +3817,7 @@ return $results;
 
 	/**
 	 * Parse one XMP metadata field
-	 * 
+	 *
 	 * Also handles the special pseudo-value 'ALL_XMP'.
 	 *
 	 * @since 2.10
@@ -3857,7 +3852,7 @@ return $results;
 
 	/**
 	 * Parse one ID3 (audio/visual) metadata field
-	 * 
+	 *
 	 * Also handles the special pseudo-value 'ALL_ID3'.
 	 *
 	 * @since 2.13
@@ -3892,7 +3887,7 @@ return $results;
 
 	/**
 	 * Parse one PDF metadata field
-	 * 
+	 *
 	 * Also handles the special pseudo-value 'ALL_PDF'.
 	 *
 	 * @since 1.50
@@ -3939,7 +3934,7 @@ return $results;
 
 	/**
 	 * Convert an EXIF GPS rational value to a PHP float value
-	 * 
+	 *
 	 * @since 1.50
 	 *
 	 * @param	array	array( 0 => numerator, 1 => denominator )
@@ -3953,13 +3948,13 @@ return $results;
 
 	/**
 	 * Convert an EXIF rational value to a formatted string
-	 * 
+	 *
 	 * @since 2.02
 	 *
 	 * @param	string	numerator/denominator
 	 * @param	string	format for integer values
 	 * @param	string	format for fractional values from -1 to +1
-	 * @param	string	format for integer.fraction values 
+	 * @param	string	format for integer.fraction values
 	 *
 	 * @return	mixed	formatted value or boolean false if no value available
 	 */
@@ -4004,7 +3999,7 @@ return $results;
 
 	/**
 	 * Intercept IPTC, EXIF and ID3 parse errors
-	 * 
+	 *
 	 * @since 1.81
 	 *
 	 * @param	int		the level of the error raised
@@ -4044,7 +4039,7 @@ return $results;
 
 	/**
 	 * Convert raw EXIF chunk data to a proper EXIF array
-	 * 
+	 *
 	 * @since 3.07
 	 *
 	 * @param	string	raw EXIF chunk data.
@@ -4059,42 +4054,42 @@ return $results;
 		if ( ! class_exists( 'Imagick' ) ) {
 			//return array();  //v3.27
 		}
-		
+
 		// Container for metadata and any errors
 		$results = array();
-		
+
 		set_error_handler( 'MLAData::mla_metadata_error_handler' );
 		try {
 			// Create an Imagick object with plain white canvas
 			$img = new Imagick();
 			$img->newImage( $width, $height, new ImagickPixel('white') );
 			$img->setImageFormat('jpeg');
-	
+
 			// Get the image "file contents"
 			$image_blob = $img->getImageBlob();
 			$image_length = strlen( $image_blob );
 //error_log( "MLM image_blob ( {$image_length} ) = " . var_export( MLAData::mla_hex_dump( $image_blob, 2048, 32, 0 ), true ), 0 );
-	
+
 			$file_path = plugin_dir_path( __FILE__ ) . 'exif.jpg';
-	
+
 			if ( file_exists( $file_path ) ) {
 				unlink( $file_path ); // delete if exists
 			}
-			
+
 			$file_handle = fopen( $file_path, 'wb' );
-	
+
 			$SOI_section = chr( 0xFF ) . chr( 0xD8 );
 			if ( false === fwrite( $file_handle, $SOI_section ) ) {
 				$error_info = error_get_last();
 				MLAData::$mla_metadata_errors[] = sprintf( '%1$d ERROR: fwrite SOI $error_info = "%2$s".', __LINE__, var_export( $error_info, true ) );
 			}
-	
+
 			// Some files have the six-byte prefix, some do not
 			$exif_prefix = 'Exif' . chr( 0x00 ) . chr( 0x00 );
 			if ( 0 !== strpos( $raw_exif, $exif_prefix ) ) {
 				$raw_exif = $exif_prefix . $raw_exif;
 			}
-			
+
 			$exif_length = 2 + strlen( $raw_exif );
 			$APP1_section  = chr( 0xFF ) . chr( 0xE1 ) . chr( intdiv( $exif_length, 256 ) ) . chr( $exif_length % 256 ) . $raw_exif;
 //error_log( __LINE__ . " MLAData::mla_convert_raw_exif_metadata() APP1_section = " . var_export( MLAData::mla_hex_dump( $APP1_section, 2048, 32, 0 ), true ), 0 );
@@ -4102,26 +4097,26 @@ return $results;
 				$error_info = error_get_last();
 				MLAData::$mla_metadata_errors[] = sprintf( '%1$d ERROR: fwrite APP1 $error_info = "%2$s".', __LINE__, var_export( $error_info, true ) );
 			}
-	
+
 			// Splice the EXIF data into the image blob
 			if ( false === fwrite( $file_handle, substr( $image_blob, 2 ) ) ) {
 				$error_info = error_get_last();
 				MLAData::$mla_metadata_errors[] = sprintf( '%1$d ERROR: fwrite tail $error_info = "%2$s".', __LINE__, var_export( $error_info, true ) );
 			}
-	
+
 //$tmpfile_content = file_get_contents( $file_path );
 //error_log( __LINE__ . " mla_convert_raw_exif_metadata() tmpfile_content = " . var_export( MLAData::mla_hex_dump( $tmpfile_content, 2048, 32, 0 ), true ), 0 );
 
 			fclose( $file_handle );
-	
+
 			$tmpfile_metadata = self::mla_fetch_attachment_image_metadata( 0, $file_path );
 //error_log( __LINE__ . " MLAData::mla_convert_raw_exif_metadata() tmpfile_metadata = " . var_export( $tmpfile_metadata, true ), 0 );
-			
+
 			// Put errors back in the shared variable for processing below
 			if ( ! empty( $tmpfile_metadata['mla_exif_errors'] ) ) {
 				MLAData::$mla_metadata_errors = $tmpfile_metadata['mla_exif_errors'];
 			}
-			
+
 			unlink( $file_path ); // delete if exists
 		} catch ( Throwable $e ) { // PHP 7
 			$exception = $e;
@@ -4131,11 +4126,11 @@ return $results;
 			$tmpfile_metadata = NULL;
 		}
 		restore_error_handler();
-	
+
 		if ( ! empty( $exception ) ) {
 			MLAData::$mla_metadata_errors[] = sprintf( '%1$d ERROR: (%2$s) %3$s', __LINE__, $exception->getCode(), $exception->getMessage() );
 		}
-	
+
 		// Combine exceptions with PHP notice/warning/error messages
 		if ( ! empty( MLAData::$mla_metadata_errors ) ) {
 			$results['errors'] = MLAData::$mla_metadata_errors;
@@ -4155,7 +4150,7 @@ return $results;
 
 	/**
 	 * Fetch and filter ID3 metadata for an audio or video attachment
-	 * 
+	 *
 	 * Adapted from /wp-admin/includes/media.php functions wp_add_id3_tag_data,
 	 * wp_read_video_metadata and wp_read_audio_metadata
 	 *
@@ -4215,7 +4210,7 @@ return $results;
 
 			// Add this data to the ID3 data
 			$data['mla_webp_exif_metadata'] = $exif_array['exif_metadata'];
-			
+
 			if ( isset( $exif_array['errors'] ) ) {
 				$data['mla_webp_exif_errors'] = $exif_array['errors'];
 			}
@@ -4292,11 +4287,11 @@ return $results;
 	/**
 	 * Format and return IPTC and EXIF, XMP or PDF metadata,
 	 * in substitution parameter syntax with prefixes.
-	 * 
+	 *
 	 * @since 2.98
 	 *
 	 * @param	array	$value Array of metadata elements
-	 * @param	string	$prefix Element ancestor(s) 
+	 * @param	string	$prefix Element ancestor(s)
 	 * @param	string	$separator Optional. Delimiter between prefix and element name
 	 *
 	 * @return	string	Metadata text representation in "var_export" format
@@ -4314,14 +4309,14 @@ return $results;
 				$text .= self::_compose_metadata_array( $element, $prefix . $separator . $key );
 			}
 		}
-		
+
 		return $text;
 	}
 
 	/**
 	 * Format and return IPTC and EXIF, XMP or PDF metadata,
 	 * in substitution parameter syntax with prefixes.
-	 * 
+	 *
 	 * @since 2.98
 	 *
 	 * @param	int		post ID of attachment
@@ -4370,7 +4365,7 @@ return $results;
 
 	/**
 	 * Fetch XMP metadata for an MP3 audio file.
-	 * 
+	 *
 	 * @since 3.35
 	 *
 	 * @param	string	Path to the MP3 file.
@@ -4475,7 +4470,7 @@ return $results;
 
 	/**
 	 * Fetch and filter IPTC, EXIF, XMP, PDF and/or MSO metadata for an attachment
-	 * 
+	 *
 	 * @since 0.90
 	 *
 	 * @param	int		post ID of attachment
@@ -4648,10 +4643,10 @@ return $results;
 
 							if ( in_array( $element_name, array( 'Title', 'Keywords', 'Subject', 'Comments', 'Author', 'DateTimeOriginal' ) ) ) {
 								if ( is_string( $element_value ) ) {
-									// Problem with Unicode values edited through Windows right-click properties. 
+									// Problem with Unicode values edited through Windows right-click properties.
 									$element_value =  self::_parse_UTF16LE( $element_value );
 								} elseif ( is_array( $element_value ) ) {
-									// Problem with image submitted by Thomas Buchhorn 20240912. 
+									// Problem with image submitted by Thomas Buchhorn 20240912.
 									$element_value =  self::_parse_ASCII_array( $element_value );
 								}
 							}
@@ -4677,12 +4672,12 @@ return $results;
 					$results['mla_exif_metadata'] = $mla_avif_metadata['mla_avif_exif'];
 					$exif_data = $results['mla_exif_metadata'];
 				}
-					
+
 				if ( ! empty( $mla_avif_metadata['mla_avif_exif_errors'] ) ) {
 					$results['mla_exif_errors'] = $mla_avif_metadata['mla_avif_exif_errors'];
 				}
 			}
-			
+
 			// Extract IHDR and tEXt metadata from PNG files
 			if ( ! empty( $size['mime'] ) && 'image/png' === $size['mime'] ) {
 				$results['mla_png_metadata'] = self::mla_parse_png_metadata( $path );
@@ -4691,7 +4686,7 @@ return $results;
 					$results['mla_png_metadata'] = array();
 				}
 			}
-			
+
 			// Extract EXIF metadata from WebP files
 			if ( ! empty( $size['mime'] ) && 'image/webp' === $size['mime'] ) {
 				$id3_metadata = self::mla_fetch_attachment_id3_metadata( $post_id );
@@ -4699,7 +4694,7 @@ return $results;
 				if ( ! empty( $id3_metadata['mla_webp_exif_metadata'] ) ) {
 					$results['mla_exif_metadata'] = $id3_metadata['mla_webp_exif_metadata'];
 					$exif_data = $results['mla_exif_metadata'];
-					
+
 					if ( ! empty( $id3_metadata['mla_webp_exif_errors'] ) ) {
 					$results['mla_exif_errors'] = $id3_metadata['mla_webp_exif_errors'];
 					}
@@ -4711,7 +4706,7 @@ return $results;
 
 				if ( ! empty( $id3_metadata['mla_id3_xmp_metadata'] ) ) {
 					$results['mla_xmp_metadata'] = $id3_metadata['mla_id3_xmp_metadata'];
-					
+
 					if ( ! empty( $id3_metadata['mla_id3_xmp_errors'] ) ) {
 					$results['mla_xmp_errors'] = $id3_metadata['mla_id3_xmp_errors'];
 					}
@@ -4758,7 +4753,7 @@ return $results;
 		 * ExposureBiasValue
 		 * ExposureTime
 		 * Flash
-		 * FNumber 
+		 * FNumber
 		 * FocalLength
 		 * ShutterSpeed from ExposureTime
 		 */
@@ -5006,7 +5001,7 @@ return $results;
 		}
 
 		if ( isset( $exif_data['GPSDateStamp'] ) ) {
-			$parts = explode( ':', $exif_data['GPSDateStamp'] );		
+			$parts = explode( ':', $exif_data['GPSDateStamp'] );
 			$new_data['DateStampY'] = $parts[0];
 			$new_data['DateStampM'] = $parts[1];
 			$new_data['DateStampD'] = $parts[2];
@@ -5031,9 +5026,9 @@ return $results;
 
 	/**
 	 * Update "meta:" data for a single attachment
-	 * 
+	 *
 	 * @since 1.51
-	 * 
+	 *
 	 * @param	array	The current wp_attachment_metadata value
 	 * @param	array	Field name => value pairs
 	 *
@@ -5046,7 +5041,7 @@ return $results;
 			/*
 			 * The "Multi" option has no meaning for attachment_metadata;
 			 * convert to a simple array or string
-			 */ 
+			 */
 			if ( isset( $value[0x80000000] ) ) {
 				unset( $value[0x80000000] );
 				unset( $value[0x80000001] );
@@ -5116,9 +5111,9 @@ return $results;
 
 	/**
 	 * Update custom field and "meta:" data for a single attachment
-	 * 
+	 *
 	 * @since 1.40
-	 * 
+	 *
 	 * @param	int		The ID of the attachment to be updated
 	 * @param	array	Field name => value pairs
 	 *
@@ -5126,7 +5121,7 @@ return $results;
 	 */
 	public static function mla_update_item_postmeta( $post_id, $new_meta ) {
 		$post_data = MLAQuery::mla_fetch_attachment_metadata( $post_id );
-		
+
 		// Check for updates from "mla_mapping_updates" filters
 		if ( ! empty( $new_meta[0x80000000] ) ) {
 			$message = $new_meta[0x80000000];
@@ -5335,11 +5330,11 @@ return $results;
 	}
 
 	/**
-	 * Update a single item; change the "post" data, taxonomy terms 
+	 * Update a single item; change the "post" data, taxonomy terms
 	 * and meta data for a single attachment
-	 * 
+	 *
 	 * @since 0.1
-	 * 
+	 *
 	 * @param	int		The ID of the attachment to be updated
 	 * @param	array	Field name => value pairs
 	 * @param	array	Optional taxonomy term values, default null
@@ -5352,7 +5347,7 @@ return $results;
 		if ( !isset( $post_data ) ) {
 			return array(
 				'message' => __( 'ERROR', 'media-library-assistant' ) . ': ' . __( 'Could not retrieve Attachment.', 'media-library-assistant' ),
-				'body' => '' 
+				'body' => ''
 			);
 		}
 
@@ -5391,7 +5386,7 @@ return $results;
 						'name' => $value,
 						'post_type' => 'attachment',
 						'post_status' => 'inherit',
-						'showposts' => 1 
+						'showposts' => 1
 					);
 					$my_posts = get_posts( $args );
 
@@ -5670,7 +5665,7 @@ return $results;
 			return array(
 				/* translators: 1: post ID */
 				'message' => sprintf( __( 'Item %1$d, no changes detected.', 'media-library-assistant' ), $post_id ),
-				'body' => '' 
+				'body' => ''
 			);
 		} else {
 			// invalidate the cached item
@@ -5715,13 +5710,13 @@ return $results;
 
 				return array(
 					'message' => $final_message,
-					'body' => '' 
+					'body' => ''
 				);
 			} else {
 				return array(
 					/* translators: 1: ERROR tag 2: post ID */
 					'message' => sprintf( __( '%1$s: Item %2$d update failed.', 'media-library-assistant' ), __( 'ERROR', 'media-library-assistant' ), $post_id ),
-					'body' => '' 
+					'body' => ''
 				);
 			}
 		}
@@ -5729,9 +5724,9 @@ return $results;
 
 	/**
 	 * Remove terms from an attachment's assignments
-	 * 
+	 *
 	 * @since 0.40
-	 * 
+	 *
 	 * @param	integer	The ID of the attachment to be updated
 	 * @param	array	The term ids (integer array) or names (string array) to remove
 	 * @param	object	The taxonomy object
@@ -5781,9 +5776,9 @@ return $results;
 
 	/**
 	 * Format printable version of binary data
-	 * 
+	 *
 	 * @since 0.90
-	 * 
+	 *
 	 * @param	string	Binary data
 	 * @param	integer	Bytes to format, default = 0 (all bytes)
 	 * @param	intger	Bytes to format on each line
@@ -5795,7 +5790,7 @@ return $results;
 		if ( empty( $data ) ) {
 			return 'empty( $data )';
 		}
-		
+
 		if ( 0 === $limit ) {
 			$limit = strlen( $data );
 		}

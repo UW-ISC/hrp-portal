@@ -38,7 +38,7 @@ class MLAShortcode_Support {
 	 *
 	 * @param	string	$explicit_path	Non-standard location to override default search, e.g.,
 	 *					'C:\Program Files (x86)\gs\gs9.15\bin\gswin32c.exe'
-	 * @param	boolean	$ghostscript_only	Force ghostscript-only tests, used by 
+	 * @param	boolean	$ghostscript_only	Force ghostscript-only tests, used by
 	 *                  MLASettings_Shortcodes::mla_compose_shortcodes_tab()
 	 *
 	 * @return	boolean	true if Ghostscript available else false
@@ -287,7 +287,7 @@ class MLAShortcode_Support {
 
 			$valid_attr .= $attribute . '="' . esc_attr( $value ) . '"';
 		}
-			
+
 		return $valid_attr;
 	}
 
@@ -306,7 +306,7 @@ class MLAShortcode_Support {
 		if ( 'script' === $tag || empty( $tag ) ) {
 			$tag = $default;
 		}
-		
+
 		return $tag;
 	}
 
@@ -440,10 +440,10 @@ class MLAShortcode_Support {
 	public static function mla_validate_post_types( $post_types, $default = 'attachment' ) {
 		if ( current_user_can( 'manage_options' ) ) {
 			$registered_post_types = get_post_types( array(), 'names' );
-			$registered_post_types['any'] = 'any'; // all public types, including attachments
 		} else {
 			$registered_post_types = get_post_types( array( 'public' => true ), 'names' );
 		}
+		$registered_post_types['any'] = 'any'; // all public types, including attachments
 
 		$valid_post_types = array();
 
@@ -541,7 +541,7 @@ class MLAShortcode_Support {
 		if ( empty( $attr ) ) {
 			$attr = array();
 		}
-		
+
 		$new_attr = '';
 		foreach ( $attr as $key => $value ) {
 //error_log( __LINE__ . " mla_validate_attributes() $key = " . var_export( $value, true ), 0 );
@@ -587,8 +587,8 @@ class MLAShortcode_Support {
 		$attr = $new_attr;
 //error_log( __LINE__ . " mla_validate_attributes() attr = " . var_export( $attr, true ), 0 );
 
-		// Look for parameters in an enclosing shortcode
-		if ( ! ( empty( $content ) || isset( $attr['mla_alt_shortcode'] ) ) ) {
+		// Look for parameters in an enclosing shortcode, except alternate shortcodes other than [mla_gallery]
+		if ( ! ( empty( $content ) || ( isset( $attr['mla_alt_shortcode'] ) && ( 'yes' !== $attr['mla_alt_shortcode'] ) ) ) ) {
 			$content = str_replace( array( '&#038;', '&#8216;', '&#8217;', '&#8220;', '&#8221;', '&#8242;', '&#8243;', '&amp;', '<br />', '<br>', '<p>', '</p>', "\r", "\n", "\t" ),
 			                          array( '&',      '\'',      '\'',      '"',       '"',       '\'',      '"',       '&',     ' ',      ' ',    ' ',   ' ',    ' ',  ' ',  ' ' ), $content );
 
@@ -660,7 +660,7 @@ class MLAShortcode_Support {
 	 *
 	 * @var	array
 	 */
-	private static $empty_post = array( 
+	private static $empty_post = array(
 				'ID' => 0,
 				'post_author' => 0,
 				'post_date' => '0000-00-00 00:00:00',
@@ -711,7 +711,7 @@ class MLAShortcode_Support {
 	}
 
 	/**
-	 * Translates mla_archive_current value to [mla_gallery] query arguments 
+	 * Translates mla_archive_current value to [mla_gallery] query arguments
 	 *
 	 * @since 3.31
 	 *
@@ -737,7 +737,7 @@ class MLAShortcode_Support {
 		} else {
 			$date_query['column'] = $mla_archive_current['value'];
 		}
-		
+
 		switch ( $mla_archive_current['format'] ) {
 			case 'D':
 				$date_query['year'] = substr( $mla_archive_current['args'], 0, 4 );
@@ -794,7 +794,7 @@ class MLAShortcode_Support {
 						$custom_query['meta_value'] = $value;
 				}
 			}
-				
+
 			$shortcode_attributes['current_archive_key'] = $custom_query;
 		}
 
@@ -839,7 +839,7 @@ class MLAShortcode_Support {
 		if ( self::$mla_debug ) {
 			MLACore::mla_debug_add( __LINE__ . " _translate_current_archive( $mla_archive_parameter ) shortcode_attributes = " . var_export( $shortcode_attributes, true ) );
 		}
-		
+
 		return $shortcode_attributes;
 	}
 
@@ -858,7 +858,8 @@ class MLAShortcode_Support {
 	 * @return string HTML content to display gallery.
 	 */
 	public static function mla_gallery_shortcode( $attr, $content = NULL ) {
-		global $post;
+		global $post, $shortcode_tags;
+
 //error_log( __LINE__ . " mla_gallery_shortcode() encoded _REQUEST = " . var_export( wp_json_encode( $_REQUEST ), true ), 0 );
 //error_log( __LINE__ . " mla_gallery_shortcode() attr = " . var_export( $attr, true ), 0 );
 //error_log( __LINE__ . " mla_gallery_shortcode() content = " . var_export( $content, true ), 0 );
@@ -869,7 +870,7 @@ class MLAShortcode_Support {
 			$post = self::mla_get_default_post();
 		}
 
-		// $instance supports multiple galleries in one page/post	
+		// $instance supports multiple galleries in one page/post
 		static $instance = 0;
 		$instance++;
 
@@ -1263,12 +1264,12 @@ class MLAShortcode_Support {
 			if ( $is_gallery && ( empty($attachments) || count($attachments) < $mla_minimum ) ) {
 				$attachments = array();
 			}
-			
+
 			if ( $is_pagination && empty( $found_rows ) || $found_rows < $mla_minimum ) {
 				$found_rows = 0;
 			}
 		}
-		
+
 		if ( ( $is_gallery && empty($attachments) ) || ( $is_pagination && empty( $found_rows ) ) ) {
 			if ( self::$mla_debug ) {
 				MLACore::mla_debug_add( __LINE__ . ' <strong>' . __( 'mla_debug empty gallery', 'media-library-assistant' ) . '</strong>, query = ' . var_export( $attr, true ) );
@@ -1305,7 +1306,7 @@ class MLAShortcode_Support {
 		$is_photonic = false;
 		if ( is_object( $photonic ) && ! empty( $arguments['style'] ) && empty( $arguments['mla_alt_shortcode'] ) ) {
 			if ( 'default' != strtolower( $arguments['type'] ) )  {
-				return '<p>' . __( '<strong>Photonic-enhanced [mla_gallery]</strong> type must be <strong>default</strong>, query = ', 'media-library-assistant' ) . var_export( $attr, true ) . '</p>';
+				return '<p>' . __( '<strong>Photonic-enhanced [mla_gallery]</strong> type must be <strong>default</strong>, query = ', 'media-library-assistant' ) . esc_html( var_export( $attr, true ) ) . '</p>';
 			}
 
 			if ( isset( $arguments['pause'] ) && ( 'false' === $arguments['pause'] ) ) {
@@ -1328,7 +1329,7 @@ class MLAShortcode_Support {
 			$blacklist = array_merge( self::$mla_get_shortcode_attachments_parameters, self::$mla_get_shortcode_dynamic_attachments_parameters );
 
 			// Other MLA shortcodes use some of the same parameters, e.g., mla_link_href, so let them thru
-			if ( !in_array( $arguments['mla_alt_shortcode'], array( 'mla_tag_cloud', 'mla_term_list' ) ) ) {
+			if ( !in_array( $arguments['mla_alt_shortcode'], array( 'mla_archive_list', 'mla_custom_list', 'mla_tag_cloud', 'mla_term_list' ) ) ) {
 				$blacklist = array_merge( $mla_arguments, $blacklist );
 
 				// Allow for changed parameter names
@@ -1343,13 +1344,13 @@ class MLAShortcode_Support {
 
 			// Suppress mla_alt... shortcode arguments in second mla_gallery
 			if ( 'mla_gallery' === $arguments['mla_alt_shortcode'] ) {
-				$blacklist = array_merge( $blacklist, array( 
+				$blacklist = array_merge( $blacklist, array(
 					'mla_alt_shortcode' => NULL,
 					'mla_alt_ids_name' => 'ids',
 					'mla_alt_ids_value' => NULL,
 					'mla_alt_ids_template' => NULL,
 					'mla_alt_parameters' => NULL,
-					) 
+					)
  				);
 
 				// Add $content attributes so the blacklist filter will be applied
@@ -1424,24 +1425,41 @@ class MLAShortcode_Support {
 				// Execute the alternate gallery shortcode with the new parameters
 				$content = apply_filters( 'mla_gallery_final_content', $content );
 
-				if ( $is_photonic  ) {
-					add_filter( 'pre_get_posts', 'MLAShortcode_Support::_photonic_pre_get_posts', 10, 4 );
-					add_filter( 'wp_get_attachment_image_src', 'MLAShortcode_Support::_get_attachment_image_src', 10, 4 );
-				}
-
 				if ( ! empty( $content ) ) {
-					$output .= do_shortcode( sprintf( '[%1$s %2$s %3$s]%4$s[/%1$s]', $arguments['mla_alt_shortcode'], $mla_alt_shortcode_ids, $mla_alt_shortcode_args, $content ) );
+					$shortcode_text = sprintf( '[%1$s %2$s %3$s]%4$s[/%1$s]', $arguments['mla_alt_shortcode'], $mla_alt_shortcode_ids, $mla_alt_shortcode_args, $content );
 				} else {
-					$output .= do_shortcode( sprintf( '[%1$s %2$s %3$s]', $arguments['mla_alt_shortcode'], $mla_alt_shortcode_ids, $mla_alt_shortcode_args ) );
+					$shortcode_text = sprintf( '[%1$s %2$s %3$s]', $arguments['mla_alt_shortcode'], $mla_alt_shortcode_ids, $mla_alt_shortcode_args );
 				}
 
-				if ( $is_photonic  ) {
-					remove_filter( 'wp_get_attachment_image_src', 'MLAShortcode_Support::_get_attachment_image_src' );
-					remove_filter( 'pre_get_posts', 'MLAShortcode_Support::_photonic_pre_get_posts' );
-				}
+				if ( isset( $shortcode_tags[ $arguments['mla_alt_shortcode'] ] ) && is_callable( $shortcode_tags[ $arguments['mla_alt_shortcode'] ] ) ) {
+					if ( $is_photonic  ) {
+						add_filter( 'pre_get_posts', 'MLAShortcode_Support::_photonic_pre_get_posts', 10, 4 );
+						add_filter( 'wp_get_attachment_image_src', 'MLAShortcode_Support::_get_attachment_image_src', 10, 4 );
+					}
 
-				do_action( 'mla_gallery_end_alt_shortcode' );
-				return $output;
+					$shortcode_tag_args = array(
+						0 => $shortcode_text,
+						1 => '',
+						2 => $arguments['mla_alt_shortcode'],
+						3 => $mla_alt_shortcode_ids . ' ' . $mla_alt_shortcode_args,
+						4 => '',
+						5 => (string) $content,
+						6 => '',
+					);
+
+					$output .= do_shortcode_tag( $shortcode_tag_args );
+
+					if ( $is_photonic  ) {
+						remove_filter( 'wp_get_attachment_image_src', 'MLAShortcode_Support::_get_attachment_image_src' );
+						remove_filter( 'pre_get_posts', 'MLAShortcode_Support::_photonic_pre_get_posts' );
+					}
+
+					do_action( 'mla_gallery_end_alt_shortcode' );
+					return $output;
+				} else {
+					do_action( 'mla_gallery_end_alt_shortcode' );
+					return $output . $shortcode_text;
+				}
 			} /* is_null( $mla_alt_ids_value ) */ else {
 				/*
 				 * If an alternate value has been specified we must delay alt shortcode execution
@@ -1476,7 +1494,7 @@ class MLAShortcode_Support {
 				$mla_viewer_required = ( 1 < count( $mla_viewer_args ) && 'required' === $mla_viewer_args[1] );
 
 				if ( 'single' === $mla_viewer_args[0] ) {
-					$arguments['mla_single_thread'] = true;	
+					$arguments['mla_single_thread'] = true;
 					$arguments['mla_viewer'] = true;
 				} elseif ( 'true' === $mla_viewer_args[0] ) {
 					$arguments['mla_viewer'] = true;
@@ -1534,7 +1552,7 @@ class MLAShortcode_Support {
 		 * this. "mla_itemwidth" can be used with "columns=0" to achieve a "responsive"
 		 * layout.
 		 */
-		 
+
 		$columns = absint( $arguments['columns'] );
 
 		$margin_string = self::mla_validate_margin( $arguments['mla_margin'], MLACore::mla_get_option('mla_gallery_margin') );
@@ -1745,7 +1763,7 @@ class MLAShortcode_Support {
 			} // ! found_index
 
 			if ( isset( $target ) ) {
-				$attachments = array( $target );			
+				$attachments = array( $target );
 			} elseif ( ! empty( $arguments['mla_nolink_text'] ) ) {
 				return wp_kses( self::mla_process_shortcode_parameter( $arguments['mla_nolink_text'], $markup_values ), 'post');
 			} else {
@@ -1922,7 +1940,7 @@ class MLAShortcode_Support {
 					// The fourth argument, "show icon" is always false because we handle it in _get_attachment_image_src()
 					$item_values['pagelink'] = wp_get_attachment_link($attachment->ID, $size, true, false, $link_text);
 					$item_values['filelink'] = wp_get_attachment_link($attachment->ID, $size, false, false, $link_text);
-					
+
 					self::$size_parameter = 'icon_only';
 					$item_values['icon_pagelink'] = wp_get_attachment_link($attachment->ID, 'icon', true, false, $link_text);
 					$item_values['icon_filelink'] = wp_get_attachment_link($attachment->ID, 'icon', false, false, $link_text);
@@ -2074,7 +2092,7 @@ class MLAShortcode_Support {
 					$img_tag = str_replace( '<img ', '<img ' . $image_attributes, $img_tag );
 					$img_changed = true;
 				}
-																																																																								
+
 				// Extract existing class values and add to them
 				if ( ! empty( $image_class ) ) {
 					$match_count = preg_match_all( '# class=\"([^\"]+)\" #', $img_tag, $matches, PREG_OFFSET_CAPTURE );
@@ -2152,7 +2170,7 @@ class MLAShortcode_Support {
 					} else {
 						$item_values['link'] = $item_values['filelink'];
 					}
-					
+
 					break;
 				case 'file':
 				case 'full':
@@ -2437,10 +2455,37 @@ class MLAShortcode_Support {
 			}
 
 			$content = apply_filters( 'mla_gallery_final_content', $content );
+
 			if ( ! empty( $content ) ) {
-				return $output . do_shortcode( sprintf( '[%1$s %2$s %3$s]%4$s[/%1$s]', $arguments['mla_alt_shortcode'], $mla_alt_shortcode_ids, $mla_alt_shortcode_args, $content ) );
+				$shortcode_text = sprintf( '[%1$s %2$s %3$s]%4$s[/%1$s]', $arguments['mla_alt_shortcode'], $mla_alt_shortcode_ids, $mla_alt_shortcode_args, $content );
 			} else {
-				return $output . do_shortcode( sprintf( '[%1$s %2$s %3$s]', $arguments['mla_alt_shortcode'], $mla_alt_shortcode_ids, $mla_alt_shortcode_args ) );
+				$shortcode_text = sprintf( '[%1$s %2$s %3$s]', $arguments['mla_alt_shortcode'], $mla_alt_shortcode_ids, $mla_alt_shortcode_args );
+			}
+
+			if ( isset( $shortcode_tags[ $arguments['mla_alt_shortcode'] ] ) && is_callable( $shortcode_tags[ $arguments['mla_alt_shortcode'] ] ) ) {
+				if ( $is_photonic  ) {
+					add_filter( 'pre_get_posts', 'MLAShortcode_Support::_photonic_pre_get_posts', 10, 4 );
+					add_filter( 'wp_get_attachment_image_src', 'MLAShortcode_Support::_get_attachment_image_src', 10, 4 );
+				}
+
+				$shortcode_tag_args = array(
+					0 => $shortcode_text,
+					1 => '',
+					2 => $arguments['mla_alt_shortcode'],
+					3 => $mla_alt_shortcode_ids . ' ' . $mla_alt_shortcode_args,
+					4 => '',
+					5 => (string) $content,
+					6 => '',
+				);
+
+				$output .= do_shortcode_tag( $shortcode_tag_args );
+
+				if ( $is_photonic  ) {
+					remove_filter( 'wp_get_attachment_image_src', 'MLAShortcode_Support::_get_attachment_image_src' );
+					remove_filter( 'pre_get_posts', 'MLAShortcode_Support::_photonic_pre_get_posts' );
+				}
+			} else {
+				$output .= $shortcode_text;
 			}
 		}
 
@@ -2463,11 +2508,11 @@ class MLAShortcode_Support {
 	}
 
 	/**
-	 * Computes image dimensions for scalable graphics, e.g., SVG 
+	 * Computes image dimensions for scalable graphics, e.g., SVG
 	 *
 	 * @since 2.20
 	 *
-	 * @return array 
+	 * @return array
 	 */
 	private static function _registered_dimensions() {
 		global $_wp_additional_image_sizes;
@@ -2490,7 +2535,7 @@ class MLAShortcode_Support {
 				}
 			}
 		}
- 
+
 		return $sizes;
 	} // _registered_dimensions
 
@@ -2603,7 +2648,7 @@ class MLAShortcode_Support {
 
 		$clean_query = self::_build_clean_query( $test_query );
 		if ( !empty( $clean_query ) ) {
-			$uri_path .= '?' . $clean_query;	
+			$uri_path .= '?' . $clean_query;
 		}
 
 		$link_href = set_url_scheme( $parts['scheme'] . '://' . $parts['host'] . $uri_path . $parts['fragment'] );
@@ -2865,7 +2910,7 @@ class MLAShortcode_Support {
 			$arguments = array_merge( $arguments, shortcode_atts( self::$mla_get_shortcode_attachments_parameters, $attr ) );
 			$output = '';
 		}
-		
+
 		$posts_per_page = absint( $arguments['posts_per_page'] );
 		$mla_page_parameter = $arguments['mla_page_parameter'];
 
@@ -2996,7 +3041,7 @@ class MLAShortcode_Support {
 		// Add or replace the current page parameter
 		if ( 0 < $new_page ) {
 			$uri_query = remove_query_arg( $mla_page_parameter, $uri_query );
-			$uri_query = add_query_arg( array(  $mla_page_parameter  => $new_page ), $uri_query );	
+			$uri_query = add_query_arg( array(  $mla_page_parameter  => $new_page ), $uri_query );
 		}
 
 		if ( ( 0 < strlen( $uri_query ) ) && ( '?' === $uri_query[0] ) ) {
@@ -3011,7 +3056,7 @@ class MLAShortcode_Support {
 		$markup_values['query_string'] = $clean_query;
 
 		if ( !empty( $clean_query ) ) {
-			$markup_values['request_uri'] = $uri_path . '?' . $clean_query;	
+			$markup_values['request_uri'] = $uri_path . '?' . $clean_query;
 		} else {
 			$markup_values['request_uri'] = $uri_path;
 		}
@@ -3139,13 +3184,13 @@ class MLAShortcode_Support {
 		}
 
 		$converted_array = array();
-		
+
 		$interior = trim( $matches[1], ', ' );
 		while ( strlen( $interior ) ) {
 //error_log( __LINE__ . " _validate_array_specification() converted_array = " . var_export( $converted_array, true ), 0 );
 //error_log( __LINE__ . " _validate_array_specification() interior = " . var_export( $interior, true ), 0 );
 			$interior_array = array();
-			
+
 			// Recursive matching required for nested and multiple arrays
 			while ( preg_match_all( '/(?x)array\s*\( ( (?>[^()]+) | (?R) )* \)/', $interior, $matches ) ) {
 //error_log( __LINE__ . " _validate_array_specification() recursion matches = " . var_export( $matches, true ), 0 );
@@ -3187,7 +3232,7 @@ class MLAShortcode_Support {
 			 *  4 string key without quotes
 			 *  5 integer key
 			 *  6 undefined constant key
-			 *  7 quoted string | integer | ARRAY999 placeholder | 4- or 5-letter word 
+			 *  7 quoted string | integer | ARRAY999 placeholder | 4- or 5-letter word
 			 *  8 string value with quotes
 			 *  9 string value without quotes
 			 * 10 integer value
@@ -3231,10 +3276,10 @@ class MLAShortcode_Support {
 					} else {
 						$converted_array[ $key ] = trim( $matches[7], '"\'' );
 					}
-					
+
 					$interior = trim( $matches[14], ' ,' );
 				}
-				
+
 				continue;
 			}
 
@@ -3262,7 +3307,7 @@ class MLAShortcode_Support {
 						$converted_array[] = trim( $matches[1], '"\'' );
 					}
 				}
-				
+
 				$interior = trim( $matches[6], ' ,' );
 				continue;
 			}
@@ -3320,7 +3365,7 @@ class MLAShortcode_Support {
 	 * @param string $table_prefix Optional. Database table prefix; can be empty. Default taken from $wpdb->posts.
 	 * @param array $allowed_keys Optional. Field names (keys) and database column equivalents (values). Defaults from [mla_gallery].
 	 * @param array $binary_keys Optional. Field names (values) that require a BINARY prefix to preserve case order. Default array()
-	 * 
+	 *
 	 * @return string|bool Returns the orderby clause if present, false otherwise.
 	 */
 	public static function mla_validate_sql_orderby( $query_parameters, $table_prefix = NULL, $allowed_keys = NULL, $binary_keys = array() ){
@@ -3331,7 +3376,7 @@ class MLAShortcode_Support {
 		if ( !empty( $order ) ) {
 			$order = ( ' DESC' === $order ) ? ' DESC' : ' ASC';
 		}
-		
+
 		$orderby = isset( $query_parameters['orderby'] ) ? $query_parameters['orderby'] : '';
 		$meta_key = isset( $query_parameters['meta_key'] ) ? $query_parameters['meta_key'] : '';
 
@@ -3477,7 +3522,7 @@ class MLAShortcode_Support {
 			// 'tax_relation' => 'OR', 'AND' (default),
 			// 'tax_operator' => 'OR' (default), 'IN', 'NOT IN', 'AND',
 			// 'tax_include_children' => true (default), false
-			// Post 
+			// Post
 			'post_type' => 'attachment',
 			'post_status' => 'inherit',
 			'post_mime_type' => 'image',
@@ -3661,7 +3706,7 @@ class MLAShortcode_Support {
 			return $query_string;
 		}
 
-		// Clean up damage caused by the Visual Editor 
+		// Clean up damage caused by the Visual Editor
 		$candidate = wp_specialchars_decode( $query_string );
 
 		$candidate = str_replace( array( '&#038;', '&#8216;', '&#8217;', '&#8220;', '&#8221;', '&#8242;', '&#8243;', '&amp;', '<br />', '<br>', '<p>', '</p>', "\r", "\n", "\t" ),
@@ -3686,13 +3731,13 @@ class MLAShortcode_Support {
 				return $where_used_alternative;
 			}
 
-			return '<p>' . __( 'ERROR', 'media-library-assistant' ) . ': ' . __( 'Invalid mla_gallery', 'media-library-assistant' ) . " {$query_type} = " . self::$array_specification_error . '</p>';
+			return '<p>' . __( 'ERROR', 'media-library-assistant' ) . ': ' . __( 'Invalid mla_gallery', 'media-library-assistant' ) . " {$query_type} = " . esc_html( self::$array_specification_error ) . '</p>';
 		}
-		
+
 		if ( is_array( $converted_result ) ) {
 			return $converted_result;
 		}
-		
+
 		return '<p>' . __( 'ERROR', 'media-library-assistant' ) . ': ' . __( 'Invalid mla_gallery', 'media-library-assistant' ) . " {$query_type} = " . esc_html( var_export( $candidate, true ) ) . '</p>';
 	}
 
@@ -3887,7 +3932,7 @@ class MLAShortcode_Support {
 							break; // Done - the tax_query overrides all other taxonomy parameters
 						} else {
 							self::$mla_debug = $old_debug_mode;
-							return '<p>' . __( 'ERROR', 'media-library-assistant' ) . ': ' . __( 'Invalid mla_gallery', 'media-library-assistant' ) . ' tax_query = ' . var_export( $value, true ) . '</p>';
+							return '<p>' . __( 'ERROR', 'media-library-assistant' ) . ': ' . __( 'Invalid mla_gallery', 'media-library-assistant' ) . ' tax_query = ' . esc_html( var_export( $value, true ) ) . '</p>';
 						} // generated value is not an array
 					} // $tax_query is a string, not array
 				}  // attr is 'tax_query'
@@ -3979,7 +4024,7 @@ class MLAShortcode_Support {
 					if ( ( 'no.terms.assigned' === $value ) || ( '-1' === $value ) ) {
 						$tax_query[] = array(
 							'taxonomy' => $key,
-							'operator' => 'NOT EXISTS' 
+							'operator' => 'NOT EXISTS'
 						);
 
 						continue;
@@ -3988,7 +4033,7 @@ class MLAShortcode_Support {
 					if ( ( 'any.terms.assigned' === $value ) || ( '-2' === $value ) ) {
 						$tax_query[] = array(
 							'taxonomy' => $key,
-							'operator' => 'EXISTS' 
+							'operator' => 'EXISTS'
 						);
 
 						continue;
@@ -4033,7 +4078,7 @@ class MLAShortcode_Support {
 		$is_tax_query = ! ($use_children = empty( $query_arguments ));
 		foreach ($arguments as $key => $value ) {
 			/*
-			 * There are several "fallthru" cases in this switch statement that decide 
+			 * There are several "fallthru" cases in this switch statement that decide
 			 * whether or not to limit the query to children of a specific post.
 			 */
 			$children_ok = true;
@@ -4106,7 +4151,7 @@ class MLAShortcode_Support {
 					if ( 'current' === strtolower( $value ) ) {
 						/*
 						 * Note: The query variable 'page' holds the pagenumber for a single paginated
-						 * Post or Page that includes the <!--nextpage--> Quicktag in the post content. 
+						 * Post or Page that includes the <!--nextpage--> Quicktag in the post content.
 						 */
 						if ( get_query_var('page') ) {
 							$query_arguments[ $key ] = get_query_var('page');
@@ -4301,7 +4346,7 @@ class MLAShortcode_Support {
 			case 'meta_date_key':
 				if ( ! empty( $value ) ) {
 					$query_arguments[ $key ] = $value;
-					$query_arguments['custom_date_replacements'] = false; 
+					$query_arguments['custom_date_replacements'] = false;
 					// $use_children = false; date query parameters will do this
 				}
 
@@ -4370,7 +4415,7 @@ class MLAShortcode_Support {
 						$query_arguments[ $key ] = $value;
 					} else {
 						$date_query = self::mla_convert_array_parameter( 'date_query', $value, ( $where_used_query ? array( array( 'column' => 'post_date', 'year' => '9999' ) ) : '' ) );
- 
+
 						if ( is_array( $date_query ) ) {
 							$query_arguments[ $key ] = $date_query;
 						} else {
@@ -4417,7 +4462,7 @@ class MLAShortcode_Support {
 			default:
 				// ignore anything else
 			} // switch $key
-		} // foreach $arguments 
+		} // foreach $arguments
 
 		if ( ( ! empty( $simple_date_query ) ) && ( ! empty( $query_arguments['meta_date_key'] ) ) ) {
 			// Convert simple date query parameters to a date query
@@ -4447,12 +4492,12 @@ class MLAShortcode_Support {
 							break;
 						}
 					}
-					
+
 					if ( $no_column ) {
 						$value['column'] = $column;
 					}
 				}
-					
+
 				$revised_query[ $key ] = $value;
 			}
 
@@ -4484,7 +4529,7 @@ class MLAShortcode_Support {
 					break;
 				}
 			}
-			
+
 			switch ( $special_key ) {
 				case 'ignore.values.assigned':
 					$query_arguments['meta_key'] = '';
@@ -4500,7 +4545,7 @@ class MLAShortcode_Support {
 					$query_arguments['meta_compare'] = 'EXISTS';
 			}
 		}
-		
+
 		// Decide whether to use a "get_children" style query
 		self::$query_parameters['disable_tax_join'] = $is_tax_query && ! $use_children;
 		if ( $use_children && ! isset( $query_arguments['post_parent'] ) ) {
@@ -4583,18 +4628,18 @@ class MLAShortcode_Support {
 			unset( $query_arguments['orderby'] );
 			unset( $query_arguments['order'] );
 		}
-		
+
 		// Custom field date queries are handled in the filters
 		if ( ! empty( $query_arguments['meta_date_key'] ) ) {
 			self::$query_parameters['meta_date_key'] = $query_arguments['meta_date_key'];
 			self::$query_parameters['custom_date_replacements'] = $query_arguments['custom_date_replacements'];
 		}
-		
+
 		// Archive custom date queries are handled in the filters
 		if ( ! empty( $query_arguments['current_archive_key'] ) ) {
 			self::$query_parameters['current_archive_key'] = $query_arguments['current_archive_key'];
 		}
-		
+
 		if ( self::$mla_debug ) {
 			add_filter( 'posts_clauses', 'MLAShortcode_Support::mla_shortcode_query_posts_clauses_filter', 0x7FFFFFFF, 1 );
 			add_filter( 'posts_clauses_request', 'MLAShortcode_Support::mla_shortcode_query_posts_clauses_request_filter', 0x7FFFFFFF, 1 );
@@ -4615,7 +4660,7 @@ class MLAShortcode_Support {
 			if ( self::$mla_debug ) {
 				MLACore::mla_debug_add( __LINE__ . ' <strong>mla_debug</strong> search_parameters = ' . var_export( MLAQuery::$search_parameters, true ) );
 			}
-	
+
 			/*
 			 * Convert Terms Search parameters to the filter's requirements.
 			 * mla_terms_taxonomies is shared with keyword search.
@@ -4679,7 +4724,7 @@ class MLAShortcode_Support {
 					self::$query_parameters[MLAQuery::MLA_FILE_SUBQUERY] = true;
 				}
 
-				// Look for keyword search including 'terms' 
+				// Look for keyword search including 'terms'
 				foreach ( MLAQuery::$search_parameters['mla_search_fields'] as $index => $field ) {
 					if ( 'terms' === $field ) {
 						if ( isset( MLAQuery::$search_parameters['mla_terms_search']['phrases'] ) ) {
@@ -4721,7 +4766,7 @@ class MLAShortcode_Support {
 		}
 
 		/*
-		 * Disable Relevanssi - A Better Search, v3.2 by Mikko Saari 
+		 * Disable Relevanssi - A Better Search, v3.2 by Mikko Saari
 		 * relevanssi_prevent_default_request( $request, $query )
 		 * apply_filters('relevanssi_admin_search_ok', $admin_search_ok, $query );
 		 * apply_filters('relevanssi_prevent_default_request', $prevent, $query );
@@ -4744,7 +4789,7 @@ class MLAShortcode_Support {
 			if ( self::$query_parameters['disable_tax_join'] ) {
 				// Suppress WordPress WP_Query LEFT JOIN on post_parent, etc.
 				$query_arguments['post_type'] = 'mladisabletaxjoin';
-			} 
+			}
 
 			if ( defined('RML_FILE') ) {
 				if ( $arguments['mla_allow_rml'] ) {
@@ -4764,7 +4809,7 @@ class MLAShortcode_Support {
 				}
 			}
 
-			if ( defined('CATF_VERSION')){	
+			if ( defined('CATF_VERSION')){
 				if ( $arguments['mla_allow_catf'] ) {
 					if ( ! empty( $arguments['mla_catf_folder'] ) ) {
 						unset( $query_arguments['post_parent'] );
@@ -4803,6 +4848,27 @@ class MLAShortcode_Support {
 			}
 		}
 
+		// Remove items attached to parents the user cannot access
+		$found_disallowed = false;
+		foreach ( $attachments as $index => $attachment ) {
+			if ( is_integer( $index ) && is_object( $attachment ) && 0 !== $attachment->post_parent ) {
+				if ( ! is_post_publicly_viewable( $attachment->post_parent ) && ! current_user_can( 'read_post', $attachment->post_parent )
+					|| post_password_required( $attachment->post_parent )
+				) {
+					unset( $attachments[ $index ] );
+					$found_disallowed = true;
+				}
+			}
+		}
+
+		if ( $found_disallowed && $return_found_rows ) {
+			$attachments['found_rows'] = count( $attachments ) - 2;  // found_rows and max_num_pages are not attachments
+
+			if (  false === MLAShortcodes::$mla_gallery_wp_query_object->query_vars['nopaging'] ) {
+				$attachments['max_num_pages'] = (int) ceil( $attachments['found_rows'] / $query_arguments['posts_per_page'] );
+			}
+		}
+
 		if ( ! empty( MLAQuery::$search_parameters ) ) {
 			remove_filter( 'posts_groupby', 'MLAQuery::mla_query_posts_groupby_filter' );
 			remove_filter( 'posts_search', 'MLAQuery::mla_query_posts_search_filter' );
@@ -4837,7 +4903,7 @@ class MLAShortcode_Support {
 
 	/**
 	 * Filters the JOIN clause for shortcode queries
-	 * 
+	 *
 	 * Defined as public because it's a filter.
 	 *
 	 * @since 2.20
@@ -4858,7 +4924,7 @@ class MLAShortcode_Support {
 		// Custom field and Archive custom date queries require a join on the postmeta table, which may already be present
 		if ( ( ! empty( self::$query_parameters['meta_date_key'] ) ) || ( ! empty( self::$query_parameters['current_archive_key'] ) ) ) {
 			$meta_clause = sprintf( ' INNER JOIN %1$s ON ( %2$s.ID = %1$s.post_id )', $wpdb->postmeta, $wpdb->posts );
-	
+
 			if ( false === strpos( $join_clause, $meta_clause ) ) {
 				$join_clause .= $meta_clause;
 			}
@@ -4900,7 +4966,7 @@ class MLAShortcode_Support {
 
 	/**
 	 * Filters the WHERE clause for shortcode queries
-	 * 
+	 *
 	 * Captures debug information. Adds whitespace to the post_type = 'attachment'
 	 * phrase to circumvent subsequent Role Scoper modification of the clause.
 	 * Handles post_parent "any" and "none" cases.
@@ -4983,7 +5049,7 @@ class MLAShortcode_Support {
 
 	/**
 	 * Filters the ORDERBY clause for shortcode queries
-	 * 
+	 *
 	 * This is an enhanced version of the code found in wp-includes/query.php, function get_posts.
 	 * Defined as public because it's a filter.
 	 *
@@ -5010,12 +5076,12 @@ class MLAShortcode_Support {
 
 	/**
 	 * Reverse mladisabletaxjoin/mladisablerml overide for RML queries
-	 * 
+	 *
 	 * @since 2.95
 	 *
 	 * @param	array    $pieces query clauses before modification
 	 * @param	WP_Query $query query object
-	 * 
+	 *
 	 * @return	array	query clauses after modification
 	 */
 	public static function mla_shortcode_query_posts_clauses_rml_filter( $pieces, $query ) {
@@ -5030,7 +5096,7 @@ class MLAShortcode_Support {
 
 	/**
 	 * Filters all clauses for shortcode queries, pre caching plugins
-	 * 
+	 *
 	 * This is for debug purposes only.
 	 * Defined as public because it's a filter.
 	 *
@@ -5048,7 +5114,7 @@ class MLAShortcode_Support {
 
 	/**
 	 * Filters all clauses for shortcode queries, post caching plugins
-	 * 
+	 *
 	 * This is for debug purposes only.
 	 * Defined as public because it's a filter.
 	 *
@@ -5087,7 +5153,7 @@ class MLAShortcode_Support {
 	 * post_mime_type - MIME type(s) of the items to include in the term-specific counts. Default 'all'.
 	 *
 	 * post_type - The post type(s) of the items to include in the term-specific counts.
-	 * The default is "attachment". 
+	 * The default is "attachment".
 	 *
 	 * post_status - The post status value(s) of the items to include in the term-specific counts.
 	 * The default is "inherit".
@@ -5188,8 +5254,8 @@ class MLAShortcode_Support {
 				'no.terms.assigned' => 0,
 				'any.terms.assigned' => 0,
 				'wp_error_code' => $results->get_error_code(),
-				'wp_error_message' => $results->get_error_message(),
-				'wp_error_data' => $results->get_error_data( $results->get_error_code() ),
+				'wp_error_message' => esc_html( $results->get_error_message() ),
+				'wp_error_data' => esc_html( $results->get_error_data( $results->get_error_code() ) ),
 			);
 		} elseif ( isset( $results[0] ) ) {
 			$results = array_map( 'absint', (array) $results[0] );
@@ -5231,7 +5297,7 @@ class MLAShortcode_Support {
 
 	/**
 	 * Validate database fields in SELECT clause to prevent SQL injection attacks
-	 * 
+	 *
 	 * @since 3.33
 	 *
 	 * @param	string	$fields comma-separated string of qualified field names, e.g., tt.taxonomy
@@ -5291,7 +5357,7 @@ class MLAShortcode_Support {
 	 * post_mime_type - MIME type(s) of the items to include in the term-specific counts. Default 'all'.
 	 *
 	 * post_type - The post type(s) of the items to include in the term-specific counts.
-	 * The default is "attachment". 
+	 * The default is "attachment".
 	 *
 	 * post_status - The post status value(s) of the items to include in the term-specific counts.
 	 * The default is "inherit".
@@ -5716,7 +5782,7 @@ class MLAShortcode_Support {
 	 * @param	array	$post_types Qualifying post type value(s)
 	 * @param	array	$post_stati Qualifying post status value(s)
 	 * @param	string	$post_mimes Qualifying post MIME type clause
-	 * 
+	 *
 	 * @return	null	Will break from function if conditions are not met.
 	 */
 	private static function _pad_term_counts( &$terms, $taxonomy, $post_types = NULL, $post_stati = NULL, $post_mimes = '' ) {

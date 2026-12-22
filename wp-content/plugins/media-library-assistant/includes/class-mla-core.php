@@ -21,7 +21,7 @@ class MLACore {
 	 *
 	 * @var	string
 	 */
-	const CURRENT_MLA_VERSION = '3.45';
+	const CURRENT_MLA_VERSION = '3.46';
 
 	/**
 	 * Current date for Development Versions, empty for production versions

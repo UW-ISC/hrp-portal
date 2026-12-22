@@ -975,7 +975,7 @@ class MLA_Example_List_Table extends WP_List_Table {
 		$result = $upgrader->fs_connect( array( WP_PLUGIN_DIR, $target_root ) );
 		if ( is_wp_error($result) ) {
 			/* translators: 1: plugin name, 2: WP_Error message */
-			return sprintf( __( 'Example plugin "%1$s" fs_connect failed; no action taken. Error: %2$s', 'media-library-assistant' ), $plugin->name, $result->get_error_message() );
+			return sprintf( __( 'Example plugin "%1$s" fs_connect failed; no action taken. Error: %2$s', 'media-library-assistant' ), $plugin->name, esc_html( $result->get_error_message() ) );
 		}
 
 		if ( true !== $result ) {
@@ -1003,7 +1003,7 @@ class MLA_Example_List_Table extends WP_List_Table {
 		$result = $upgrader->install_package( $upgrader_args );
 		if ( is_wp_error($result) ) {
 			/* translators: 1: plugin name, 2: WP_Error message */
-			return sprintf( __( 'Example plugin "%1$s" install_package failed; no action taken. Error: %2$s', 'media-library-assistant' ), $plugin->name, $result->get_error_message() );
+			return sprintf( __( 'Example plugin "%1$s" install_package failed; no action taken. Error: %2$s', 'media-library-assistant' ), $plugin->name, esc_html( $result->get_error_message() ) );
 		}
 
 		self::_update_example_plugin( $ID, 'installed_version', $plugin->version );

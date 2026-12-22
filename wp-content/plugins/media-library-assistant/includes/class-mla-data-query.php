@@ -474,8 +474,16 @@ class MLAQuery {
 			return NULL;
 		}
 
+		$save_id = $parent_id;
 		$parent_data = array();
 		if ( $parent_id ) {
+			// Disallow if the user cannot read the parent post or it is password-protected.
+			if ( ! is_post_publicly_viewable( $parent_id ) && ! current_user_can( 'read_post', $parent_id )
+				|| post_password_required( $parent_id ) ) {
+				$parent_data['parent_title'] = '(' . __( 'Disallowed', 'media-library-assistant' ) . ')';
+				return $parent_data;
+			}
+
 			$parent = get_post( $parent_id );
 
 			if ( isset( $parent->post_name ) ) {
@@ -499,7 +507,6 @@ class MLAQuery {
 			}
 		}
 
-		$save_id = $parent_id;
 		return $parent_data;
 	}
 

@@ -1858,8 +1858,12 @@ class MLA {
 			} elseif ( !empty( $_REQUEST['mla_terms_search'] ) && is_array( $_REQUEST['mla_terms_search'] ) ) {
 				$tax_term_id = 0;
 				$tax_filter = 'none';
+				$phrase_text = '';
 				$term_text = '';
-				$phrase_text = trim( sanitize_text_field( wp_unslash( $_REQUEST['mla_terms_search']['phrases'] ) ) );
+
+				if ( isset( $_REQUEST['mla_terms_search']['phrases'] ) ) {
+					$phrase_text = trim( sanitize_text_field( wp_unslash( $_REQUEST['mla_terms_search']['phrases'] ) ) );
+				}
 				
 				if ( isset( $_REQUEST['mla_terms_search']['filter'] ) ) {
 					$tax_term_id = (int) $_REQUEST['mla_terms_search']['filter'];
@@ -1961,7 +1965,7 @@ class MLA {
 
 				if ( is_array( $value ) ) {
 					foreach ( $value as $element_key => $element_value ) {
-						echo sprintf( '<input type="hidden" name="%1$s[%2$s]" value="%3$s" />', esc_attr( $key ), esc_attr( $element_key ), esc_attr( $element_value ) ) . "\n";
+						echo sprintf( '<input type="hidden" name="%1$s[%2$s]" value="%3$s" />', esc_attr( $key ), esc_attr( $element_key ), esc_attr( urldecode( $element_value ) ) ) . "\n";
 					}
 				} else {
 					echo sprintf( '<input type="hidden" name="%1$s" value="%2$s" />', esc_attr( $key ), esc_attr( urldecode( $value ) ) ) . "\n";
