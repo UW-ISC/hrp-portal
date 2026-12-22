@@ -988,11 +988,11 @@ class GFFormDisplay {
 		}
 
 		// allow using the short version in shortcodes.
-		if ( $slug == 'gravity' ) {
+		if ( $slug === 'gravity' ) {
 			$slug = 'gravity-theme';
 		}
 
-		if ( empty( $slug ) || ! in_array( $slug, array( 'legacy', 'gravity-theme', 'orbital' ) ) ) {
+		if ( ! is_string( $slug ) || ! in_array( $slug, array( 'legacy', 'gravity-theme', 'orbital' ), true ) ) {
 			$slug = GFForms::get_default_theme();
 		}
 
@@ -1006,7 +1006,9 @@ class GFFormDisplay {
 		 *
 		 * @return string
 		 */
-		return apply_filters( 'gform_form_theme_slug', $slug, $form );
+		$filtered_slug = apply_filters( 'gform_form_theme_slug', $slug, $form );
+
+		return is_string( $filtered_slug ) && $filtered_slug !== '' ? $filtered_slug : $slug;
 	}
 
 	/**
@@ -1630,6 +1632,11 @@ class GFFormDisplay {
 						"var is_redirect = contents.indexOf('gformRedirect(){') >= 0;" .
 						'var is_form = form_content.length > 0 && ! is_redirect && ! is_confirmation;' .
 						"var mt = parseInt(jQuery('html').css('margin-top'), 10) + parseInt(jQuery('body').css('margin-top'), 10) + 100;" .
+						'if(is_redirect){' .
+						"jQuery('#gform_{$form_id}').append(contents);" .
+						"if(window['gformRedirect']) {gformRedirect();}" .
+						'return;' .
+						'}' .
 						'if(is_form){' .
 						( $should_render_hidden ? "form_content.find('form').css('opacity', 0);" : "" ) .
 						"jQuery('#gform_wrapper_{$form_id}').html(form_content.html());" .
@@ -1639,7 +1646,7 @@ class GFFormDisplay {
 						"jQuery(document).trigger('gform_page_loaded', [{$form_id}, current_page]);" .
 						"window['gf_submitting_{$form_id}'] = false;" .
 						'}' .
-						'else if(!is_redirect){' .
+						'else{' .
 						"var confirmation_content = jQuery(this).contents().find('.GF_AJAX_POSTBACK').html();" .
 						'if(!confirmation_content){' .
 						'confirmation_content = contents;' .
@@ -1650,10 +1657,6 @@ class GFFormDisplay {
 						"if(window.gform && gform.pagination && gform.pagination.removePageQueryArg){gform.pagination.removePageQueryArg({$form_id});}" .
 						"window['gf_submitting_{$form_id}'] = false;" .
 						"wp.a11y.speak(jQuery('#gform_confirmation_message_{$form_id}').text());" .
-						'}' .
-						'else{' .
-						"jQuery('#gform_{$form_id}').append(contents);" .
-						"if(window['gformRedirect']) {gformRedirect();}" .
 						'}' .
 						self::post_render_script( $form_id ) .
 						'} );' .
@@ -1985,11 +1988,12 @@ class GFFormDisplay {
 	}
 
 	public static function gform_footer( $form, $class, $ajax, $field_values, $previous_button, $display_title, $display_description, $tabindex = 1, $theme = null, $style_settings = null, $submission_method = self::SUBMISSION_METHOD_POSTBACK ) {
-		$form_id      = absint( $form['id'] );
-		$footer       = "
-        <div class='" . esc_attr( $class ) . "'>";
-		$button       = rgar( $form, 'button', array( 'type' => 'link' ) );
-		$alt          = rgar( $button, 'text', esc_html__( 'Submit', 'gravityforms' ) );
+		// Page-fragment rendering also reaches this method without the full form's theme resolution.
+		$theme   = self::get_form_theme_slug( array_merge( $form, array( 'theme' => $theme ) ) );
+		$form_id = absint( $form['id'] );
+		$footer  = "<div class='" . esc_attr( $class ) . "'>";
+		$button  = rgar( $form, 'button', array( 'type' => 'link' ) );
+		$alt     = rgar( $button, 'text', esc_html__( 'Submit', 'gravityforms' ) );
 		if ( rgar( $form['button'], 'location' ) && 'inline' == $form['button']['location'] ) {
 			$button_input = '';
 		} else {
@@ -2269,7 +2273,7 @@ class GFFormDisplay {
 
 		// remove incomplete submission and purge expired
 		if ( rgars( $form, 'save/enabled' ) ) {
-			GFFormsModel::delete_draft_submission( rgpost( 'gform_resume_token' ) );
+			GFFormsModel::delete_draft_submission( sanitize_key( rgpost( 'gform_resume_token' ) ), $form['id'] );
 			GFFormsModel::purge_expired_draft_submissions();
 		}
 
@@ -2537,7 +2541,7 @@ class GFFormDisplay {
 		} else {
 			$url = rgar( $confirmation, 'url' );
 			if ( ! empty( $url ) ) {
-				$url = trim( GFCommon::replace_variables( $url, $form, $entry, false, false, true, 'text' ) );
+				$url = trim( GFCommon::replace_variables( $url, $form, $entry, false, false, true, 'url' ) );
 			}
 
 			if ( empty( $url ) ) {
@@ -4045,6 +4049,10 @@ class GFFormDisplay {
 			self::add_init_script( $form['id'], 'calculation', self::ON_PAGE_RENDER, self::get_calculations_init_script( $form ) );
 		}
 
+		if ( self::has_value_format_field( $form ) ) {
+			self::add_init_script( $form['id'], 'number_formats', self::ON_PAGE_RENDER, self::get_number_formats_script( $form ) );
+		}
+
 		if ( self::has_placeholder( $form ) ) {
 			self::add_init_script( $form['id'], 'placeholders', self::ON_PAGE_RENDER, self::get_placeholders_init_script( $form ) );
 		}
@@ -4156,7 +4164,7 @@ class GFFormDisplay {
 
 		$currency_fields = array();
 		foreach ( $form['fields'] as $field ) {
-			if ( $field->numberFormat == 'currency' ) {
+			if ( RGFormsModel::get_input_type( $field ) == 'number' && $field->numberFormat == 'currency' ) {
 				$currency_fields[] = "#input_{$form['id']}_{$field->id}";
 			}
 		}
@@ -4282,6 +4290,7 @@ class GFFormDisplay {
 
 			switch ( GFFormsModel::get_input_type( $field ) ) {
 				case 'number':
+				case 'slider':
 					$value_format = $field->numberFormat ? $field->numberFormat : 'decimal_dot';
 					break;
 				case 'singleproduct':
@@ -4409,6 +4418,31 @@ class GFFormDisplay {
 		return false;
 	}
 
+	private static function has_value_format_field( $form ) {
+		if ( is_array( $form['fields'] ) ) {
+			foreach ( $form['fields'] as $field ) {
+				$input_type = RGFormsModel::get_input_type( $field );
+				if ( in_array( $input_type, array( 'number', 'slider' ), true ) ) {
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}
+
+	private static function has_currency_copy_values_option( $form ) {
+		if ( is_array( $form['fields'] ) ) {
+			foreach ( $form['fields'] as $field ) {
+				if ( $field->enableCopyValuesOption == true ) {
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}
+
 	/**
 	 * Gets the language set for the recaptcha field on a form, defaults to english. Only one recaptcha field can be
 	 * used per form.
@@ -4520,16 +4554,24 @@ class GFFormDisplay {
 	 *
 	 * @since 2.4
 	 *
+	 * @deprecated next
+	 *
+	 * @remove-in 4.0
+	 *
 	 * @param array $form The current form object
 	 *
 	 * @return bool True if the form supports JS merge tags. False otherwise.
 	 */
 	public static function has_js_merge_tag( $form ){
-
+		_deprecated_function( 'has_js_merge_tag', '2.4', 'No replacement. JS merge tag is always available.' );
 		/***
 		 * Determines if javascript merge tags are supported. Defaults to false (not supported).
 		 *
 		 * @since 2.4
+		 *
+		 * @deprecated next
+		 *
+		 * @remove-in 4.0
 		 *
 		 * @param bool $has_js_merge_tags Value to be filtered. Return true to add support for Javascript merge tags. Return false to disable it.
 		 * @param array $form The current Form Object
@@ -5168,6 +5210,98 @@ class GFFormDisplay {
 		return $form;
 	}
 
+	/**
+	 * Determines whether the current Save and Continue "Send Link" request has exceeded an hourly limit.
+	 *
+	 * The send-link endpoint is available to anonymous visitors and emails an arbitrary recipient from the site, so the
+	 * number of emails that can be requested per hour from one IP address and for one resume token is capped.
+	 *
+	 * @since 3.3.0
+	 *
+	 * @param int    $form_id      The ID of the form the request is for.
+	 * @param string $resume_token The resume token the request is for.
+	 *
+	 * @return bool True if a limit has been reached and the email should not be sent.
+	 */
+	private static function is_resume_link_request_throttled( $form_id, $resume_token ) {
+		/**
+		 * Filters the number of Save and Continue resume link emails that can be requested per hour.
+		 *
+		 * A limit of 0 disables that check. Sites where many visitors share one IP address may want to raise the 'ip' limit.
+		 *
+		 * @since 3.3.0
+		 *
+		 * @param array $limits  The hourly limits, keyed by 'ip' and 'token'.
+		 * @param int   $form_id The ID of the form the request is for.
+		 */
+		$limits = apply_filters(
+			'gform_save_and_continue_resume_link_limits',
+			array(
+				'ip'    => 10,
+				'token' => 5,
+			),
+			$form_id
+		);
+
+		$keys = array();
+
+		$ip = trim( (string) GFFormsModel::get_ip() );
+		if ( $ip !== '' ) {
+			$keys['ip'] = 'gform_resume_link_ip_' . md5( $ip );
+		}
+
+		$keys['token'] = 'gform_resume_link_token_' . $resume_token;
+
+		foreach ( $keys as $type => $key ) {
+			$limit = (int) rgar( $limits, $type );
+
+			if ( $limit <= 0 ) {
+				continue;
+			}
+
+			$count = (int) get_transient( $key );
+
+			if ( $count >= $limit ) {
+				GFCommon::log_debug( __METHOD__ . "(): Not sending the resume link for form #{$form_id}; the hourly {$type} limit has been reached." );
+
+				return true;
+			}
+
+			set_transient( $key, $count + 1, HOUR_IN_SECONDS );
+		}
+
+		return false;
+	}
+
+	/**
+	 * Ensure that no one can change the URL of the resume link to go to another site.
+	 *
+	 * @since 3.3.0
+	 *
+	 * @param string $resume_token The resume token for the draft submission.
+	 *
+	 * @return string A URL whose host belongs to this site.
+	 */
+	private static function get_resume_link_page_url( $resume_token ) {
+		$fallback = GFFormsModel::get_current_page_url();
+
+		$draft = GFFormsModel::get_draft_submission_values( $resume_token );
+		if ( ! empty( $draft['source_url'] ) ) {
+			$fallback = $draft['source_url'];
+		}
+
+		// Guarantee the fallback itself is on-site before it can be used.
+		$fallback = wp_validate_redirect( $fallback, home_url( '/' ) );
+
+		$posted = rgpost( 'current_page_url' ) ? sanitize_url( rawurldecode( rgpost( 'current_page_url' ) ) ) : '';
+		if ( empty( $posted ) ) {
+			return $fallback;
+		}
+
+		// wp_validate_redirect() returns the fallback when the posted host is not allowed for this site.
+		return wp_validate_redirect( $posted, $fallback );
+	}
+
 	public static function process_send_resume_link() {
 
 		$form_id = absint( rgpost( 'gform_send_resume_link' ) );
@@ -5211,7 +5345,25 @@ class GFFormDisplay {
 			return;
 		}
 
-		$draft_submission = GFFormsModel::get_draft_submission_values( $resume_token );
+		if ( self::is_resume_link_request_throttled( $form_id, $resume_token ) ) {
+			GFCache::set(
+				self::CACHE_KEY_RESUME_EMAIL_RESULT . $form_id,
+				array(
+					'is_valid' => false,
+					'message'  => esc_html__( 'Too many requests. Please try again later.', 'gravityforms' ),
+				)
+			);
+
+			return;
+		}
+
+		$draft_submission = GFFormsModel::get_draft_submission_values( $resume_token, $form_id );
+
+		if ( empty( $draft_submission ) ) {
+			GFCommon::log_debug( __METHOD__ . '(): Aborting. The resume token does not belong to a draft submission for form #' . $form_id . '.' );
+
+			return;
+		}
 
 		$submission = json_decode( $draft_submission['submission'], true );
 
@@ -5234,13 +5386,13 @@ class GFFormDisplay {
 			GFAPI::send_notification( $notification, $form, $partial_entry );
 		}
 
-		GFFormsModel::add_email_to_draft_sumbmission( $resume_token, $email );
+		GFFormsModel::add_email_to_draft_sumbmission( $resume_token, $email, $form_id );
 	}
 
 	public static function replace_save_variables( $text, $form, $resume_token, $email = null ) {
 		$resume_token = sanitize_key( $resume_token );
 		$form_id      = intval( $form['id'] );
-		$page_url     = rgpost( 'current_page_url' ) ? sanitize_url( rawurldecode( rgpost( 'current_page_url' ) ) ): GFFormsModel::get_current_page_url();
+		$page_url     = self::get_resume_link_page_url( $resume_token );
 		/**
 		 * Filters the 'Save and Continue' URL to be used with a partial entry submission.
 		 *
@@ -5386,8 +5538,15 @@ class GFFormDisplay {
 
 			return new WP_Error( 'invalid_email' );
 		}
-		$resume_token       = rgpost( 'gform_resume_token' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,
-		$submission_details = GFFormsModel::get_draft_submission_values( $resume_token );
+		$resume_token       = sanitize_key( rgpost( 'gform_resume_token' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,
+		$submission_details = GFFormsModel::get_draft_submission_values( $resume_token, $form_id );
+
+		if ( empty( $submission_details ) ) {
+			GFCommon::log_debug( __METHOD__ . '(): The resume token does not belong to a draft submission for form #' . $form_id . '.' );
+
+			return new WP_Error( 'invalid_resume_token' );
+		}
+
 		$submission_json    = $submission_details['submission'];
 		$submission         = json_decode( $submission_json, true );
 		$entry              = $submission['partial_entry'];
@@ -5958,7 +6117,7 @@ class GFFormDisplay {
 			return $styles;
 		}
 
-		if ( ! is_array( $styles ) ) {
+		if ( is_string( $styles ) ) {
 			$styles = json_decode( $styles, true );
 		}
 
@@ -5966,27 +6125,43 @@ class GFFormDisplay {
 			return array();
 		}
 
-		$whitelist = array(
-			'theme',
-			'inputSize',
-			'inputBorderRadius',
-			'inputBorderColor',
-			'inputBackgroundColor',
-			'inputColor',
-			'inputPrimaryColor',
-			'inputImageChoiceAppearance',
-			'inputImageChoiceStyle',
-			'inputImageChoiceSize',
-			'labelFontSize',
-			'labelColor',
-			'descriptionFontSize',
-			'descriptionColor',
-			'buttonPrimaryBackgroundColor',
-			'buttonPrimaryColor',
+		$schema = array(
+			'theme'                        => array( '', 'legacy', 'gravity', 'gravity-theme', 'orbital' ),
+			'inputSize'                    => array( 'sm', 'md', 'lg', 'lgmf' ),
+			'inputBorderRadius'            => 'number',
+			'inputBorderColor'             => 'color',
+			'inputBackgroundColor'         => 'color',
+			'inputColor'                   => 'color',
+			'inputPrimaryColor'            => 'color',
+			'inputImageChoiceAppearance'   => array( 'card', 'no-card' ),
+			'inputImageChoiceStyle'        => array( 'circle', 'square' ),
+			'inputImageChoiceSize'         => array( 'sm', 'md', 'lg' ),
+			'labelFontSize'                => 'number',
+			'labelColor'                   => 'color',
+			'descriptionFontSize'          => 'number',
+			'descriptionColor'             => 'color',
+			'buttonPrimaryBackgroundColor' => 'color',
+			'buttonPrimaryColor'           => 'color',
 		);
 
-		foreach( $styles as $key => $value ) {
-			if ( ! in_array( $key, $whitelist ) ) {
+		foreach ( $styles as $key => $value ) {
+			if ( ! isset( $schema[ $key ] ) ) {
+				unset( $styles[ $key ] );
+				continue;
+			}
+
+			$type = $schema[ $key ];
+			if ( is_array( $type ) ) {
+				$valid = in_array( $value, $type, true );
+			} elseif ( $type === 'number' ) {
+				// Block controls submit numeric strings, while defaults and filters can supply numbers.
+				$valid = $value === '' || ( is_numeric( $value ) && is_finite( (float) $value ) && (float) $value >= 0 );
+			} else {
+				// Match the three/six-digit hex format supported by the form color utilities.
+				$valid = is_string( $value ) && ( $value === '' || preg_match( '/^#?([a-fA-F0-9]{3}|[a-fA-F0-9]{6})$/D', $value ) );
+			}
+
+			if ( ! $valid ) {
 				unset( $styles[ $key ] );
 			}
 		}
@@ -6004,7 +6179,7 @@ class GFFormDisplay {
 	 * @return array|false|string
 	 */
 	public static function get_form_styles( $style_settings ) {
-		$global_styles = apply_filters( 'gform_default_styles', false );
+		$global_styles = self::validate_form_styles( apply_filters( 'gform_default_styles', false ) );
 
 		$form_styles = '';
 
@@ -6013,9 +6188,7 @@ class GFFormDisplay {
 			return false;
 		} else if ( ! empty( $style_settings ) ) {
 			// if we have style settings, merge them with the gform_default_styles filter.
-			if ( ! is_array( $style_settings ) ) {
-				$style_settings = json_decode( $style_settings, true );
-			}
+			$style_settings = self::validate_form_styles( $style_settings );
 			if ( $global_styles !== null ) {
 				$style_settings = array_merge( is_array( $global_styles ) ? $global_styles : array(), is_array( $style_settings ) ? $style_settings : array() );
 			}
@@ -6040,12 +6213,8 @@ class GFFormDisplay {
 	 * @return array Returns the form object with the 'styles' and 'theme' properties set.
 	 */
 	private static function set_form_styles( $form, $style_settings, $form_theme ) {
-		if ( $style_settings === false ) {
-			// Form styles specifically set to false disables inline form css styles.
-			$form_styles = false;
-		} else {
-			$form_styles = !empty( $style_settings ) ? json_decode( $style_settings, true ) : array();
-		}
+		// Preserve the false sentinel that disables inline styles, and reject malformed input before use.
+		$form_styles = self::validate_form_styles( $style_settings );
 
 		// Removing theme from styles for consistency. $form['theme'] should be used instead.
 		if ( $form_styles ) {
