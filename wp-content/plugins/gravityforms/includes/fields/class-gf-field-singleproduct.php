@@ -74,7 +74,7 @@ class GF_Field_SingleProduct extends GF_Field {
 		$value = array();
 		if ( is_array( $this->inputs ) ) {
 			foreach ( $this->inputs as $index => $input ) {
-				$input_value = $this->is_form_editor() ? rgar( $input, 'defaultValue' ) : GFCommon::replace_variables_prepopulate( rgar( $input, 'defaultValue' ) );
+				$input_value = $this->is_form_editor() ? rgar( $input, 'defaultValue' ) : GFCommon::replace_variables_prepopulate( rgar( $input, 'defaultValue' ), false, false, false, false, false, 'html', false );
 				if ( rgblank( $input_value ) && $input['id'] == "{$this->id}.2" ) {
 					$input_value = $this->basePrice;
 				}
@@ -282,7 +282,7 @@ class GF_Field_SingleProduct extends GF_Field {
 		}
 
 		return array(
-			$input_1_id => rgar( $value, $input_1_id, $this->label ),
+			$input_1_id => html_entity_decode( esc_attr( (string) rgar( $value, $input_1_id, $this->label ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ),
 			$input_2_id => GFCommon::to_number( $price ),
 		);
 	}

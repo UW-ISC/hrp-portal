@@ -3,7 +3,7 @@
         'name' => 'gravityforms/gravityforms',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => '47e678c2a02169e2d62c731ab305b5cb656b8efd',
+        'reference' => 'bcad5b3e54693184ee5cd3103798598b733f8b7b',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -22,7 +22,7 @@
         'gravityforms/gravityforms' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => '47e678c2a02169e2d62c731ab305b5cb656b8efd',
+            'reference' => 'bcad5b3e54693184ee5cd3103798598b733f8b7b',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
