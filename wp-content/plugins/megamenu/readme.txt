@@ -3,7 +3,7 @@ Contributors: megamenu
 Tags: menu, responsive menu, mega menu, navigation, mobile menu
 Requires at least: 6.2
 Tested up to: 7.1
-Stable tag: 3.10.10
+Stable tag: 3.10.11
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -131,6 +131,16 @@ See https://www.megamenu.com for more screenshots
 5. Back end: Use the theme editor to change the appearance of your menus
 
 == Changelog ==
+
+= 3.11 =
+
+* New: `megamenu_enqueue_dashicons` filter. Return false to stop Dashicons being loaded on the front end when your menus do not use them (the Dashicons tab remains available in the icon pickers)
+* Change: New menu themes now use Flex CSS and default to SVG arrows and an SVG close icon, and new Menu Toggle blocks default to SVG hamburger and close icons, so they do not require the Dashicons font. Existing themes are unchanged
+* Change: New installations (3.11 onwards) - the Default menu theme uses Flex CSS, SVG arrows and an SVG close icon. Existing installations keep their current Default theme settings
+* Change: Flex CSS is no longer marked as testing only, and the option is now shown in the theme editor on all installations (previously hidden on sites first installed before 3.6)
+* Fix: PHP fatal error "strlen(): Argument #1 ($string) must be of type string, array given" in 3.10.11 when a theme or plugin registers a menu location with a non-string name
+* Fix: Mobile toggle icon displayed below the toggle text in themes that style button::before / button::after (e.g. Varia based WordPress.com themes such as Barnsbury)
+* Fix: Accessibility - accordion menus (Pro): an expanded sub menu collapsed when its parent item received keyboard focus
 
 = 3.10.11 =
 

@@ -939,7 +939,7 @@ class MLACoreOptions {
 			'media_add_new_header' =>
 				array('tab' => 'general',
 					'name' => __( 'Media/Add New Enhancements', 'media-library-assistant' ),
-					'type' => 'header', 'help' => ''),
+					'type' => 'header', 'link' => 'media-add-new-enhancements', 'help' => ''),
 
 			self::MLA_ADD_NEW_BULK_EDIT =>
 				array('tab' => 'general',

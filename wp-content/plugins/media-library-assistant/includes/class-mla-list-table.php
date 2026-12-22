@@ -356,7 +356,9 @@ class MLA_List_Table extends WP_List_Table {
 				$mla_search_fields = array_map( 'sanitize_text_field', wp_unslash( $_REQUEST['mla_search_fields'] ) );
 				$submenu_arguments['mla_search_fields'] = array();
 				foreach ( $mla_search_fields as $key => $value ) {
-					$submenu_arguments['mla_search_fields'][ $key ] = urlencode( $value );
+					if ( in_array( $value, array( 'title', 'name', 'alt-text', 'excerpt', 'content', 'file' ), true ) ) {
+						$submenu_arguments['mla_search_fields'][ $key ] = urlencode( $value );
+					}
 				}
 			}
 		}
@@ -372,37 +374,53 @@ class MLA_List_Table extends WP_List_Table {
 		if ( isset( $_REQUEST['mla_terms_search'] ) && is_array( $_REQUEST['mla_terms_search'] ) ) {
 			$clean_request = array();
 			
-			if ( !empty( $_REQUEST['mla_terms_search']['filter'] ) ) {
+			if ( ! empty( $_REQUEST['mla_terms_search']['filter'] ) ) {
 				$clean_request['filter'] = (int) $_REQUEST['mla_terms_search']['filter'];
 			} else {
 				$clean_request['filter'] = 0;
 			}
 
-			if ( isset( $_REQUEST['mla_terms_search_taxonomies'] ) ) {
-				$submenu_arguments['mla_terms_search_taxonomies'] = urlencode_deep( array_map( 'sanitize_text_field', wp_unslash ( $_REQUEST['mla_terms_search_taxonomies'] ) ) );
+			if ( isset( $_REQUEST['mla_terms_search']['phrases'] ) ) {
+				$clean_request['phrases'] = urlencode( wp_kses( wp_unslash( $_REQUEST['mla_terms_search']['phrases'] ), 'post' ) );
 			} else {
-				if ( isset( $_REQUEST['mla_terms_search']['taxonomies'] ) ) {
-					$submenu_arguments['mla_terms_search_taxonomies'] = urlencode_deep( array_map( 'sanitize_text_field', wp_unslash ( $_REQUEST['mla_terms_search']['taxonomies'] ) ) );
+				$clean_request['phrases'] = '';
+			}
+			
+			if ( isset( $_REQUEST['mla_terms_search']['taxonomies'] ) ) {
+				$terms_search_taxonomies = urlencode_deep( array_map( 'sanitize_text_field', wp_unslash ( $_REQUEST['mla_terms_search']['taxonomies'] ) ) );
+			} elseif ( isset( $_REQUEST['mla_terms_search_taxonomies'] ) ) {
+				$terms_search_taxonomies = urlencode_deep( array_map( 'sanitize_text_field', wp_unslash ( $_REQUEST['mla_terms_search_taxonomies'] ) ) );
+			} else {
+				$terms_search_taxonomies = array();
+			}
+
+			if ( ! empty( $terms_search_taxonomies ) ) {
+				foreach ( $terms_search_taxonomies as $key => $taxonomy_name ) {
+					if ( false === MLACore::mla_taxonomy_support( $taxonomy_name, 'support' ) ) {
+						unset( $terms_search_taxonomies[ $key ] );
+					}
+				}
+
+				if ( ! empty( $terms_search_taxonomies ) ) {
+					$submenu_arguments['mla_terms_search_taxonomies'] = $terms_search_taxonomies;
 				}
 			}
 
-			if ( isset( $_REQUEST['mla_terms_search']['phrases'] ) ) {
-				$clean_request['phrases'] = urlencode( wp_kses( wp_unslash( $_REQUEST['mla_terms_search']['phrases'] ), 'post' ) );
-			}
-			
 			if ( isset( $_REQUEST['mla_terms_search']['radio_phrases'] ) ) {
-				$clean_request['radio_phrases'] = sanitize_text_field( wp_unslash( $_REQUEST['mla_terms_search']['radio_phrases'] ) );
+				$clean_request['radio_phrases'] = ( 'OR' === strtoupper( sanitize_text_field( wp_unslash( $_REQUEST['mla_terms_search']['radio_phrases'] ) ) ) ) ? 'OR' : 'AND';
 			}
 			
 			if ( isset( $_REQUEST['mla_terms_search']['radio_terms'] ) ) {
-				$clean_request['radio_terms'] = sanitize_text_field( wp_unslash( $_REQUEST['mla_terms_search']['radio_terms'] ) );
+				$clean_request['radio_terms'] = ( 'AND' === strtoupper( sanitize_text_field( wp_unslash( $_REQUEST['mla_terms_search']['radio_terms'] ) ) ) ) ? 'AND' : 'OR';
 			}
 				
-			if ( $clean_request['filter'] !== 0 ) {
-				$filtered_term_search = true;
-			}
+			if ( ( ! empty( $clean_request['phrases'] ) ) || ( 0 !== $clean_request['filter'] ) ) {
+				if ( $clean_request['filter'] !== 0 ) {
+					$filtered_term_search = true;
+				}
 
-			$submenu_arguments['mla_terms_search'] = $clean_request;
+				$submenu_arguments['mla_terms_search'] = $clean_request;
+			}
 		} // !empty( $clean_request['mla_terms_search']['filter'] )
 
 		// ['mla_filter_term'] - filter by taxonomy term ID (-1 allowed), or by custom field
@@ -859,7 +877,7 @@ class MLA_List_Table extends WP_List_Table {
 
 			if ( $this->is_trash ) {
 				if ( current_user_can( 'delete_post', $item->ID ) ) {
-						$actions['restore'] = '<a class="submitdelete" href="' . add_query_arg( $view_args, MLACore::mla_nonce_url( '?mla_admin_action=' . MLACore::MLA_ADMIN_SINGLE_RESTORE, MLACore::MLA_ADMIN_NONCE_ACTION, MLACore::MLA_ADMIN_NONCE_NAME ) ) . '" title="' . __( 'Restore this item from the Trash', 'media-library-assistant' ) . '">' . __( 'Restore', 'media-library-assistant' ) . '</a>';
+						$actions['restore'] = '<a class="submitdelete" href="' . esc_url( add_query_arg( $view_args, MLACore::mla_nonce_url( '?mla_admin_action=' . MLACore::MLA_ADMIN_SINGLE_RESTORE, MLACore::MLA_ADMIN_NONCE_ACTION, MLACore::MLA_ADMIN_NONCE_NAME ) ) ) . '" title="' . __( 'Restore this item from the Trash', 'media-library-assistant' ) . '">' . __( 'Restore', 'media-library-assistant' ) . '</a>';
 					}
 			} else {
 				if ( current_user_can( 'edit_post', $item->ID ) ) {
@@ -870,19 +888,19 @@ class MLA_List_Table extends WP_List_Table {
 						$edit_url = 'post.php?post=' . $item->ID . '&action=edit&mla_source=edit';
 					}
 
-					$actions['edit'] = '<a href="' . admin_url( $edit_url ) . '" title="' . __( 'Edit this item', 'media-library-assistant' ) . '">' . __( 'Edit', 'media-library-assistant' ) . '</a>';
+					$actions['edit'] = '<a href="' . esc_url( admin_url( $edit_url ) ) . '" title="' . __( 'Edit this item', 'media-library-assistant' ) . '">' . __( 'Edit', 'media-library-assistant' ) . '</a>';
 					$actions['inline hide-if-no-js'] = '<a class="editinline" href="#" title="' . __( 'Edit this item inline', 'media-library-assistant' ) . '">' . __( 'Quick Edit', 'media-library-assistant' ) . '</a>';
 				} // edit_post
 			}
 
 			if ( current_user_can( 'delete_post', $item->ID ) ) {
 				if ( !$this->is_trash && EMPTY_TRASH_DAYS && MEDIA_TRASH ) {
-					$actions['trash'] = '<a class="submitdelete" href="' . add_query_arg( $view_args, MLACore::mla_nonce_url( '?mla_admin_action=' . MLACore::MLA_ADMIN_SINGLE_TRASH, MLACore::MLA_ADMIN_NONCE_ACTION, MLACore::MLA_ADMIN_NONCE_NAME ) ) . '" title="' . __( 'Move this item to the Trash', 'media-library-assistant' ) . '">' . __( 'Move to Trash', 'media-library-assistant' ) . '</a>';
+					$actions['trash'] = '<a class="submitdelete" href="' . esc_url( add_query_arg( $view_args, MLACore::mla_nonce_url( '?mla_admin_action=' . MLACore::MLA_ADMIN_SINGLE_TRASH, MLACore::MLA_ADMIN_NONCE_ACTION, MLACore::MLA_ADMIN_NONCE_NAME ) ) ) . '" title="' . __( 'Move this item to the Trash', 'media-library-assistant' ) . '">' . __( 'Move to Trash', 'media-library-assistant' ) . '</a>';
 				} else {
 					// If using trash for posts and pages but not for attachments, warn before permanently deleting 
 					$delete_ays = EMPTY_TRASH_DAYS && !MEDIA_TRASH ? ' onclick="return showNotice.warn();"' : '';
 
-					$actions['delete'] = '<a class="submitdelete"' . $delete_ays . ' href="' . add_query_arg( $view_args, MLACore::mla_nonce_url( '?mla_admin_action=' . MLACore::MLA_ADMIN_SINGLE_DELETE, MLACore::MLA_ADMIN_NONCE_ACTION, MLACore::MLA_ADMIN_NONCE_NAME ) ) . '" title="' . __( 'Delete this item Permanently', 'media-library-assistant' ) . '">' . __( 'Delete Permanently', 'media-library-assistant' ) . '</a>';
+					$actions['delete'] = '<a class="submitdelete"' . $delete_ays . ' href="' . esc_url( add_query_arg( $view_args, MLACore::mla_nonce_url( '?mla_admin_action=' . MLACore::MLA_ADMIN_SINGLE_DELETE, MLACore::MLA_ADMIN_NONCE_ACTION, MLACore::MLA_ADMIN_NONCE_NAME ) ) ) . '" title="' . __( 'Delete this item Permanently', 'media-library-assistant' ) . '">' . __( 'Delete Permanently', 'media-library-assistant' ) . '</a>';
 				}
 			} // delete_post
 

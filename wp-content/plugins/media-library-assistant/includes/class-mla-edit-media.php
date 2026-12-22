@@ -79,24 +79,32 @@ class MLAEdit {
 	 * @return	void	echoes the HTML markup for the label and value
 	 */
 	public static function mla_admin_init_action( ) {
+		/*
+		 * Only disable client-side media processing for the Media/Add New screen. In particular,
+		 * do NOT disable it on the Media Manager Modal Window
+		 */
+		if ( isset( $_SERVER['REQUEST_URI'] ) && false !== strpos( $_SERVER['REQUEST_URI'], 'media-new.php' ) && ( 'checked' === MLACore::mla_get_option( MLACoreOptions::MLA_ADD_NEW_BULK_EDIT ) ) ) {
+			add_filter( 'wp_client_side_media_processing_enabled', '__return_false' );
+		}
+
 		$edit_media_support = array( 'custom-fields' );
-		if ( ( 'checked' == MLACore::mla_get_option( MLACoreOptions::MLA_ENABLE_FEATURED_IMAGE ) ) && current_theme_supports( 'post-thumbnails', 'attachment' ) ) {
+		if ( ( 'checked' === MLACore::mla_get_option( MLACoreOptions::MLA_ENABLE_FEATURED_IMAGE ) ) && current_theme_supports( 'post-thumbnails', 'attachment' ) ) {
 			$edit_media_support[] = 'thumbnail';
 		}
 
 		add_post_type_support( 'attachment', apply_filters( 'mla_edit_media_support', $edit_media_support ) );
 
 		// Check for Media/Add New bulk edit area updates
-		if ( ! empty( $_REQUEST['mlaAddNewBulkEditFormString'] ) && ( 'checked' == MLACore::mla_get_option( MLACoreOptions::MLA_ADD_NEW_BULK_EDIT ) ) ) {
+		if ( ! empty( $_REQUEST['mlaAddNewBulkEditFormString'] ) && ( 'checked' === MLACore::mla_get_option( MLACoreOptions::MLA_ADD_NEW_BULK_EDIT ) ) ) {
 			/*
 			 * If any of the mapping rule options is enabled, use the MLA filter so this
 			 * filter is called after mapping rules have run. If none are enabled,
 			 * use the WordPress filters directly.
 			 */
-			if ( ( 'checked' == MLACore::mla_get_option( 'enable_iptc_exif_mapping' ) ) ||
-				( 'checked' == MLACore::mla_get_option( 'enable_custom_field_mapping' ) ) ||
-				( 'checked' == MLACore::mla_get_option( 'enable_iptc_exif_update' ) ) ||
-				( 'checked' == MLACore::mla_get_option( 'enable_custom_field_update' ) ) ) {
+			if ( ( 'checked' === MLACore::mla_get_option( 'enable_iptc_exif_mapping' ) ) ||
+				( 'checked' === MLACore::mla_get_option( 'enable_custom_field_mapping' ) ) ||
+				( 'checked' === MLACore::mla_get_option( 'enable_iptc_exif_update' ) ) ||
+				( 'checked' === MLACore::mla_get_option( 'enable_custom_field_update' ) ) ) {
 				// Fires after MLA mapping in wp_update_attachment_metadata() processing.
 				add_filter( 'mla_update_attachment_metadata_postfilter', 'MLAEdit::mla_update_attachment_metadata_postfilter', 10, 3 );
 			} else {
@@ -113,7 +121,7 @@ class MLAEdit {
 		 * For flat taxonomies that use the checklist meta box, convert the term array
 		 * back into a string of slug values.
 		 */
-		if ( 'editpost' == $_REQUEST['action']  ) {
+		if ( 'editpost' === $_REQUEST['action']  ) {
 			if ( isset( $_POST['tax_input'] ) && is_array( $_POST['tax_input'] ) ) {
 				$taxonomies = array_keys( array_map( 'absint', wp_unslash( $_POST['tax_input'] ) ) );
 				foreach( $taxonomies as $key ) {
@@ -121,12 +129,12 @@ class MLAEdit {
 						if ( !MLACore::mla_taxonomy_support( $key, 'flat-checklist' ) ) {
 							continue;
 						}
-			
+
 						$value = array_map( 'sanitize_text_field', wp_unslash( $_POST['tax_input'][ $key ] ) );
-						if ( false !== ( $bad_term = array_search( '0', $value ) ) ) { 
+						if ( false !== ( $bad_term = array_search( '0', $value ) ) ) {
 							unset( $value[ $bad_term ] );
 						}
-			
+
 						$comma = _x( ',', 'tag_delimiter', 'media-library-assistant' );
 						$_POST['tax_input'][ $key ] = implode( $comma, $value );
 						$_REQUEST['tax_input'][ $key ] = implode( $comma, $value );
@@ -151,7 +159,7 @@ class MLAEdit {
 		$suffix = defined('SCRIPT_DEBUG') && SCRIPT_DEBUG ? '' : '.min';
 
 		// Add New Bulk Edit Area
-		if ( 'media-new.php' == $page_hook && ( 'checked' == MLACore::mla_get_option( MLACoreOptions::MLA_ADD_NEW_BULK_EDIT ) ) ) {
+		if ( 'media-new.php' === $page_hook && ( 'checked' === MLACore::mla_get_option( MLACoreOptions::MLA_ADD_NEW_BULK_EDIT ) ) ) {
 			if ( $wp_locale->is_rtl() ) {
 				wp_register_style( 'mla-add-new-bulk-edit', MLA_PLUGIN_URL . 'css/mla-add-new-bulk-edit-rtl.css', false, MLACore::mla_script_version() );
 				wp_register_style( 'mla-add-new-bulk-edit' . '-set-parent', MLA_PLUGIN_URL . 'css/mla-style-set-parent-rtl.css', false, MLACore::mla_script_version() );
@@ -164,24 +172,24 @@ class MLAEdit {
 			wp_enqueue_style( 'mla-add-new-bulk-edit' . '-set-parent' );
 
 			// 'suggest' loads the script for flat taxonomy auto-complete/suggested matches
-			wp_enqueue_script( 'mla-add-new-bulk-edit-scripts', MLA_PLUGIN_URL . "js/mla-add-new-bulk-edit-scripts{$suffix}.js", 
+			wp_enqueue_script( 'mla-add-new-bulk-edit-scripts', MLA_PLUGIN_URL . "js/mla-add-new-bulk-edit-scripts{$suffix}.js",
 				array( 'suggest', 'jquery' ), MLACore::mla_script_version(), false );
 
 			if ( MLACore::mla_supported_taxonomies( 'checklist-add-term' ) ) {
-				wp_enqueue_script( 'mla-add-new-bulk-edit-scripts' . '-add-term', MLA_PLUGIN_URL . "js/mla-add-term-scripts{$suffix}.js", 
+				wp_enqueue_script( 'mla-add-new-bulk-edit-scripts' . '-add-term', MLA_PLUGIN_URL . "js/mla-add-term-scripts{$suffix}.js",
 					array( 'wp-ajax-response', 'jquery', 'mla-add-new-bulk-edit-scripts' ), MLACore::mla_script_version(), false );
 			}
-		
-			wp_enqueue_script( 'mla-add-new-bulk-edit-scripts' . '-set-parent', MLA_PLUGIN_URL . "js/mla-set-parent-scripts{$suffix}.js", 
+
+			wp_enqueue_script( 'mla-add-new-bulk-edit-scripts' . '-set-parent', MLA_PLUGIN_URL . "js/mla-set-parent-scripts{$suffix}.js",
 				array( 'mla-add-new-bulk-edit-scripts', 'jquery' ), MLACore::mla_script_version(), false );
 
 			$script_variables = array(
 				'uploadTitle' => __( 'Upload New Media items', 'media-library-assistant' ),
 				'toggleOpen' => __( 'Open Bulk Edit area', 'media-library-assistant' ),
 				'toggleClose' => __( 'Close Bulk Edit area', 'media-library-assistant' ),
-				'areaOnTop' => ( 'checked' == MLACore::mla_get_option( MLACoreOptions::MLA_ADD_NEW_BULK_EDIT_ON_TOP ) ),
-				'areaOpen' => ( 'checked' == MLACore::mla_get_option( MLACoreOptions::MLA_ADD_NEW_BULK_EDIT_AUTO_OPEN ) ),
-				'areaAutofill' => ( 'checked' == MLACore::mla_get_option( MLACoreOptions::MLA_ADD_NEW_BULK_EDIT_AUTOFILL_PRESETS ) ),
+				'areaOnTop' => ( 'checked' === MLACore::mla_get_option( MLACoreOptions::MLA_ADD_NEW_BULK_EDIT_ON_TOP ) ),
+				'areaOpen' => ( 'checked' === MLACore::mla_get_option( MLACoreOptions::MLA_ADD_NEW_BULK_EDIT_AUTO_OPEN ) ),
+				'areaAutofill' => ( 'checked' === MLACore::mla_get_option( MLACoreOptions::MLA_ADD_NEW_BULK_EDIT_AUTOFILL_PRESETS ) ),
 				'comma' => _x( ',', 'tag_delimiter', 'media-library-assistant' ),
 				'ajaxFailError' => __( 'An ajax.fail error has occurred. Please reload the page and try again.', 'media-library-assistant' ),
 				'ajaxDoneError' => __( 'An ajax.done error has occurred. Please reload the page and try again.', 'media-library-assistant' ),
@@ -231,10 +239,10 @@ class MLAEdit {
 		wp_register_style( self::JAVASCRIPT_EDIT_MEDIA_STYLES . '-set-parent', MLA_PLUGIN_URL . 'css/mla-style-set-parent.css', false, MLACore::mla_script_version() );
 		wp_enqueue_style( self::JAVASCRIPT_EDIT_MEDIA_STYLES . '-set-parent' );
 
-		wp_enqueue_script( self::JAVASCRIPT_EDIT_MEDIA_SLUG, MLA_PLUGIN_URL . "js/mla-edit-media-scripts{$suffix}.js", 
+		wp_enqueue_script( self::JAVASCRIPT_EDIT_MEDIA_SLUG, MLA_PLUGIN_URL . "js/mla-edit-media-scripts{$suffix}.js",
 			array( 'post', 'wp-lists', 'suggest', 'jquery' ), MLACore::mla_script_version(), false );
 
-		wp_enqueue_script( self::JAVASCRIPT_EDIT_MEDIA_SLUG . '-set-parent', MLA_PLUGIN_URL . "js/mla-set-parent-scripts{$suffix}.js", 
+		wp_enqueue_script( self::JAVASCRIPT_EDIT_MEDIA_SLUG . '-set-parent', MLA_PLUGIN_URL . "js/mla-set-parent-scripts{$suffix}.js",
 			array( 'post', 'wp-lists', 'suggest', 'jquery', self::JAVASCRIPT_EDIT_MEDIA_SLUG ), MLACore::mla_script_version(), false );
 
 		$script_variables = array(
@@ -305,7 +313,7 @@ class MLAEdit {
 				return false;
 			}
 		}
-		
+
 		return true;
 	}
 
@@ -356,7 +364,7 @@ class MLAEdit {
 
 			return false;
 		}
-	
+
 		// Handle per-user option
 		return update_user_meta( get_current_user_id(), $option, $new_values );
 	}
@@ -365,14 +373,14 @@ class MLAEdit {
 	 * Generates the bulk edit area fieldsets HTML for the Media/Assistant and Media/Add New screens
 	 *
 	 * For Media/Assistant, fires in the _build_inline_edit_form function that generates the Bulk Edit Area.
-	 
+
 	 * For Media/Add New, fires on the post upload UI screen; legacy (pre-3.5.0) upload interface.
 	 * Anything echoed here goes below the "Maximum upload file size" message
 	 * and above the id="media-items" div.
 	 *
 	 * @param	array	$fieldset_values Initial taxonomy terms and field values
 	 * @param	string	$filter_root Root portion of '_fieldset_values', '_values' and '_template' filter names:
-	 * 					'mla_upload_bulk_edit_form_blank', 'mla_upload_bulk_edit_form_initial', 'mla_upload_bulk_edit_form_preset', 
+	 * 					'mla_upload_bulk_edit_form_blank', 'mla_upload_bulk_edit_form_initial', 'mla_upload_bulk_edit_form_preset',
 	 * 					'mla_list_table_inline_blank', 'mla_list_table_inline_initial', 'mla_list_table_inline_preset',
 	 *
 	 * @since 2.99
@@ -457,12 +465,12 @@ class MLAEdit {
 					if ( !empty( $fieldset_values['tax_input'][ $tax_name ] ) && is_array( $fieldset_values['tax_input'][ $tax_name ] ) ) {
 						$selected_cats = $fieldset_values['tax_input'][ $tax_name ];
 					}
-					
+
 					ob_start();
 					wp_terms_checklist( NULL, array( 'taxonomy' => $tax_name, 'selected_cats' => $selected_cats, 'popular_cats' => array(), ) );
 					$tax_checklist = ob_get_contents();
 					ob_end_clean();
-					
+
 					if ( MLACore::mla_taxonomy_support( $tax_name, 'checklist-add-term' ) ) {
 						$element_values = array(
 							'tax_attr' => esc_attr( $tax_name ),
@@ -472,14 +480,14 @@ class MLAEdit {
 							'Add Button' => esc_html( $tax_object->labels->add_new_item ),
 							'ajax_nonce_field' => wp_nonce_field( 'add-'.$tax_name, '_ajax_nonce-add-'.$tax_name, false, false ),
 						);
-					
+
 						$category_add_link = MLAData::mla_parse_template( self::$fieldset_template_array['category_add_link'], $element_values );
 						$category_adder = MLAData::mla_parse_template( self::$fieldset_template_array['category_adder'], $element_values );
 					} else {
 						$category_add_link = '';
 						$category_adder = '';
 					}
-					
+
 					$element_values = array(
 						'tax_html' => esc_html( $tax_object->labels->name ),
 						'tax_attr' => esc_attr( $tax_name ),
@@ -495,11 +503,11 @@ class MLAEdit {
 						'Remove' => __( 'Remove', 'media-library-assistant' ),
 						'Replace' => __( 'Replace', 'media-library-assistant' ),
 					);
-					
+
 					// Apply tax_action presets
 					if ( !empty( $fieldset_values['tax_action'][ $tax_name ] )  ) {
 						$element_values['tax_add_checked'] = '';
-						
+
 						switch ( $fieldset_values['tax_action'][ $tax_name ] ) {
 							case 'remove':
 								$element_values['tax_remove_checked'] = 'checked="checked"';
@@ -511,10 +519,10 @@ class MLAEdit {
 								$element_values['tax_add_checked'] = 'checked="checked"';
 						}
 					}
-					
+
 					$category_block = MLAData::mla_parse_template( self::$fieldset_template_array['category_block'], $element_values );
 					$taxonomy_options = MLAData::mla_parse_template( self::$fieldset_template_array['taxonomy_options'], $element_values );
-					
+
 					$bulk_category_blocks .= $category_block . $taxonomy_options;
 				} // current_user_can
 			} // foreach $hierarchical_taxonomies
@@ -540,12 +548,12 @@ class MLAEdit {
 						if ( !empty( $fieldset_values['tax_input'][ $tax_name ] ) && is_array( $fieldset_values['tax_input'][ $tax_name ] ) ) {
 							$selected_cats = $fieldset_values['tax_input'][ $tax_name ];
 						}
-						
+
 						ob_start();
 						wp_terms_checklist( NULL, array( 'taxonomy' => $tax_name, 'selected_cats' => $selected_cats, 'popular_cats' => array(), ) );
 						$tax_checklist = ob_get_contents();
 						ob_end_clean();
-						
+
 						if ( MLACore::mla_taxonomy_support( $tax_name, 'checklist-add-term' ) ) {
 							$element_values = array(
 								'tax_attr' => esc_attr( $tax_name ),
@@ -555,14 +563,14 @@ class MLAEdit {
 								'Add Button' => esc_html( $tax_object->labels->add_new_item ),
 								'ajax_nonce_field' => wp_nonce_field( 'add-'.$tax_name, '_ajax_nonce-add-'.$tax_name, false, false ),
 							);
-						
+
 							$category_add_link = MLAData::mla_parse_template( self::$fieldset_template_array['category_add_link'], $element_values );
 							$category_adder = MLAData::mla_parse_template( self::$fieldset_template_array['category_adder'], $element_values );
 						} else {
 							$category_add_link = '';
 							$category_adder = '';
 						}
-					
+
 						$element_values = array(
 							'tax_html' => esc_html( $tax_object->labels->name ),
 							'tax_attr' => esc_attr( $tax_name ),
@@ -582,7 +590,7 @@ class MLAEdit {
 						// Apply tax_action presets
 						if ( !empty( $fieldset_values['tax_action'][ $tax_name ] )  ) {
 							$element_values['tax_add_checked'] = '';
-							
+
 							switch ( $fieldset_values['tax_action'][ $tax_name ] ) {
 								case 'remove':
 									$element_values['tax_remove_checked'] = 'checked="checked"';
@@ -594,7 +602,7 @@ class MLAEdit {
 									$element_values['tax_add_checked'] = 'checked="checked"';
 							}
 						}
-						
+
 						$tag_block = MLAData::mla_parse_template( self::$fieldset_template_array['category_block'], $element_values );
 					} else {
 						// Apply presets
@@ -602,7 +610,7 @@ class MLAEdit {
 						if ( !empty( $fieldset_values['tax_input'][ $tax_name ] ) && is_string( $fieldset_values['tax_input'][ $tax_name ] ) ) {
 							$selected_tags = $fieldset_values['tax_input'][ $tax_name ];
 						}
-						
+
 						$element_values = array(
 							'tax_html' => esc_html( $tax_object->labels->name ),
 							'tax_attr' => esc_attr( $tax_name ),
@@ -618,7 +626,7 @@ class MLAEdit {
 						// Apply tax_action presets
 						if ( !empty( $fieldset_values['tax_action'][ $tax_name ] )  ) {
 							$element_values['tax_add_checked'] = '';
-							
+
 							switch ( $fieldset_values['tax_action'][ $tax_name ] ) {
 								case 'remove':
 									$element_values['tax_remove_checked'] = 'checked="checked"';
@@ -630,7 +638,7 @@ class MLAEdit {
 									$element_values['tax_add_checked'] = 'checked="checked"';
 							}
 						}
-						
+
 						$tag_block = MLAData::mla_parse_template( self::$fieldset_template_array['tag_block'], $element_values );
 					}
 
@@ -650,33 +658,33 @@ class MLAEdit {
 		if ( !empty( $fieldset_values['post_title'] ) ) {
 			$page_values['post_title_value'] = esc_attr( $fieldset_values['post_title'] );
 		}
-		
+
 		if ( !empty( $fieldset_values['post_excerpt'] ) ) {
 			$page_values['post_excerpt_value'] = esc_attr( $fieldset_values['post_excerpt'] );
 		}
-		
+
 		if ( !empty( $fieldset_values['post_content'] ) ) {
 			$page_values['post_content_value'] = esc_attr( $fieldset_values['post_content'] );
 		}
-		
+
 		if ( !empty( $fieldset_values['image_alt'] ) ) {
 			$page_values['image_alt_value'] = esc_attr( $fieldset_values['image_alt'] );
 		}
-		
+
 		if ( !empty( $fieldset_values['post_date'] ) ) {
 			$page_values['post_date_value'] = esc_attr( $fieldset_values['post_date'] );
 		}
-		
+
 		if ( !empty( $fieldset_values['post_parent'] ) ) {
 			$page_values['post_parent_value'] = esc_attr( $fieldset_values['post_parent'] );
 		}
-		
+
 		// Apply authors preset
 		$selected_author = -1;
 		if ( !empty( $fieldset_values['post_author'] ) ) {
 			$selected_author = $fieldset_values['post_author'];
 		}
-		
+
 		if ( $authors = MLA::mla_authors_dropdown( $selected_author ) ) {
 			$authors_dropdown  = '              <label class="inline-edit-author alignright">' . "\n";
 			$authors_dropdown .= '                <span class="title">' . __( 'Author', 'media-library-assistant' ) . '</span>' . "\n";
@@ -698,7 +706,7 @@ class MLAEdit {
 			default:
 				$page_values['comments_no_change'] = 'selected="selected"';
 		}
-		
+
 		switch ( $fieldset_values['ping_status'] ) {
 			case 'open':
 				$page_values['pings_open'] = 'selected="selected"';
@@ -709,7 +717,7 @@ class MLAEdit {
 			default:
 				$page_values['pings_no_change'] = 'selected="selected"';
 		}
-		
+
 		$custom_fields = '';
 		foreach (MLACore::mla_custom_field_support( 'bulk_edit' ) as $slug => $details ) {
 			  $element_values = array(
@@ -717,7 +725,7 @@ class MLAEdit {
 				  'label' => esc_attr( $details['name'] ),
 				  'value' => '',
 			  );
-			  
+
 			  if ( !empty( $fieldset_values['custom_fields'][ $details['name'] ] ) ) {
 				  $element_values['value'] = esc_attr( $fieldset_values['custom_fields'][ $details['name'] ] );
 			  }
@@ -736,7 +744,7 @@ class MLAEdit {
 		} else {
 			$presets = '';
 		}
-		
+
 		$presets .= $preset_fieldsets;
 //error_log( __LINE__ . ' MLAEdit::mla_generate_bulk_edit_form_fieldsets presets = ' . var_export( $presets, true ), 0 );
 
@@ -800,7 +808,8 @@ class MLAEdit {
 			'Reset' => __( 'Reset', 'media-library-assistant' ),
 			'Import' => __( 'Import', 'media-library-assistant' ),
 			'Export' => __( 'Export', 'media-library-assistant' ),
-			'NOTE' => __( 'IMPORTANT: Make your entries BEFORE uploading new items. Pull down the Help menu for more information.', 'media-library-assistant' ),
+			'NOTE1' => __( 'IMPORTANT: Make your entries BEFORE uploading new items.', 'media-library-assistant' ) . ' ' . __( 'Pull down the Help menu for more information.', 'media-library-assistant' ),
+			'NOTE2' => __( 'IMPORTANT: To allow client-side media processing, disable the Bulk Edit area option.', 'media-library-assistant' ) . ' ' . __( 'Pull down the Help menu for more information.', 'media-library-assistant' ),
 			'initial_div_content' => $initial_div_content,
 			'set_parent_form' => $set_parent_form,
 		);
@@ -901,8 +910,8 @@ class MLAEdit {
 			MLACore::mla_debug_add( __LINE__ . " MLAEdit::mla_update_attachment_metadata_postfilter( $post_id ) post = " . var_export( $post, true ), MLACore::MLA_DEBUG_CATEGORY_THUMBNAIL );
 			MLACore::mla_debug_add( __LINE__ . " MLAEdit::mla_update_attachment_metadata_postfilter( $post_id ) data = " . var_export( $data, true ), MLACore::MLA_DEBUG_CATEGORY_THUMBNAIL );
 		}
-		
-		if ( ( true == $options['is_upload'] ) && ! empty( $_REQUEST['mlaAddNewBulkEditFormString'] ) ) {
+
+		if ( ( true === $options['is_upload'] ) && ! empty( $_REQUEST['mlaAddNewBulkEditFormString'] ) ) {
 			/*
 			 * Clean up the inputs, which have everything from the enclosing <form>.
 			 * Double slashes in the URL-encoded string must be doubled again to survive the
@@ -932,7 +941,7 @@ class MLAEdit {
 			unset( $args['_wp_http_referer'] );
 
 			/*
-			 * The category taxonomy (edit screens) is a special case because 
+			 * The category taxonomy (edit screens) is a special case because
 			 * post_categories_meta_box() changes the input name
 			 */
 			if ( !isset( $args['tax_input'] ) ) {
@@ -1001,7 +1010,7 @@ class MLAEdit {
 		$hh = mysql2date( 'H', $date, false );
 		$mn = mysql2date( 'i', $date, false );
 		$ss = mysql2date( 's', $date, false );
-	
+
 		$month = '<label><span class="screen-reader-text">' . __( 'Month' ) . '</span><select id="mm" name="mla_' . $field . '[mm]"' . $tab_index_attribute . ">\n";
 		for ( $i = 1; $i < 13; $i = $i +1 ) {
 			$monthnum = zeroise($i, 2);
@@ -1011,16 +1020,16 @@ class MLAEdit {
 			$month .= sprintf( __( '%1$s-%2$s' ), $monthnum, $monthtext ) . "</option>\n";
 		}
 		$month .= '</select></label>';
-	
+
 		$day = '<label><span class="screen-reader-text">' . __( 'Day' ) . '</span><input type="text" id="jj" name="mla_' . $field . '[jj]" value="' . $jj . '" size="2" maxlength="2"' . $tab_index_attribute . ' autocomplete="off" /></label>';
 		$year = '<label><span class="screen-reader-text">' . __( 'Year' ) . '</span><input type="text" id="aa" name="mla_' . $field . '[aa]" value="' . $aa . '" size="4" maxlength="4"' . $tab_index_attribute . ' autocomplete="off" /></label>';
 		$hour = '<label><span class="screen-reader-text">' . __( 'Hour' ) . '</span><input type="text" id="hh" name="mla_' . $field . '[hh]" value="' . $hh . '" size="2" maxlength="2"' . $tab_index_attribute . ' autocomplete="off" /></label>';
 		$minute = '<label><span class="screen-reader-text">' . __( 'Minute' ) . '</span><input type="text" id="mn" name="mla_' . $field . '[mn]" value="' . $mn . '" size="2" maxlength="2"' . $tab_index_attribute . ' autocomplete="off" /></label>';
-	
+
 		echo '<div class="timestamp-wrap">';
 		/* translators: 1: month, 2: day, 3: year, 4: hour, 5: minute */
 		printf( __( '%1$s %2$s, %3$s @ %4$s:%5$s' ), $month, $day, $year, $hour, $minute ); // phpcs:ignore
-	
+
 		echo "</div>\n";
 		echo '<input type="hidden" id="ss" name="mla_' . esc_html( $field ) . '[ss]" value="' . esc_html( $ss ) . '" />' . "\n";
 		echo '<input type="hidden" id="original" name="mla_' . esc_html( $field ) . '[original]" value="' . esc_html( $date ) . '" />' . "\n";
@@ -1035,7 +1044,7 @@ class MLAEdit {
 		);
 		foreach ( $map as $timeunit => $value ) {
 			list( $unit, $curr ) = $value;
-	
+
 			echo '<input type="hidden" id="hidden_' . $timeunit . '" name="hidden[' . $timeunit . ']" value="' . $unit . '" />' . "\n"; // phpcs:ignore
 			$cur_timeunit = 'cur_' . $timeunit;
 			echo '<input type="hidden" id="' . $cur_timeunit . '" name="' . $cur_timeunit . '" value="' . $curr . '" />' . "\n"; // phpcs:ignore
@@ -1083,10 +1092,10 @@ class MLAEdit {
 		$view_args = array( 'page' => MLACore::ADMIN_PAGE_SLUG, 'mla_item_ID' => $post->ID );
 		if ( isset( $_REQUEST['mla_source'] ) ) {
 			$view_args['mla_source'] = esc_attr( sanitize_text_field( wp_unslash( $_REQUEST['mla_source'] ) ) );
-		
+
 			add_filter( 'get_delete_post_link', 'MLAEdit::get_delete_post_link_filter', 10, 3 );
 		}
-		
+
 		if ( isset( $_REQUEST['lang'] ) ) {
 			$view_args['lang'] = esc_attr( sanitize_text_field( wp_unslash( $_REQUEST['lang'] ) ) );
 		}
@@ -1097,11 +1106,11 @@ class MLAEdit {
 			echo '<input name="mla_source" type="hidden" id="mla_source" value="' . esc_html( sanitize_text_field( wp_unslash( $_REQUEST['mla_source'] ) ) ) . '" />';
 		}
 
-		if ( 'checked' == MLACore::mla_get_option( MLACoreOptions::MLA_ALLOW_CUSTOM_FIELD_MAPPING ) ) {
+		if ( 'checked' === MLACore::mla_get_option( MLACoreOptions::MLA_ALLOW_CUSTOM_FIELD_MAPPING ) ) {
 			echo '<a href="' . add_query_arg( $view_args, MLACore::mla_nonce_url( 'upload.php?mla_admin_action=' . MLACore::MLA_ADMIN_SINGLE_CUSTOM_FIELD_MAP, MLACore::MLA_ADMIN_NONCE_ACTION, MLACore::MLA_ADMIN_NONCE_NAME ) ) . '" title="' . __( 'Map Custom Field metadata for this item', 'media-library-assistant' ) . '">' . __( 'Map Custom Field metadata', 'media-library-assistant' ) . '</a><br>'; // phpcs:ignore
 		}
 
-		if ( 'checked' == MLACore::mla_get_option( MLACoreOptions::MLA_ALLOW_IPTC_EXIF_MAPPING ) ) {
+		if ( 'checked' === MLACore::mla_get_option( MLACoreOptions::MLA_ALLOW_IPTC_EXIF_MAPPING ) ) {
 			echo '<a href="' . add_query_arg( $view_args, MLACore::mla_nonce_url( 'upload.php?mla_admin_action=' . MLACore::MLA_ADMIN_SINGLE_MAP, MLACore::MLA_ADMIN_NONCE_ACTION, MLACore::MLA_ADMIN_NONCE_NAME ) ) . '" title="' . __( 'Map IPTC/EXIF/WP metadata for this item', 'media-library-assistant' ) . '">' . __( 'Map IPTC/EXIF/WP metadata', 'media-library-assistant' ) . '</a>'; // phpcs:ignore
 		}
 
@@ -1138,7 +1147,7 @@ class MLAEdit {
 	 *
 	 * @since 0.80
 	 *
-	 * @param	string	type of the current post, e.g., 'attachment' (optional, default 'unknown') 
+	 * @param	string	type of the current post, e.g., 'attachment' (optional, default 'unknown')
 	 * @param	object	current post (optional, default (object) array ( 'ID' => 0 ))
 	 *
 	 * @return	void
@@ -1147,7 +1156,7 @@ class MLAEdit {
 		/*
 		 * Plugins call this action with varying numbers of arguments!
 		 */
-		if ( NULL == $post ) {
+		if ( NULL === $post ) {
 			$post = (object) array ( 'ID' => 0 );
 		}
 
@@ -1162,7 +1171,7 @@ class MLAEdit {
 		$screen = convert_to_screen( 'attachment' );
 		$page = $screen->id;
 
-		if ( 'checked' == MLACore::mla_get_option( MLACoreOptions::MLA_EDIT_MEDIA_SEARCH_TAXONOMY ) ) {
+		if ( 'checked' === MLACore::mla_get_option( MLACoreOptions::MLA_EDIT_MEDIA_SEARCH_TAXONOMY ) ) {
 			$taxonomies = get_taxonomies( array ( 'show_ui' => true ), 'objects' );
 			foreach ( $taxonomies as $key => $value ) {
 				if ( MLACore::mla_taxonomy_support( $key ) ) {
@@ -1171,7 +1180,7 @@ class MLAEdit {
 							foreach ( array('high', 'sorted', 'core', 'default', 'low') as $a_priority ) {
 								if ( isset( $wp_meta_boxes[$page][$a_context][$a_priority][ $key . 'div' ] ) ) {
 									$box = &$wp_meta_boxes[$page][$a_context][$a_priority][ $key . 'div' ];
-									if ( 'post_categories_meta_box' == $box['callback'] ) {
+									if ( 'post_categories_meta_box' === $box['callback'] ) {
 										$box['callback'] = 'MLACore::mla_checklist_meta_box';
 									}
 								} // isset $box
@@ -1182,7 +1191,7 @@ class MLAEdit {
 							foreach ( array('high', 'sorted', 'core', 'default', 'low') as $a_priority ) {
 								if ( isset( $wp_meta_boxes[$page][$a_context][$a_priority][ 'tagsdiv-' . $key ] ) ) {
 									$box = &$wp_meta_boxes[$page][$a_context][$a_priority][ 'tagsdiv-' . $key ];
-									if ( 'post_tags_meta_box' == $box['callback'] ) {
+									if ( 'post_tags_meta_box' === $box['callback'] ) {
 										$box['callback'] = 'MLACore::mla_checklist_meta_box';
 									}
 								} // isset $box
@@ -1193,8 +1202,8 @@ class MLAEdit {
 			} // foreach
 		} // MLA_EDIT_MEDIA_SEARCH_TAXONOMY
 
-		if ( 'checked' == MLACore::mla_get_option( MLACoreOptions::MLA_EDIT_MEDIA_META_BOXES ) ) {
-			$active_boxes = apply_filters( 'mla_edit_media_meta_boxes', array( 
+		if ( 'checked' === MLACore::mla_get_option( MLACoreOptions::MLA_EDIT_MEDIA_META_BOXES ) ) {
+			$active_boxes = apply_filters( 'mla_edit_media_meta_boxes', array(
 			'mla-parent-info' => 'mla-parent-info', 'mla-menu-order' => 'mla-menu-order', 'mla-image-metadata' => 'mla-image-metadata', 'mla-file-metadata' => 'mla-file-metadata', 'mla-featured-in' => 'mla-featured-in', 'mla-inserted-in' => 'mla-inserted-in', 'mla-gallery-in' => 'mla-gallery-in', 'mla-mla-gallery-in' => 'mla-mla-gallery-in' ) );
 
 			if ( isset( $active_boxes['mla-parent-info'] ) ) {
@@ -1212,7 +1221,7 @@ class MLAEdit {
 				}
 			}
 
-			if ( 'checked' == MLACore::mla_get_option( MLACoreOptions::MLA_FILE_METADATA_META_BOX ) ) {
+			if ( 'checked' === MLACore::mla_get_option( MLACoreOptions::MLA_FILE_METADATA_META_BOX ) ) {
 				if ( isset( $active_boxes['mla-file-metadata'] ) ) {
 					add_meta_box( 'mla-file-metadata', __( 'Attachment File Metadata', 'media-library-assistant' ), 'MLAEdit::mla_file_metadata_handler', 'attachment', 'normal', 'core' );
 				}
@@ -1253,7 +1262,7 @@ class MLAEdit {
 		/*
 		 * Upload New Media Bulk Edit Area
 		 */
-		if ( ( 'media' == $screen->id ) && ( 'add' == $screen->action ) ) {
+		if ( ( 'media' === $screen->id ) && ( 'add' === $screen->action ) ) {
 			$template_array = MLACore::mla_load_template( 'help-for-upload-new-media.tpl' );
 			if ( empty( $template_array ) ) {
 				return $admin_title;
@@ -1281,7 +1290,7 @@ class MLAEdit {
 					$tab_array[ $matches[ 2 ][ 0 ] ] = array(
 						 'id' => $id,
 						'title' => $matches[ 1 ][ 0 ],
-						'content' => $content 
+						'content' => $content
 					);
 				} else {
 					/* translators: 1: ERROR tag 2: function name 3: template key */
@@ -1323,7 +1332,7 @@ class MLAEdit {
 				$tab_array[ $matches[ 2 ][ 0 ] ] = array(
 					 'id' => $id,
 					'title' => $matches[ 1 ][ 0 ],
-					'content' => $content 
+					'content' => $content
 				);
 			} else {
 				/* translators: 1: ERROR tag 2: function name 3: template key */
@@ -1479,7 +1488,7 @@ class MLAEdit {
 		$features = '';
 		if ( is_array( self::$mla_references ) ) {
 			foreach ( self::$mla_references['features'] as $feature_id => $feature ) {
-				if ( $feature_id == $post->post_parent ) {
+				if ( $feature_id === $post->post_parent ) {
 					$parent = __( 'PARENT', 'media-library-assistant' ) . ' ';
 				} else {
 					$parent = '';
@@ -1516,7 +1525,7 @@ class MLAEdit {
 				$inserts .= $file . "\n";
 
 				foreach ( $insert_array as $insert ) {
-					if ( $insert->ID == $post->post_parent ) {
+					if ( $insert->ID === $post->post_parent ) {
 						$parent = '  ' . __( 'PARENT', 'media-library-assistant' ) . ' ';
 					} else {
 						$parent = '  ';
@@ -1551,7 +1560,7 @@ class MLAEdit {
 		$galleries = '';
 		if ( is_array( self::$mla_references ) ) {
 			foreach ( self::$mla_references['galleries'] as $gallery_id => $gallery ) {
-				if ( $gallery_id == $post->post_parent ) {
+				if ( $gallery_id === $post->post_parent ) {
 					$parent = __( 'PARENT', 'media-library-assistant' ) . ' ';
 				} else {
 					$parent = '';
@@ -1585,7 +1594,7 @@ class MLAEdit {
 		$galleries = '';
 		if ( is_array( self::$mla_references ) ) {
 			foreach ( self::$mla_references['mla_galleries'] as $gallery_id => $gallery ) {
-				if ( $gallery_id == $post->post_parent ) {
+				if ( $gallery_id === $post->post_parent ) {
 					$parent = __( 'PARENT', 'media-library-assistant' ) . ' ';
 				} else {
 					$parent = '';

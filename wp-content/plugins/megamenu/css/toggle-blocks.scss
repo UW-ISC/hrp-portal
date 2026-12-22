@@ -35,6 +35,14 @@
                     color: $text_color;
                     font-size: $text_size;
 
+                    // Some themes (e.g. Varia based WordPress.com themes) style button::before / button::after
+                    // (zero size "text trim" boxes), which pushes the icon out of place. Reset them, the icon
+                    // rule below then re-adds ::after when an icon font is used.
+                    &::before,
+                    &::after {
+                        all: revert;
+                    }
+
                     .mega-toggle-label-open  { display: none; }
                     .mega-toggle-label-closed { display: flex; }
 
@@ -54,7 +62,7 @@
                         }
                         .mega-svg-icon-open { display: none; }
                     } @else if $closed_icon != '' or $open_icon != '' {
-                        &:after {
+                        &::after {
                             display: inline-block;
                             content: $closed_icon;
                             font-family: $icon_font;
@@ -138,6 +146,12 @@
                         align-self: center;
                         outline: 0;
                         background: none;
+
+                        // Reset theme button::before / button::after styles (see standard toggle above).
+                        &::before,
+                        &::after {
+                            all: revert;
+                        }
                     }
                     .mega-toggle-animated-box {
                         width: 40px;

@@ -436,6 +436,15 @@ if ( ! class_exists( 'Mega_Menu_Themes' ) ) :
 
 			$new_theme = Mega_Menu_Theme::get_default()->settings;
 
+			// New themes use Flex CSS, and SVG arrows and close icon so they do not need the Dashicons font on the
+			// front end. (The built in Default theme keeps its original defaults on existing installations.)
+			$new_theme['use_flex_css'] = 'on';
+			$new_theme['arrow_up']    = 'svg-caret-up';
+			$new_theme['arrow_down']  = 'svg-caret-down';
+			$new_theme['arrow_left']  = 'svg-caret-left';
+			$new_theme['arrow_right'] = 'svg-caret-right';
+			$new_theme['close_icon']  = 'svg-close';
+
 			$new_theme['title'] = "Custom {$next_id}";
 			$new_theme['plugin_version'] = MEGAMENU_VERSION;
 
@@ -1272,7 +1281,6 @@ if ( ! class_exists( 'Mega_Menu_Themes' ) ) :
 										'priority'    => 80,
 										'title'       => __( 'Use Flex CSS', 'megamenu' ),
 										'description' => [
-							__( '<strong>Status:</strong> Disabled by default (Testing only).', 'megamenu' ),
 							__( '<strong>Note:</strong> Uses <code>all: revert;</code> for a clean style reset.', 'megamenu' ),
 							__( '<strong>Customization:</strong> Ensure all custom CSS directly targets the menu inside the Custom Styling tab.', 'megamenu' ),
 						],
@@ -3082,9 +3090,6 @@ if ( ! class_exists( 'Mega_Menu_Themes' ) ) :
 
 					
 
-					if ( ! $this->should_show_flex_option() ) { // plugin version only started being stored in v3.6 onwards
-						unset($settings['general']['settings']['use_flex_css']);
-					}
 	
 					echo "<nav class='nav-tab-wrapper megamenu-nav-tab-wrapper' role='tablist'>";
 
@@ -3403,25 +3408,6 @@ if ( ! class_exists( 'Mega_Menu_Themes' ) ) :
 			</div>
 			</script>
 			<?php
-		}
-
-		/**
-		 * 
-		 */
-		public function should_show_flex_option() {
-
-			$initial_version = get_option('megamenu_initial_version');
-
-			// always show the option for new installations of 3.6 onwards
-			if ( $initial_version && version_compare( $initial_version, '3.6', '>=' ) ) {
-				return true;
-			}
-
-			if ( defined( 'MEGAMENU_ENABLE_FLEX_CSS_OPTION' ) && MEGAMENU_ENABLE_FLEX_CSS_OPTION ) {
-				return true;
-			}
-
-			return false;
 		}
 
 

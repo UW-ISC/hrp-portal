@@ -3,7 +3,7 @@
  * Plugin Name: Max Mega Menu
  * Plugin URI:  https://www.megamenu.com
  * Description: An easy to use mega menu plugin. Written the WordPress way.
- * Version:     3.10.11
+ * Version:     3.11
  * Requires PHP: 7.4
  * Author:      megamenu.com
  * Author URI:  https://www.megamenu.com
@@ -36,7 +36,7 @@ if ( ! class_exists( 'Mega_Menu' ) ) :
 		 *
 		 * @var string
 		 */
-		public $version = '3.10.11';
+		public $version = '3.11';
 
 
 		/**
@@ -1338,7 +1338,8 @@ if ( ! class_exists( 'Mega_Menu' ) ) :
 			$attributes = '';
 
 			foreach ( $wrap_attributes as $attribute => $value ) {
-				if ( strlen( $value ) ) {
+				// Skip non-scalar values (e.g. an array returned by a megamenu_wrap_attributes filter) rather than fatal erroring.
+				if ( is_scalar( $value ) && strlen( (string) $value ) ) {
 					$attributes .= ' ' . $attribute . '="' . esc_attr( $value ) . '"';
 				}
 			}

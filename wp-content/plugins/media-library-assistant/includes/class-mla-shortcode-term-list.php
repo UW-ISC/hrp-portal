@@ -243,12 +243,12 @@ class MLATermList {
 			// fill in item-specific elements
 			$item_values['key'] = $key;
 			$item_values['term_id'] = $term->term_id;
-			$item_values['name'] = wptexturize( $term->name );
+			$item_values['name'] = esc_html( wptexturize( $term->name ) );
 			$item_values['slug'] = $term->slug;
 			$item_values['term_group'] = $term->term_group;
 			$item_values['term_taxonomy_id'] = $term->term_taxonomy_id;
 			$item_values['taxonomy'] = $term->taxonomy;
-			$item_values['description'] = wptexturize( $term->description );
+			$item_values['description'] = wp_kses( wptexturize( $term->description ), 'post' );
 			$item_values['parent'] = $term->parent;
 			$item_values['count'] = isset ( $term->count ) ? (int) $term->count : 0; 
 			$item_values['term_count'] = isset ( $term->term_count ) ? (int) $term->term_count : 0; 
@@ -311,7 +311,7 @@ class MLATermList {
 			$item_values = MLAData::mla_expand_field_level_parameters( $new_text, $attr, $item_values );
 
 			if ( $item_values['captiontag'] ) {
-				$item_values['caption'] = wptexturize( $term->description );
+				$item_values['caption'] = $item_values['description'];
 				if ( ! empty( $arguments['mla_caption'] ) ) {
 					$item_values['caption'] = wp_kses( wptexturize( MLAShortcode_Support::mla_process_shortcode_parameter( $arguments['mla_caption'], $item_values ) ), 'post' );
 				}
@@ -353,7 +353,7 @@ class MLATermList {
 				$link_href = '';
 			}
 
-			$item_values['link_text'] = esc_html( $item_values['name'] );
+			$item_values['link_text'] = $item_values['name'];
 			if ( ! empty( $arguments['mla_link_text'] ) ) {
 				$item_values['link_text'] = wp_kses( MLAShortcode_Support::mla_process_shortcode_parameter( $arguments['mla_link_text'], $item_values ), 'post' );
 			}
@@ -845,7 +845,7 @@ class MLATermList {
 
 		// Invalid taxonomy names return WP_Error
 		if ( is_wp_error( $tags ) ) {
-			$list =  '<strong>' . __( 'ERROR', 'media-library-assistant' ) . ': ' . $tags->get_error_message() . '</strong>, ' . $tags->get_error_data( $tags->get_error_code() );
+			$list =  '<strong>' . __( 'ERROR', 'media-library-assistant' ) . ': ' . esc_html( $tags->get_error_message() ) . '</strong>, ' . esc_html( $tags->get_error_data( $tags->get_error_code() ) );
 
 			if ( 'array' === $arguments['mla_output'] ) {
 				return array( $list );
@@ -1035,7 +1035,7 @@ class MLATermList {
 			$tags = self::_get_term_tree( $tags, $arguments );
 
 			if ( is_wp_error( $tags ) ) {
-				$list =  '<strong>' . __( 'ERROR', 'media-library-assistant' ) . ': ' . $tags->get_error_message() . '</strong>, ' . $tags->get_error_data( $tags->get_error_code() );
+				$list =  '<strong>' . __( 'ERROR', 'media-library-assistant' ) . ': ' . esc_html( $tags->get_error_message() ) . '</strong>, ' . esc_html( $tags->get_error_data( $tags->get_error_code() ) );
 
 				if ( 'array' === $arguments['mla_output'] ) {
 					return array( $list );
@@ -1076,7 +1076,7 @@ class MLATermList {
 					}
 
 					if ( is_wp_error( $link ) ) {
-						$list =  '<strong>' . __( 'ERROR', 'media-library-assistant' ) . ': ' . $link->get_error_message() . '</strong>, ' . $link->get_error_data( $link->get_error_code() );
+						$list =  '<strong>' . __( 'ERROR', 'media-library-assistant' ) . ': ' . esc_html( $link->get_error_message() ) . '</strong>, ' . esc_html( $link->get_error_data( $link->get_error_code() ) );
 
 						if ( 'array' === $arguments['mla_output'] ) {
 							return array( $list );
@@ -1360,6 +1360,7 @@ class MLATermList {
 		// A shortcode must return its content to the caller, so "echo" makes no sense
 		$attr['echo'] = false;
 
+		/* Uncomment for internal testing only * /
 		if ( ! empty( $attr['mla_output'] ) ) {
 			switch ( $attr['mla_output'] ) {
 				case 'wp_list_categories':
@@ -1370,7 +1371,7 @@ class MLATermList {
 					require_once( ABSPATH . 'wp-admin/includes/template.php' );
 					return wp_terms_checklist( 0, $attr );
 			}
-		}
+		} // */
 
 		return self::mla_term_list( $attr );
 	} // mla_term_list_shortcode

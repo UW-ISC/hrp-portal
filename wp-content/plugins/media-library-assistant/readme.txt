@@ -3,7 +3,7 @@ Contributors: dglingren
 Donate link: http://davidlingren.com/#donate
 Tags: categories, images, media, media library, tags
 Tested up to: 7.2
-Stable tag: 3.45
+Stable tag: 3.46
 Requires at least: 5.3.0
 Requires PHP: 7.4
 License: GPLv2 or later
@@ -199,6 +199,14 @@ Please report security bugs found in the source code of the Media LIbrary Assist
 
 == Changelog ==
 
+= 3.46 =
+* Fix: Client-side media processing is disabled on the Media/Add Media File (Upload Media) screen when the Settings/Media Library Assistant General tab option "Enable "bulk edit" area" option is checked. This restores operation of the Bulk Edit area on that screen.
+* Fix: IMPORTANT: A Cross-Site Scripting vulnerability (Patchstack 20261208 credit Andrew Nichols) has been mitigated.
+* Fix: IMPORTANT: A Cross-Site Scripting vulnerability (Patchstack 41809) has been mitigated.
+* Fix: IMPORTANT: A Content Injection vulnerability (Patchstack 41628) has been mitigated.
+* Fix: IMPORTANT: A Cross-Site Scripting vulnerability (Patchstack 41370) has been mitigated.
+* Fix: IMPORTANT: A Sensitive Data Exposure vulnerability (WPScan Security #56355, credit Jacek Sowinski) mitigation has been improved.
+
 = 3.45 =
 * Fix: IMPORTANT: A Cross-Site Scripting vulnerability (Patchstack 40509) has been mitigated.
 * Fix: IMPORTANT: A Broken Access Control vulnerability (Patchstack 40500) has been mitigated.
@@ -248,39 +256,11 @@ Please report security bugs found in the source code of the Media LIbrary Assist
 * Fix: IMPORTANT: For WP 7.1, Bulk actions checkbox handling changes have been accomodated.
 * Fix: For several example plugins, a defect in parsing general option values has been corrected.
 
-= 3.39 =
-* New: Shortcode material in the Settings/Media Library Assistant Documentation tab has been reorganized and improved.
-* New: For the `[mla_archive_list]` shortcode, new shortcode parameters have been added.
-* New: For the `[mla_tag_cloud]` shortcode, new output formats and pagination options have been added.
-* New: For the `[mla_gallery]` shortcode, a new "always_wrap"" pagination option has been added.
-* Fix: For the `[mla_custom_list]` shortcode, defects with the "ORDERBY" portion of database queries have been corrected.
-* Fix: For the `[mla_archive_list]` shortcode, defects with non-default "listtag_name" and "current_archive_class" have been corrected.
-* Fix: IMPORTANT: For pagination shortcodes, a Cross Site Scripting security risk (Patchstack 32618) has been mitigated.
-* Fix: Deprecation warnings for PHP 8.5+ have been corrected.
-* Fix: For WP 7.0, a Media Library Grid mode interference with the Modula and Real Media Library plugins has been corrected.
-* Fix: Support for old Admin Columns versions ( 6.0 and before ) has been disabled. The code will be removed in a future MLA update.
-
-= 3.38 =
-* New: For the `[mla_custom_list]` shortcode, new output formats and pagination options have been added.
-* Fix: IMPORTANT: For WP 7.0, Media Library Grid mode and MMMW popup window toolbar formatting defects have been corrected.
-
-= 3.37 =
-* Fix: IMPORTANT: For pagination shortcodes, a URL formatting defect introduced in MLA v3.36 has been corrected.
-* Fix: IMPORTANT: For the Media/Assistant submenu table, an SQL Injection security risk has been mitigated.
-* Fix: Simple date parameters can be used with `meta_date_key` for custom field date queries, as documented.
-
-= 3.36 =
-* Fix: IMPORTANT: For pagination shortcodes, a Cross Site Scripting security risk (Patchstack 31064) has been mitigated.
-* Fix: IMPORTANT: For the `[mla_archive_list]` shortcode, an SQL Injection security risk (Patchstack 30490) has been mitigated.
-* Fix: IMPORTANT: For the Settings/Media Library Assistant tabs,  an Authenticated (Author+) Stored Cross-Site Scripting security risk (CVE-2026-6642) has been mitigated.
-* Fix: IMPORTANT: For the Settings/Media Library Assistant tabs,  Stored Cross-Site Scripting security risks (CVE-2026-6640, CVE-2026-6641) have been mitigated.
-* Fix: IMPORTANT: For the Settings/Media Library Assistant tabs,  a Cross-Site Request Forgery security risk (CVE-2026-6075) has been mitigated.
-* Fix: The optional Attachments, Parent, Term ID and Term-Tax ID columns have been restored to the Att. Categories and Att. Tags edit screens.
-* Fix: For the Settings/Media Library Assistant Image tab, some "Edit" Bulk Action defects have been corrected.
-* Fix: For the Media/Assistant "Thumbnail" (generation) Bulk action, WordPress thumbnail generation has been updated to match WP 6+ results.
-* Fix: For the Media/Assistant "Thumbnail" (generation) Bulk action, failure to assign JPG and PNG images as the "Featured Image" has been corrected.
-
-= 3.30 - 3.35 =
+= 3.30 - 3.39 =
+* 3.39 - IMPORTANT: Cross Site Scripting security risk (Patchstack 32618) mitigation, shortcode and documentation enhancements, Media Library Grid mode and MMMW popup window toolbar format fixes. Four enhancements, six fixes in all.
+* 3.38 - IMPORTANT: WP 7.0, Media Library Grid mode and MMMW popup window toolbar formatting fixes. [mla_custom_list] shortcode new output formats and pagination options. One enhancement, one  fix in all.
+* 3.37 - IMPORTANT: One security fix, pagination shortcode fix and a simple date query fix. Three fixes in all.
+* 3.36 - IMPORTANT: Five security fixes and a few other fixes as well. Nine fixes in all.
 * 3.35 - IMPORTANT: Two security fixes and WP 7.0 updates. Media/Assistant "Thumbnail" (generation) Bulk action enhancements. MP3 metadata extraction fixes. One enhancement and six fixes in all.
 * 3.34 - IMPORTANT:  Security fix for the Media Manager Modal (popup) Window. New custom table views for the Media/Assistant admin page. Metadata parsing fixes. One enhancement and four fixes in all.
 * 3.33 - IMPORTANT: Security fix for [mla_tag_cloud] and [mla_term_list], relative path fix for pagination controls and WPML fix. Four fixes in all.
@@ -442,8 +422,8 @@ Please report security bugs found in the source code of the Media LIbrary Assist
 
 == Upgrade Notice ==
 
-= 3.45 =
-IMPORTANT: Six security vulnerabilities (Patchstack 38033, 38229, 40500, 40509, 40678 and WPScan Security 56355) have been mitigated. Some MMMW popup window fixes. Nine fixes in all.
+= 3.46 =
+IMPORTANT: Five security vulnerabilities (Patchstack 41370, 41628, 41809, 20261208 and WPScan Security 56355) have been mitigated or improved. Client-side media processing fix for the Media/Add Media File screen. Six fixes in all.
 
 == Acknowledgements ==
 

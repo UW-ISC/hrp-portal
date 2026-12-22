@@ -132,7 +132,7 @@ class MLASettings {
 		} else {
 			add_action( 'admin_menu', 'MLASettings::mla_admin_menu_action' );
 		}
-		
+
 		add_action( 'admin_enqueue_scripts', 'MLASettings::mla_admin_enqueue_scripts_action' );
 		add_filter( 'set-screen-option', 'MLASettings::mla_set_screen_option_filter', 10, 3 ); // $status, $option, $value
 		add_filter( 'screen_options_show_screen', 'MLASettings::mla_screen_options_show_screen_filter', 10, 2 ); // $show_screen, $this
@@ -204,7 +204,7 @@ class MLASettings {
 
 	/**
 	 * Intercept custom icon file copy errors
-	 * 
+	 *
 	 * @since 3.11
 	 *
 	 * @param	int		$type the level of the error raised
@@ -269,7 +269,7 @@ class MLASettings {
 
 		// Custom MIME type icons must be copied after each version change.
 		MLASettings::mla_copy_custom_icons();
-		
+
 		if ( version_compare( '.30', $current_version, '>' ) ) {
 			/*
 			 * Convert attachment_category and _tag to taxonomy_support;
@@ -371,17 +371,17 @@ class MLASettings {
 		if ( version_compare( '2.13', $current_version, '>' ) ) {
 			// Add format, option and no_null to IPTC/EXIF/WP custom mapping rules
 			$option_value = MLACore::mla_get_option( 'iptc_exif_mapping' );
-			
+
 			if ( !empty( $option_value['custom'] ) ) {
 				$new_values = array();
-	
+
 				foreach ( $option_value['custom'] as $key => $value ) {
 					$value['format'] = isset( $value['format'] ) ? $value['format'] : 'native';
 					$value['option'] = isset( $value['option'] ) ? $value['option'] : 'text';
 					$value['no_null'] = isset( $value['no_null'] ) ? $value['no_null'] : false;
 					$new_values[ $key ] = $value;
 				}
-	
+
 				$option_value['custom'] = $new_values;
 				MLACore::mla_update_option( 'iptc_exif_mapping', $option_value );
 			}
@@ -474,7 +474,7 @@ class MLASettings {
 		global $plugin_page;
 		global $_registered_pages;
 
-		error_log( 'DEBUG: mla_admin_page_access_denied_action xdebug_get_function_stack = ' . var_export( xdebug_get_function_stack(), true), 0 );		
+		error_log( 'DEBUG: mla_admin_page_access_denied_action xdebug_get_function_stack = ' . var_export( xdebug_get_function_stack(), true), 0 );
 		error_log( 'DEBUG: mla_admin_page_access_denied_action $_SERVER[REQUEST_URI] = ' .  var_export( $_SERVER['REQUEST_URI'], true), 0 );
 		error_log( 'DEBUG: mla_admin_page_access_denied_action encoded _REQUEST = ' .  var_export( wp_json_encode( $_REQUEST ), true), 0 );
 		error_log( 'DEBUG: mla_admin_page_access_denied_action $pagenow = ' .  var_export( $pagenow, true), 0 );
@@ -518,7 +518,7 @@ class MLASettings {
 		$page = ( isset( $_GET['page'] ) && is_string( $_GET['page'] ) ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '';
 		$user_id = get_current_user_id();
 		$notices = get_user_meta( $user_id, MLACoreOptions::MLA_ADMIN_NOTICES_OPTION, true );
-		
+
 		if ( is_array( $notices ) && ! empty( $notices ) ) {
 			foreach ( $notices as $id => $notice ) {
 				foreach ( $notice['screens'] as $key => $value ) {
@@ -557,7 +557,7 @@ class MLASettings {
 
 		$user_id = get_current_user_id();
 		$notices = get_user_meta( $user_id, MLACoreOptions::MLA_ADMIN_NOTICES_OPTION, true );
-		
+
 		$enqueue_dismiss_script = false;
 		$page = ( isset( $_GET['page'] ) && is_string( $_GET['page'] ) ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '';
 		if ( is_array( $notices ) && ! empty( $notices ) ) {
@@ -574,7 +574,7 @@ class MLASettings {
 		if ( $enqueue_dismiss_script ) {
 			$suffix = defined('SCRIPT_DEBUG') && SCRIPT_DEBUG ? '' : '.min';
 
-			wp_enqueue_script( self::JAVASCRIPT_DISMISS_NOTICE_SLUG, MLA_PLUGIN_URL . "js/mla-dismiss-admin-notice-scripts{$suffix}.js", 
+			wp_enqueue_script( self::JAVASCRIPT_DISMISS_NOTICE_SLUG, MLA_PLUGIN_URL . "js/mla-dismiss-admin-notice-scripts{$suffix}.js",
 				array( 'jquery' ), MLACore::mla_script_version(), false );
 
 			$script_variables = array(
@@ -645,7 +645,7 @@ class MLASettings {
 				$args = array(
 					 'label' => __( 'Image Sizes per page', 'media-library-assistant' ),
 					'default' => 10,
-					'option' => 'mla_images_per_page' 
+					'option' => 'mla_images_per_page'
 				);
 
 				add_screen_option( $option, $args );
@@ -656,7 +656,7 @@ class MLASettings {
 				$args = array(
 					 'label' => __( 'Views per page', 'media-library-assistant' ),
 					'default' => 10,
-					'option' => 'mla_views_per_page' 
+					'option' => 'mla_views_per_page'
 				);
 
 				add_screen_option( $option, $args );
@@ -667,7 +667,7 @@ class MLASettings {
 				$args = array(
 					 'label' => __( 'Types per page', 'media-library-assistant' ),
 					'default' => 10,
-					'option' => 'mla_types_per_page' 
+					'option' => 'mla_types_per_page'
 				);
 
 				add_screen_option( $option, $args );
@@ -678,7 +678,7 @@ class MLASettings {
 				$args = array(
 					 'label' => __( 'Upload types per page', 'media-library-assistant' ),
 					'default' => 10,
-					'option' => 'mla_uploads_per_page' 
+					'option' => 'mla_uploads_per_page'
 				);
 
 				add_screen_option( $option, $args );
@@ -689,7 +689,7 @@ class MLASettings {
 				$args = array(
 					 'label' => __( 'Shortcode templates per page', 'media-library-assistant' ),
 					'default' => 10,
-					'option' => 'mla_shortcode_templates_per_page' 
+					'option' => 'mla_shortcode_templates_per_page'
 				);
 
 				add_screen_option( $option, $args );
@@ -700,7 +700,7 @@ class MLASettings {
 				$args = array(
 					 'label' => __( 'Rules per page', 'media-library-assistant' ),
 					'default' => 10,
-					'option' => 'mla_custom_field_rules_per_page' 
+					'option' => 'mla_custom_field_rules_per_page'
 				);
 
 				add_screen_option( $option, $args );
@@ -711,7 +711,7 @@ class MLASettings {
 				$args = array(
 					 'label' => __( 'Rules per page', 'media-library-assistant' ),
 					'default' => 10,
-					'option' => 'mla_iptc_exif_rules_per_page' 
+					'option' => 'mla_iptc_exif_rules_per_page'
 				);
 
 				add_screen_option( $option, $args );
@@ -723,7 +723,7 @@ class MLASettings {
 					$args = array(
 						 'label' => __( 'Plugins per page', 'media-library-assistant' ),
 						'default' => 10,
-						'option' => 'mla_example_plugins_per_page' 
+						'option' => 'mla_example_plugins_per_page'
 					);
 
 					add_screen_option( $option, $args );
@@ -791,7 +791,7 @@ class MLASettings {
 				$tab_array[ $matches[ 2 ][ 0 ] ] = array(
 					 'id' => $id,
 					'title' => $matches[ 1 ][ 0 ],
-					'content' => $content 
+					'content' => $content
 				);
 			} else {
 				/* translators: 1: ERROR tag 2: function name 3: template key */
@@ -817,12 +817,12 @@ class MLASettings {
 	 */
 	public static function mla_screen_options_show_screen_filter( $show_screen, $this_screen = NULL ) {
 		global $screen;
-		
+
 		// Avoid defect in Sugar Calendar Lite v3.8.0
 		if ( NULL === $this_screen ) {
 			$this_screen = $screen;
 		}
-		
+
 		if ( is_object( $this_screen ) && ( self::$current_page_hook === $this_screen->base ) ) {
 			if ( isset( $_GET['mla_tab'] ) && in_array( $_GET['mla_tab'], array( 'image', 'view', 'upload' ) ) ) {
 				return true;
@@ -909,7 +909,7 @@ class MLASettings {
 		} else {
 			// Need to set $current for the following if test
 			$current = NULL;
-			
+
 			if ( NULL === $update_source ) {
 				if ( isset( $_REQUEST[ MLA_OPTION_PREFIX . $key ] ) ) {
 					$current = true;
@@ -1029,7 +1029,7 @@ class MLASettings {
 					'key' => MLA_OPTION_PREFIX . $key,
 					'checked' => '',
 					'value' => $value['name'],
-					'help' => $value['help'] 
+					'help' => $value['help']
 				);
 
 				if ( 'checked' === MLACore::mla_get_option( $key, false, false, $option_table ) ) {
@@ -1039,11 +1039,18 @@ class MLASettings {
 				return MLAData::mla_parse_template( self::$page_template_array['checkbox'], $option_values );
 			case 'header':
 			case 'subheader':
+				if ( !empty( $value['link'] ) ) {
+					$link = sprintf( '<a name="%s"></a>', urlencode( $value['link'] ) );
+				} else {
+					$link = '';
+				}
+
 				$option_values = array(
 					'Go to Top' => __( 'Go to Top', 'media-library-assistant' ),
 					'Go to Bottom' => __( 'Go to Bottom', 'media-library-assistant' ),
 					'key' => MLA_OPTION_PREFIX . $key,
 					'value' => $value['name'],
+					'link' => $link,
 					'help' =>  $value['help']
 				);
 
@@ -1055,7 +1062,7 @@ class MLASettings {
 						'key' => MLA_OPTION_PREFIX . $key,
 						'option' => $option,
 						'checked' => '',
-						'value' => $value['texts'][$optid] 
+						'value' => $value['texts'][$optid]
 					);
 
 					if ( $option === MLACore::mla_get_option( $key, false, false, $option_table ) ) {
@@ -1068,7 +1075,7 @@ class MLASettings {
 				$option_values = array(
 					'value' => $value['name'],
 					'options' => $radio_options,
-					'help' => $value['help'] 
+					'help' => $value['help']
 				);
 
 				return MLAData::mla_parse_template( self::$page_template_array['radio'], $option_values );
@@ -1092,7 +1099,7 @@ class MLASettings {
 					'key' => MLA_OPTION_PREFIX . $key,
 					'value' => $value['name'],
 					'options' => $select_options,
-					'help' => $value['help'] 
+					'help' => $value['help']
 				);
 
 				return MLAData::mla_parse_template( self::$page_template_array['select'], $option_values );
@@ -1102,7 +1109,7 @@ class MLASettings {
 					'value' => $value['name'],
 					'help' => $value['help'],
 					'size' => '40',
-					'text' => '' 
+					'text' => ''
 				);
 
 				if ( !empty( $value['size'] ) ) {
@@ -1119,7 +1126,7 @@ class MLASettings {
 					'help' => $value['help'],
 					'cols' => '90',
 					'rows' => '5',
-					'text' => '' 
+					'text' => ''
 				);
 
 				if ( !empty( $value['cols'] ) ) {
@@ -1291,7 +1298,7 @@ class MLASettings {
 		} else {
 			$page_content = array(
 				 'message' => '',
-				'body' => '' 
+				'body' => ''
 			);
 		}
 
@@ -1324,12 +1331,12 @@ If you find the Media Library Assistant plugin useful and would like to support 
 		);
 
 		// $custom_fields documents the name and description of custom fields
-		$custom_fields = array( 
+		$custom_fields = array(
 			// array("name" => "field_name", "description" => "field description.")
 		);
 
 		// $shortcodes documents the name and description of plugin shortcodes
-		$shortcodes = array( 
+		$shortcodes = array(
 			// array("name" => "shortcode", "description" => "This shortcode...")
 			array( 'name' => 'mla_gallery', 'description' => __( 'enhanced version of the WordPress [gallery] shortcode.', 'media-library-assistant' ) . sprintf( ' %1$s <a href="%2$s">%3$s</a>.',  __( 'For complete documentation', 'media-library-assistant' ), admin_url( 'options-general.php?page=' . MLACoreOptions::MLA_SETTINGS_SLUG . '-documentation&amp;mla_tab=documentation#mla_gallery' ), __( 'click here', 'media-library-assistant' ) ) ),
 			array( 'name' => 'mla_archive_list', 'description' => __( 'provides flat/cloud, unordered and ordered lists as well as dropdown controls of date-based values such as Uploaded date and custom field values.', 'media-library-assistant' ) . sprintf( ' %1$s <a href="%2$s">%3$s</a>.',  __( 'For complete documentation', 'media-library-assistant' ), admin_url( 'options-general.php?page=' . MLACoreOptions::MLA_SETTINGS_SLUG . '-documentation&amp;mla_tab=documentation#mla_archive_list' ), __( 'click here', 'media-library-assistant' ) ) ),
@@ -1462,7 +1469,7 @@ If you find the Media Library Assistant plugin useful and would like to support 
 
 		$page_content = array(
 			'message' => __( 'Debug settings saved.', 'media-library-assistant' ) . "\r\n",
-			'body' => '' 
+			'body' => ''
 		);
 
 		/*
@@ -1490,7 +1497,7 @@ If you find the Media Library Assistant plugin useful and would like to support 
         $row .= $value . "\n";
         $row .= '</td></tr>' . "\n";
 
-		return $row;        
+		return $row;
 	} // _compose_settings_row
 
 	/**
@@ -1504,7 +1511,7 @@ If you find the Media Library Assistant plugin useful and would like to support 
 	private static function _compose_debug_tab( ) {
 		$page_content = array(
 			'message' => '',
-			'body' => '' 
+			'body' => ''
 		);
 
 		$page_values = array();
@@ -1576,7 +1583,7 @@ If you find the Media Library Assistant plugin useful and would like to support 
 		if ( $error_log_exists ) {
 			// Add debug content
 			$display_limit = absint( MLACore::mla_get_option( MLACoreOptions::MLA_DEBUG_DISPLAY_LIMIT ) );
-			$error_log_size = filesize( $error_log_name ); 
+			$error_log_size = filesize( $error_log_name );
 
 			if ( 0 < $display_limit ) {
 				if ( $display_limit < $error_log_size ) {
@@ -1846,7 +1853,7 @@ If you find the Media Library Assistant plugin useful and would like to support 
 
 		$page_content = array(
 			'message' => __( 'General settings saved.', 'media-library-assistant' ) . "\r\n",
-			'body' => '' 
+			'body' => ''
 		);
 
 		/*
@@ -1885,7 +1892,7 @@ If you find the Media Library Assistant plugin useful and would like to support 
 
 		$page_content = array(
 			'message' => __( 'General settings reset to default values.', 'media-library-assistant' ) . "\r\n",
-			'body' => '' 
+			'body' => ''
 		);
 
 		/*
@@ -1913,7 +1920,7 @@ If you find the Media Library Assistant plugin useful and would like to support 
 
 		$prefix = ( ( defined( MLA_OPTION_PREFIX ) ) ? MLA_OPTION_PREFIX : 'mla_' ) . '_options_';
 		$prefix_length = strlen( $prefix );
-		$backup_files = array();	
+		$backup_files = array();
 		$files = scandir( MLA_BACKUP_DIR, 1 ); // sort descending
 		foreach ( $files as $file ) {
 			if ( 0 === strpos( $file, $prefix ) ) {
@@ -2137,7 +2144,7 @@ If you find the Media Library Assistant plugin useful and would like to support 
 			} else {
 				$result =  MLASettings::mla_update_option_row( $key, $definition, NULL, $settings );
 			}
-			
+
 			$updated = ( $value === $current_value ) ? 'unchanged' : 'updated';
 
 			if ( 'updated' === $updated ) {
@@ -2196,7 +2203,7 @@ If you find the Media Library Assistant plugin useful and would like to support 
 
 		$settings = unserialize( $settings );
 		$results = self::mla_put_export_settings( $settings );
-		
+
 		/* translators: 1: number of option settings updated 2: number of option settings unchanged */
 		$page_content['message'] = sprintf( __( 'Settings imported; %1$s updated, %2$s unchanged.', 'media-library-assistant' ), $results['updated'], $results['unchanged'] );
 

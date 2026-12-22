@@ -10255,7 +10255,7 @@ Here is a simple example that uses a content template to populate the WordPress 
 <li>Navigate to the Settings/Media Library Assistant IPTC/EXIF/WP tab.</li>
 <li>Find the "ALT Text" standard field rule in the submenu table.</li>
 <li>Leave the "IPTC Value" dropdown list set to the default "None (select a value)" setting.</li>
-<li>Enter "template:([+post_title+]}" in the EXIF/Template Value field.</li>
+<li>Enter "template:([+post_title+])" in the EXIF/Template Value field.</li>
 <li>Set the Priority dropdown to "EXIF".</li>
 <li>Set the Existing Text dropdown to "Keep".</li>
 <li>Set the Status dropdown to "Active".</li>
