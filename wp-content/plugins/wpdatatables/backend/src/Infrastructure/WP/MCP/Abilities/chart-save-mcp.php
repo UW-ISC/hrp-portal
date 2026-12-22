@@ -11,10 +11,10 @@ defined( 'ABSPATH' ) or die('Access denied.');
 /**
  * Chart.js pie/doughnut/polar must not use Cartesian x/y scales; core prepareRender only hides them when show_grid is off.
  *
- * @param \WPDataChart $chart
+ * @param \WPDataTables\Entity\Chart\RuntimeChart $chart
  * @return void
  */
-function wdtmcp_chartjs_strip_cartesian_scales_for_radial( \WPDataChart $chart ) {
+function wdtmcp_chartjs_strip_cartesian_scales_for_radial( \WPDataTables\Entity\Chart\RuntimeChart $chart ) {
     if ( strtolower( (string) $chart->getEngine() ) !== 'chartjs' ) {
         return;
     }
@@ -35,7 +35,9 @@ function wdtmcp_chartjs_strip_cartesian_scales_for_radial( \WPDataChart $chart )
     }
 
     $prop = $ref->getProperty( '_chartjs_render_data' );
-    $prop->setAccessible( true );
+    if ( PHP_VERSION_ID < 80100 ) {
+        $prop->setAccessible( true );
+    }
     $data = $prop->getValue( $chart );
 
     if ( ! is_array( $data ) || empty( $data['options']['options']['scales'] ) ) {
@@ -65,10 +67,10 @@ function wdtmcp_chartjs_strip_cartesian_scales_for_radial( \WPDataChart $chart )
 }
 
 /**
- * @param \WPDataChart $chart
+ * @param \WPDataTables\Entity\Chart\RuntimeChart $chart
  * @return void
  */
-function wdtmcp_chart_save_persisting_table_rows( \WPDataChart $chart ) {
+function wdtmcp_chart_save_persisting_table_rows( \WPDataTables\Entity\Chart\RuntimeChart $chart ) {
     global $wpdb;
 
     $chart->prepareSeriesData();

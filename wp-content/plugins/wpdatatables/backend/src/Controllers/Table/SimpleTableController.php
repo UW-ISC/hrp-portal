@@ -71,6 +71,9 @@ class SimpleTableController
         );
         if ($tableTemplateID) {
             $wpDataTableRowsAll = WDTConfigController::loadRowsDataFromDBTemplateAll($tableTemplateID);
+            if (empty($wpDataTableRowsAll) || empty($wpDataTableRowsAll[0]->content) || empty($wpDataTableRowsAll[0]->settings)) {
+                wp_die(esc_html__('This Simple Table template is unavailable. Try a blank table or ask your administrator to restore the bundled templates.', 'wpdatatables'), '', ['response' => 400]);
+            }
             $tableData->content = $wpDataTableRowsAll[0]->content;
             $tableData = WDTConfigController::sanitizeTableSettingsSimpleTable($tableData);
         } else {
@@ -81,11 +84,17 @@ class SimpleTableController
         // Generate new id and save settings in wpdatatables table in DB
         if ($tableTemplateID) {
             $newTableId = $this->generateSimpleTableID($wpDataTableRows, $wpDataTableRowsAll[0]->settings, $tableTemplateID);
+            if (!$newTableId) {
+                wp_die(esc_html__('The Simple Table could not be saved. Please try again or contact your administrator.', 'wpdatatables'), '', ['response' => 500]);
+            }
             for ($i = 0; $i < count($wpDataTableRowsAll); $i++) {
                 WDTConfigController::saveRowData($wpDataTableRowsAll[$i]->data, $newTableId);
             }
         } else {
             $newTableId = $this->generateSimpleTableID($wpDataTableRows);
+            if (!$newTableId) {
+                wp_die(esc_html__('The Simple Table could not be saved. Please try again or contact your administrator.', 'wpdatatables'), '', ['response' => 500]);
+            }
             // Save table with empty data
             $wpDataTableRows->saveTableWithEmptyData($newTableId);
         }

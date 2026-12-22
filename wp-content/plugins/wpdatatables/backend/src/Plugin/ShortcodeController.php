@@ -11,6 +11,7 @@ use Connection;
 use Exception;
 use WDTConfigController;
 use WDTPermissionsEnforcer;
+use WPDataTables\Services\Chart\ChartEngineService;
 use WPDataTables\Services\Tools\ToolsService;
 use WPDataChart;
 use WPDataTable;
@@ -70,6 +71,9 @@ class ShortcodeController
         $dbChartData = WPDataChart::getChartDataById($id);
         if (!$dbChartData) {
             return esc_html__('wpDataChart with provided ID not found!', 'wpdatatables');
+        }
+        if (!ChartEngineService::isEngineAvailable((string) $dbChartData->engine)) {
+            return esc_html(ChartEngineService::unavailableEngineMessage());
         }
         $chartData = [
             'id' => $id,
@@ -246,13 +250,13 @@ class ShortcodeController
                 $isForeignColumnKey = true;
                 $foreignKeyRuleForColumnKey = $wpDataTable->getColumn($columnKey)->getForeignKeyRule();
                 $joinedTableForColumnKey = $this->tableLoadService->loadTable($foreignKeyRuleForColumnKey->tableId);
-                $joinedTableContentForColumnKey = ToolsService::applyPlaceholders($joinedTableForColumnKey->getTableContent());
+                $joinedTableContentForColumnKey = ToolsService::applyPlaceholders($joinedTableForColumnKey->getTableContent(), Connection::getVendor($joinedTableForColumnKey->connection));
                 $storeColumnForColumnKey = WDTConfigController::loadSingleColumnFromDB($foreignKeyRuleForColumnKey->storeColumnId);
                 $displayColumnForColumnKey = WDTConfigController::loadSingleColumnFromDB($foreignKeyRuleForColumnKey->displayColumnId);
             }
 
             if (in_array($wpDataTable->getTableType(), ['manual', 'mysql'])) {
-                $contentQuery = ToolsService::applyPlaceholders($wpDataTable->getTableContent());
+                $contentQuery = ToolsService::applyPlaceholders($wpDataTable->getTableContent(), Connection::getVendor($tableData->connection));
                 $tableDbName = (isset($tableData->mysql_table_name) && $tableData->mysql_table_name != '') ? $tableData->mysql_table_name : '';
 
                 $vendor = Connection::getVendor($tableData->connection);

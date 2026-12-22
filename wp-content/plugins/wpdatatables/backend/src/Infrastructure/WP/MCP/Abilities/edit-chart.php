@@ -166,10 +166,10 @@ function wdtmcp_validate_chart_columns_for_table( $wpdatatable_id, array $select
  * Export current chart object state to the array shape expected by WPDataChart::build( ..., false ).
  * Used to fully regenerate json_render_data after loadFromDB + setters (avoids pie/bar desync).
  *
- * @param \WPDataChart $chart Chart instance (already patched).
+ * @param \WPDataTables\Entity\Chart\RuntimeChart $chart Chart instance (already patched).
  * @return array
  */
-function wdtmcp_chart_construct_array_from_instance( \WPDataChart $chart ) {
+function wdtmcp_chart_construct_array_from_instance( \WPDataTables\Entity\Chart\RuntimeChart $chart ) {
     $out = array(
         'id'                    => (int) $chart->getId(),
         'title'                 => (string) $chart->getTitle(),
@@ -265,7 +265,7 @@ function wdtmcp_execute_edit_chart( $input ) {
         true
     );
 
-    /** @var \WPDataChart $chart */
+    /** @var \WPDataTables\Entity\Chart\RuntimeChart $chart */
     $chart    = $built;
     $updated  = array();
     $table_id = (int) $chart->getwpDataTableId();

@@ -26,18 +26,6 @@ namespace WPDataTables\Controllers\Notice;
 class NoticeController
 {
     /**
-     * Dismiss the "what's new" update modal.
-     *
-     * @return void
-     */
-    public function hideUpdateModal()
-    {
-        update_option('wdtHideUpdateModal', 1);
-        echo json_encode(array("success"));
-        exit;
-    }
-
-    /**
      * Permanently dismiss the rating prompt.
      *
      * @return void
@@ -45,30 +33,6 @@ class NoticeController
     public function hideRating()
     {
         update_option('wdtRatingDiv', 'yes');
-        echo json_encode(array("success"));
-        exit;
-    }
-
-    /**
-     * Dismiss the Bootstrap update notice.
-     *
-     * @return void
-     */
-    public function removeBootstrapUpdateNotice()
-    {
-        update_option('wdtBootstrapUpdateNotice', 'no');
-        echo json_encode(array("success"));
-        exit;
-    }
-
-    /**
-     * Dismiss the Forminator notice.
-     *
-     * @return void
-     */
-    public function removeForminatorNotice()
-    {
-        update_option('wdtShowForminatorNotice', 'no');
         echo json_encode(array("success"));
         exit;
     }
@@ -138,15 +102,22 @@ class NoticeController
     }
 
     /**
-     * Dismiss the Highcharts CDN notice.
+     * Dismiss the license-activation-required notice.
      *
      * @return void
      */
-    public function removeHighchartsCdnNotice()
+    public function removeLicenseActivationNotice()
     {
-        update_option('wdtHighchartsCdnNotice', 'no');
-        echo json_encode(array("success"));
-        exit;
+        if (!isset($_POST['nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'wdt_license_activation_notice_dismiss')) {
+            wp_send_json_error(array('message' => esc_html__('Security check failed.', 'wpdatatables')), 403);
+        }
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(array('message' => esc_html__('Unauthorized', 'wpdatatables')), 403);
+        }
+
+        update_option('wdtLicenseActivationNotice', 'no');
+        wp_send_json_success();
     }
 
     /**
@@ -157,18 +128,6 @@ class NoticeController
     public function hideSimpleTableAlert()
     {
         update_option('wdtSimpleTableAlert', false);
-        echo json_encode(array("success"));
-        exit;
-    }
-
-    /**
-     * Dismiss the Master-Detail news div.
-     *
-     * @return void
-     */
-    public function hideMDNewsDiv()
-    {
-        update_option('wdtMDNewsDiv', 'yes');
         echo json_encode(array("success"));
         exit;
     }

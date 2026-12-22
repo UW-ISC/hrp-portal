@@ -357,6 +357,9 @@ class WPDataTableRows
     public static function loadWpDataTableRows($tableId)
     {
         $tableData = WDTConfigController::loadTableFromDB($tableId, false);
+        if (!is_object($tableData)) {
+            throw new Exception(__('The Simple Table could not be found. Return to Browse Tables and try again.', 'wpdatatables'));
+        }
         $advancedSettings = json_decode($tableData->advanced_settings);
         $tableData->content = json_decode($tableData->content);
         $tableData->simpleResponsive = $advancedSettings->simpleResponsive;

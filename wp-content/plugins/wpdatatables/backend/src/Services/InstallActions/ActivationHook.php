@@ -266,12 +266,6 @@ class ActivationHook
         if (get_option('wdtRatingDiv') === false) {
             update_option('wdtRatingDiv', 'no');
         }
-        if (get_option('wdtShowForminatorNotice') === false) {
-            update_option('wdtShowForminatorNotice', 'yes');
-        }
-        if (get_option('wdtMDNewsDiv') === false) {
-            update_option('wdtMDNewsDiv', 'no');
-        }
         if (get_option('wdtSimpleTableAlert') === false) {
             update_option('wdtSimpleTableAlert', true);
         }
@@ -293,6 +287,9 @@ class ActivationHook
         if (get_option('wdtShowAmeliaBanner') === false) {
             update_option('wdtShowAmeliaBanner', 'yes');
         }
+        if (get_option('wdtLicenseActivationNotice') === false) {
+            update_option('wdtLicenseActivationNotice', 'yes');
+        }
         if (!get_option('wdtGoogleApiMaps')) {
             update_option('wdtGoogleApiMaps', '');
         }
@@ -311,14 +308,7 @@ class ActivationHook
         if (!get_option('wdtDismissFoldersNotice')) {
             update_option('wdtDismissFoldersNotice', 'no');
         }
-        update_option('wdtHideUpdateModal', 0);
 
-        if (get_option('wdtBootstrapUpdateNotice') === false) {
-            update_option('wdtBootstrapUpdateNotice', 'yes');
-        }
-        if (get_option('wdtHighchartsCdnNotice') === false) {
-            update_option('wdtHighchartsCdnNotice', 'yes');
-        }
         delete_option('wdtGeneratedTablesCount');
     }
 

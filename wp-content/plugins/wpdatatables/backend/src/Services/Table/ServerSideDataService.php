@@ -98,15 +98,15 @@ class ServerSideDataService
         $rangeMaxValueDisplay = array();
         $customMaxRangeValue = array();
 
-        $wdtVar1 = isset($_GET['wdt_var1']) ? wdtSanitizeSqlPlaceholderValue($_GET['wdt_var1']) : $tableData->var1;
-        $wdtVar2 = isset($_GET['wdt_var2']) ? wdtSanitizeSqlPlaceholderValue($_GET['wdt_var2']) : $tableData->var2;
-        $wdtVar3 = isset($_GET['wdt_var3']) ? wdtSanitizeSqlPlaceholderValue($_GET['wdt_var3']) : $tableData->var3;
-        $wdtVar4 = isset($_GET['wdt_var4']) ? wdtSanitizeSqlPlaceholderValue($_GET['wdt_var4']) : $tableData->var4;
-        $wdtVar5 = isset($_GET['wdt_var5']) ? wdtSanitizeSqlPlaceholderValue($_GET['wdt_var5']) : $tableData->var5;
-        $wdtVar6 = isset($_GET['wdt_var6']) ? wdtSanitizeSqlPlaceholderValue($_GET['wdt_var6']) : $tableData->var6;
-        $wdtVar7 = isset($_GET['wdt_var7']) ? wdtSanitizeSqlPlaceholderValue($_GET['wdt_var7']) : $tableData->var7;
-        $wdtVar8 = isset($_GET['wdt_var8']) ? wdtSanitizeSqlPlaceholderValue($_GET['wdt_var8']) : $tableData->var8;
-        $wdtVar9 = isset($_GET['wdt_var9']) ? wdtSanitizeSqlPlaceholderValue($_GET['wdt_var9']) : $tableData->var9;
+        $wdtVar1 = isset($_GET['wdt_var1']) ? sanitize_text_field(wp_unslash($_GET['wdt_var1'])) : $tableData->var1;
+        $wdtVar2 = isset($_GET['wdt_var2']) ? sanitize_text_field(wp_unslash($_GET['wdt_var2'])) : $tableData->var2;
+        $wdtVar3 = isset($_GET['wdt_var3']) ? sanitize_text_field(wp_unslash($_GET['wdt_var3'])) : $tableData->var3;
+        $wdtVar4 = isset($_GET['wdt_var4']) ? sanitize_text_field(wp_unslash($_GET['wdt_var4'])) : $tableData->var4;
+        $wdtVar5 = isset($_GET['wdt_var5']) ? sanitize_text_field(wp_unslash($_GET['wdt_var5'])) : $tableData->var5;
+        $wdtVar6 = isset($_GET['wdt_var6']) ? sanitize_text_field(wp_unslash($_GET['wdt_var6'])) : $tableData->var6;
+        $wdtVar7 = isset($_GET['wdt_var7']) ? sanitize_text_field(wp_unslash($_GET['wdt_var7'])) : $tableData->var7;
+        $wdtVar8 = isset($_GET['wdt_var8']) ? sanitize_text_field(wp_unslash($_GET['wdt_var8'])) : $tableData->var8;
+        $wdtVar9 = isset($_GET['wdt_var9']) ? sanitize_text_field(wp_unslash($_GET['wdt_var9'])) : $tableData->var9;
 
         $tableView = isset($_POST['table']) ? sanitize_text_field($_POST['table']) : '';
 
@@ -273,14 +273,18 @@ class ServerSideDataService
         $tbl->setTableContent($tableData->content);
         $tbl->enableServerProcessing();
         if ($tableData->edit_only_own_rows) {
-            if ($userIdColumnHeader === '') {
+            // MySQL and manual tables match rows by the User ID column, so they cannot load without it.
+            // Add-on tables (Gravity Forms, ...) have no User ID column and filter own rows themselves.
+            if ($userIdColumnHeader === '' && in_array($tableData->table_type, ['mysql', 'manual'], true)) {
                 throw new WDTException(
                     __('Users see and edit only their own data is enabled, but a User ID column is not configured.', 'wpdatatables')
                 );
             }
-            $tbl->setOnlyOwnRows(true);
-            $tbl->setUserIdColumn($userIdColumnHeader);
-            $tbl->setShowAllRows($tableData->showAllRows);
+            if ($userIdColumnHeader !== '') {
+                $tbl->setOnlyOwnRows(true);
+                $tbl->setUserIdColumn($userIdColumnHeader);
+                $tbl->setShowAllRows($tableData->showAllRows);
+            }
         }
         $tbl->setSumColumns($sumColumns);
         $tbl->setAvgColumns($avgColumns);

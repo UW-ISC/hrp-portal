@@ -140,10 +140,11 @@ class WooCommerceIntegration extends WPQueryIntegration
 
     /**
      * @param $query
+     * @param array $customFieldColumns Unused: the WooCommerce preview has a fixed column set.
      *
      * @return string
      */
-    public static function buildQueryPreview($query): string
+    public static function buildQueryPreview($query, array $customFieldColumns = []): string
     {
         if ($query->have_posts()) {
             $preview = '<table class="table table-condensed"><thead><tr>';
@@ -251,12 +252,13 @@ class WooCommerceIntegration extends WPQueryIntegration
         // Get any user Custom Field Columns
         $customFieldColumns = $queryData->customFieldColumns ?? null;
         unset($queryData->customFieldColumns);
+        self::normalizeListParams($queryData);
 
         $query = self::buildQuery($queryData);
         $totalLength = $query->found_posts;
 
-        $columns = self::sanitizeArray($_POST['columns']);
-        $order = self::sanitizeArray($_POST['order']);
+        $columns = self::sanitizeArray(isset($_POST['columns']) ? $_POST['columns'] : []);
+        $order = self::sanitizeArray(isset($_POST['order']) ? $_POST['order'] : []);
         $start = isset($_POST['start']) ? intval($_POST['start']) : 0;
         $length = isset($_POST['length']) ? intval($_POST['length']) : 10;
         $globalSearchValue = isset($_POST['search']['value']) ? sanitize_text_field($_POST['search']['value']) : '';
@@ -317,7 +319,7 @@ class WooCommerceIntegration extends WPQueryIntegration
                 switch ($columnName) {
                     case 'ID':
                         if ($wdtParameters["exactFiltering"][$columnName] === 1) {
-                            $queryData->post__in = array($searchValue);
+                            self::restrictPostIn($queryData, array($searchValue));
                         } else {
                             $productIdsQuery = new WP_Query(array_merge(
                                 json_decode(json_encode($queryData), true),
@@ -328,7 +330,7 @@ class WooCommerceIntegration extends WPQueryIntegration
                             ));
                             $allProductIds = $productIdsQuery->have_posts() ? $productIdsQuery->posts : array();
                             $matchedIds = array_filter($allProductIds, fn($productID) => strpos((string)$productID, $searchValue) !== false);
-                            $queryData->post__in = !empty($matchedIds) ? $matchedIds : array(0);
+                            self::restrictPostIn($queryData, $matchedIds);
                         }
                         break;
                     case 'sku':
@@ -417,11 +419,7 @@ class WooCommerceIntegration extends WPQueryIntegration
                         } else {
                             $matchedPostIds = self::getPostIdsByTitle($searchValue);
                         }
-                        if (!empty($matchedPostIds)) {
-                            $queryData->post__in = $matchedPostIds;
-                        } else {
-                            $queryData->post__in = array(0);
-                        }
+                        self::restrictPostIn($queryData, $matchedPostIds);
                         break;
                     case 'dimensions':
                         // Check for the presence of either '&times;' (selectbox) or ' × '(text) and split accordingly
@@ -551,15 +549,21 @@ class WooCommerceIntegration extends WPQueryIntegration
                             }
 
                         } elseif (!empty($searchValue) && $searchValue !== "|") {
-                            $timestamp = is_numeric($dateRange) ? $dateRange : strtotime(str_replace('/', '-', $dateRange));
-                            $date = date('Y-m-d H:i:s', $timestamp);
-                            $queryData->date_query = array(
-                                array(
-                                    'column' => $columnName,
-                                    'compare' => '=',
-                                    'value' => $date,
-                                )
-                            );
+                            // A single date matches that whole day (WP_Date_Query has no 'value' key)
+                            $timestamp = is_numeric($searchValue) ? (int)$searchValue : strtotime(str_replace('/', '-', $searchValue));
+                            if ($timestamp) {
+                                $queryData->date_query = array(
+                                    array(
+                                        'column' => $columnName,
+                                        'year' => (int)date('Y', $timestamp),
+                                        'month' => (int)date('n', $timestamp),
+                                        'day' => (int)date('j', $timestamp),
+                                    )
+                                );
+                            } else {
+                                // Not a date, so no post can match
+                                $queryData->post__in = array(0);
+                            }
                         }
                         break;
                     case 'short_description':
@@ -700,13 +704,7 @@ class WooCommerceIntegration extends WPQueryIntegration
             }
 
             // Further filter the query data
-            if (!empty($filteredPostIDs)) {
-                $queryData->post__in = isset($queryData->post__in)
-                    ? array_intersect($queryData->post__in, $filteredPostIDs)
-                    : $filteredPostIDs;
-            } else {
-                $queryData->post__in = [0];
-            }
+            self::restrictPostIn($queryData, $filteredPostIDs);
         }
 
         // Pagination
@@ -718,7 +716,7 @@ class WooCommerceIntegration extends WPQueryIntegration
 
         $resultLength = $query->found_posts;
         $output = array(
-            "draw" => (int)$_POST['draw'],
+            "draw" => isset($_POST['draw']) ? (int)$_POST['draw'] : 0,
             "recordsTotal" => $totalLength,
             "recordsFiltered" => $resultLength ?: 0,
         );
@@ -1107,11 +1105,10 @@ class WooCommerceIntegration extends WPQueryIntegration
     {
         $parentTable = $column->getParentTable();
         $columnOrigHeader = $column->getOriginalHeader();
-
-        $wpQueryParams = json_decode($parentTable->getTableContent(), true);
         $distValues = [];
 
-        if ($posts = get_posts($wpQueryParams)) {
+        $posts = self::getPostsFromStoredQuery($parentTable->getTableContent());
+        if ($posts) {
             foreach ($posts as $post) {
                 $product = wc_get_product($post->ID);
 

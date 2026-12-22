@@ -71,5 +71,8 @@ class AdminHooks
 
         // wpDataTables custom capabilities (role editors + administrator defaults).
         add_action('init', array($this->permissionsAdminService, 'registerCapabilities'), 1);
+
+        // Registered here, not in the WDTTools facade: that file is autoloaded and may never load on a page.
+        add_action('admin_footer', array(\WPDataTables\Services\Assets\UIKitAssetLoader::class, 'printJSVars'), 100);
     }
 }

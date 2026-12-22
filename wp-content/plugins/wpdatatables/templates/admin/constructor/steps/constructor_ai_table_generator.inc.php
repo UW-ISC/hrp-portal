@@ -1,4 +1,7 @@
-<?php defined('ABSPATH') or die('Access denied.'); ?>
+<?php defined('ABSPATH') or die('Access denied.');
+// Keep the legacy AI flow in classic mode; preview uses the shared Tabella host.
+if (isset($_GET['wdt_ui']) && $_GET['wdt_ui'] === 'preview') return;
+?>
 
 <?php
 $wdt_ai_icon_url = WDT_ASSETS_PATH . 'img/constructor/generate-table-with-ai.svg';

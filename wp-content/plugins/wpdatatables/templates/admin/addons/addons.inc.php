@@ -1,6 +1,8 @@
 <?php defined('ABSPATH') or die('Access denied.'); ?>
 
-<div class="wrap wdt-datatables-admin-wrap">
+<?php $wdtUtilityPreview = isset($_GET['wdt_ui']) && $_GET['wdt_ui'] === 'preview'; ?>
+<div class="wrap wdt-datatables-admin-wrap<?php echo $wdtUtilityPreview ? ' wdt-browse-refresh wdt-utility-refresh' : ''; ?>">
+    <?php include WDT_TEMPLATE_PATH . ($wdtUtilityPreview ? 'admin/common/preview_header.inc.php' : 'admin/common/classic_link.inc.php'); ?>
     <?php do_action('wpdatatables_admin_before_addons'); ?>
 
     <!-- .container -->
@@ -24,6 +26,7 @@
                     </h2>
 
                 </div>
+                <?php /* The bundles banner is turned off.
                 <div class="notice notice-info wpdt-bundles-notice">
                     <div id="wpdt-bundles-section">
                         <div id="wpdt-first-section">
@@ -41,6 +44,7 @@
                         </div>
                     </div>
                 </div>
+                */ ?>
                 <p class="wdt-addons-intro"><?php esc_html_e('While wpDataTables itself provides quite a large amount of features and unlimited customisation flexibility, you can achieve even more with our premium addons(except Forminator Forms integrations add-on which is FREE). Each addon brings you some unique extension to the core functionality. There will be more addons developed over time by wpDataTables creators and 3rd party developers, so stay tuned.  Please note that addons requires Premium version of wpDataTables(except Forminator Froms integration which can be use with Lite version as well)', 'wpdatatables'); ?></p>
 
                 <div class="card-body card-padding wpdt-add-ons-card">

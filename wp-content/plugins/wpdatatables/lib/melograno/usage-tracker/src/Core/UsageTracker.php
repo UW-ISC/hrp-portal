@@ -111,11 +111,14 @@ class UsageTracker
             $this->enableScheduling();
         }
     }
+    /**
+     * Schedules the recurring send. The first run is due now, so WP-Cron sends it in the
+     * background instead of blocking the request that turned tracking on.
+     */
     public function enableScheduling() : void
     {
         $hook = $this->collector->getCronHookName();
         if (!\wp_next_scheduled($hook)) {
-            $this->send();
             \wp_schedule_event(\time(), $this->collector->getCronSchedule(), $hook);
         }
     }

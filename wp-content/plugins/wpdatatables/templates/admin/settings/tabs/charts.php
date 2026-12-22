@@ -84,10 +84,10 @@
                     <li> <?php esc_html_e('To use Google Geocharts, make sure to activate both the Maps JavaScript API and Geocoding API and ensure that you have billing set up for them. For detailed instructions on how to do so, please follow the instructions provided', 'wpdatatables'); ?>
                         <a href="https://wpdatatables.com/documentation/wpdatacharts/set-up-google-maps-api-key/"
                            rel="nofollow" target="_blank"><?php esc_html_e('here.', 'wpdatatables'); ?></a></li>
-                    <li style="color:red !important;"> <?php esc_html_e('Our suggestion is to limit the usage of the key, such as using it only for this particular website. Please follow the instructions provided', 'wpdatatables'); ?>
+                    <li class="wdt-alert-caution"> <?php esc_html_e('Our suggestion is to limit the usage of the key, such as using it only for this particular website. Please follow the instructions provided', 'wpdatatables'); ?>
                         <a href="https://wpdatatables.com/documentation/wpdatacharts/set-up-google-maps-api-key/"
                            rel="nofollow" target="_blank"><?php esc_html_e('here.', 'wpdatatables'); ?></a></li>
-                    <li style="color:red !important;"> <?php esc_html_e('To use the Maps JavaScript API and Geocoding API, make sure your API key is enabled for both and that billing is enabled on your Google Cloud Project.', 'wpdatatables'); ?></li>
+                    <li class="wdt-alert-caution"> <?php esc_html_e('To use the Maps JavaScript API and Geocoding API, make sure your API key is enabled for both and that billing is enabled on your Google Cloud Project.', 'wpdatatables'); ?></li>
                 </ul>
             </div>
         </div>

@@ -20,6 +20,14 @@ use WPDataTable;
  */
 class ColumnCssBuilder
 {
+    /** Escape literal text for a quoted CSS string, including inline style boundaries. */
+    private function escapeContent($value)
+    {
+        return preg_replace_callback('/[\x00-\x1f\x7f\\\\\'"<>]/', static function ($match) {
+            return '\\' . dechex(ord($match[0])) . ' ';
+        }, (string) $value);
+    }
+
     /**
      * Resolve the sanitized CSS class suffix for a column header.
      *
@@ -52,14 +60,16 @@ class ColumnCssBuilder
     public function appendForColumn(WPDataTable $table, $column, $cssColumnHeader, $columnsCss, $isSafari)
     {
         if ($column->text_before != '') {
+            $textBefore = $this->escapeContent($column->text_before);
             $columnsCss .= "\n#{$table->getId()} > tbody > tr > td.{$cssColumnHeader}:not(:empty):before,
                                        \n#{$table->getId()} > tbody > tr.row-detail ul li.{$cssColumnHeader} span.columnValue:before
-                                            { content: '{$column->text_before}' }";
+                                            { content: '{$textBefore}' }";
         }
         if ($column->text_after != '') {
+            $textAfter = $this->escapeContent($column->text_after);
             $columnsCss .= "\n#{$table->getId()} > tbody > tr > td.{$cssColumnHeader}:not(:empty):after,
                                        \n#{$table->getId()} > tbody > tr.row-detail ul li.{$cssColumnHeader} span.columnValue:after
-                                            { content: '{$column->text_after}' }";
+                                            { content: '{$textAfter}' }";
         }
 
         if ($column->color != '') {

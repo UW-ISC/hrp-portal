@@ -136,17 +136,13 @@ class AjaxHooks
     public function register()
     {
         // Admin notice / UI-state dismissals.
-        add_action('wp_ajax_wdtHideUpdateModal', array($this->noticeController, 'hideUpdateModal'));
         add_action('wp_ajax_wdtHideRating', array($this->noticeController, 'hideRating'));
-        add_action('wp_ajax_wdt_remove_bootstrap_update_notice', array($this->noticeController, 'removeBootstrapUpdateNotice'));
-        add_action('wp_ajax_wdt_remove_forminator_notice', array($this->noticeController, 'removeForminatorNotice'));
         add_action('wp_ajax_wdt_remove_bundles_notice', array($this->noticeController, 'removeBundlesNotice'));
         add_action('wp_ajax_wdt_remove_promo_amelia_notice', array($this->noticeController, 'removeAmeliaPromoNotice'));
         add_action('wp_ajax_wdt_remove_ivyforms_promo_notice', array($this->noticeController, 'removeIvyFormsPromoNotice'));
         add_action('wp_ajax_wdt_dismiss_ivyforms_promo_user', array($this->noticeController, 'dismissIvyFormsPromoUser'));
-        add_action('wp_ajax_wdt_remove_highcharts_cdn_notice', array($this->noticeController, 'removeHighchartsCdnNotice'));
+        add_action('wp_ajax_wdt_remove_license_activation_notice', array($this->noticeController, 'removeLicenseActivationNotice'));
         add_action('wp_ajax_wdtHideSimpleTableAlert', array($this->noticeController, 'hideSimpleTableAlert'));
-        add_action('wp_ajax_wpdtHideMDNewsDiv', array($this->noticeController, 'hideMDNewsDiv'));
         add_action('wp_ajax_wdtTempHideRating', array($this->noticeController, 'tempHideRatingDiv'));
         add_action('wp_ajax_wdtDismissFoldersNotice', array($this->noticeController, 'dismissFoldersNotice'));
 
@@ -241,5 +237,11 @@ class AjaxHooks
         add_action('wp_ajax_wpdatatables_search_permission_users', array($this->permissionsController, 'searchPermissionUsers'));
 
         add_action('wp_ajax_wdtSaveDeactivationinfo', array($this->deactivationFeedbackController, 'saveDeactivationInfo'));
+
+        // Public cache auto-update URL (cron / admin-ajax, logged-out).
+        // WPDataTableCache is classmap-autoloaded, so this must run on every
+        // request. A call at the bottom of that file never runs unless something
+        // else loads the class first (WPDT-2340).
+        \WPDataTableCache::addAutoUpdateHooks();
     }
 }

@@ -98,6 +98,7 @@ class AmeliaCollector extends BaseCollector implements ConsentNoticeCollectorInt
         if ($licenseTier !== null) {
             $data['license'] = $licenseTier;
         }
+        $data['license_activated'] = $this->resolveLicenseActivated();
         $data = \array_merge($data, $this->resolveBookingMetrics());
         $featureTelemetry = $this->resolveFeatures();
         if ($featureTelemetry !== null) {
@@ -159,6 +160,23 @@ class AmeliaCollector extends BaseCollector implements ConsentNoticeCollectorInt
     {
         $licence = \WPDT\AmeliaBooking\Infrastructure\Licence\Licence::getLicence();
         return \is_string($licence) ? $licence : null;
+    }
+    /**
+     * Store-validated purchase-code activation (settings activation.active).
+     */
+    protected function resolveLicenseActivated() : bool
+    {
+        if (!\defined('AMELIA_PATH')) {
+            return \false;
+        }
+        try {
+            $container = (require AMELIA_PATH . '/src/Infrastructure/ContainerConfig/container.php');
+            /** @var \AmeliaBooking\Domain\Services\Settings\SettingsService $settingsService */
+            $settingsService = $container->get('domain.settings.service');
+            return (bool) $settingsService->getSetting('activation', 'active');
+        } catch (\Throwable $e) {
+            return \false;
+        }
     }
     private function isOnAmeliaAdminPage() : bool
     {

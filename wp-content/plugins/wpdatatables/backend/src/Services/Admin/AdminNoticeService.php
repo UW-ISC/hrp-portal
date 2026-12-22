@@ -44,6 +44,16 @@ class AdminNoticeService
      */
     public function renderAdminNotices(): void
     {
+        $wpdtPage = (isset($_GET['page']) && is_string($_GET['page'])) ? $_GET['page'] : '';
+
+        // Only administrators can activate the license, so only they see the notice.
+        if (is_admin() && strpos($wpdtPage, 'wpdatatables') !== false && current_user_can('manage_options') &&
+            !get_option('wdtActivated') && get_option('wdtLicenseActivationNotice', 'yes') == 'yes') {
+            include WDT_TEMPLATE_PATH . 'admin/common/license_activation_notice.inc.php';
+        }
+
+        // The rating, bundles, Amelia and IvyForms banners are turned off; only the license activation notice shows.
+        /*
         global $wpdb;
         $query = "SELECT COUNT(*) FROM {$wpdb->prefix}wpdatatables ORDER BY id";
 
@@ -52,44 +62,15 @@ class AdminNoticeService
         $installDate = get_option('wdtInstallDate');
         $currentDate = date('Y-m-d');
         $tempIgnoreDate = get_option('wdtTempFutureDate');
-        $wpdtPage = (isset($_GET['page']) && is_string($_GET['page'])) ? $_GET['page'] : '';
-        $urlAddonsPage = get_site_url() . '/wp-admin/admin.php?page=wpdatatables-add-ons';
 
         $tempIgnore = strtotime($currentDate) >= strtotime($tempIgnoreDate) ? true : false;
         $datetimeInstallDate = new \DateTime($installDate);
         $datetimeCurrentDate = new \DateTime($currentDate);
         $diffIntrval = round(($datetimeCurrentDate->format('U') - $datetimeInstallDate->format('U')) / (60 * 60 * 24));
 
-        if (is_admin() && strpos($wpdtPage, 'wpdatatables') !== false && get_option('wdtHighchartsCdnNotice') == 'yes') {
-            echo '<div class="notice notice-info is-dismissible wpdt-highcharts-cdn-notice">
-            <p class="wpdt-highcharts-cdn"><strong style="color: #ffa63a; font-size: 16px;">Upcoming change! </strong> Highcharts CDN usage will change in the next update. Scripts will no longer be loaded via CDN, only the stable version will be included.</p>
-        </div>';
-        }
-
-        if (is_admin() && strpos($wpdtPage, 'wpdatatables') !== false &&
-            get_option('wdtBootstrapUpdateNotice') == 'yes') {
-            echo '<div class="notice notice-info is-dismissible wpdt-bootstrap-update-notice">
-             <p class="wpdt-bootstrap-update"><strong>Coming Soon!</strong> wpDataTables will <strong>update Bootstrap JS framework</strong> for improved performance and enhanced functionality.</p>
-         </div>';
-        }
-
         if (is_admin() && strpos($wpdtPage, 'wpdatatables') !== false &&
             $diffIntrval >= 14 && get_option('wdtRatingDiv') == 'no' && $tempIgnore && isset($allTables) && $allTables > 5) {
             include WDT_TEMPLATE_PATH . 'admin/common/ratingDiv.inc.php';
-        }
-
-        if (is_admin() && strpos($wpdtPage, 'wpdatatables') !== false && get_option('wdtMDNewsDiv') == 'no') {
-            echo '<div class="notice notice-info is-dismissible wpdt-md-news-notice">
-             <p class="wpdt-md-news">NEWS! wpDataTables just launched a new addon - Master-Detail Tables. You can find it in the <a href="' . esc_url($urlAddonsPage) . '">Addons page</a>, read more about it in our docs on this <a rel="nofollow" target="_blank" href="https://wpdatatables.com/documentation/addons/master-detail-tables/">link</a>.</p>
-         </div>';
-        }
-
-        if (is_admin() && strpos($wpdtPage, 'wpdatatables') !== false &&
-            get_option('wdtShowForminatorNotice') == 'yes' && defined('FORMINATOR_PLUGIN_BASENAME')
-            && !defined('WDT_FRF_ROOT_PATH')) {
-            echo '<div class="notice notice-info is-dismissible wpdt-forminator-news-notice">
-             <p class="wpdt-forminator-news"><strong style="color: #ff8c00">NEWS!</strong> wpDataTables just launched a new <strong style="color: #ff8c00">FREE</strong> addon - <strong style="color: #ff8c00">wpDataTables integration for Forminator Forms</strong>. You can download it and read more about it on wp.org on this <a class="wdt-forminator-link" href="https://wordpress.org/plugins/wpdatatables-forminator/" style="color: #ff8c00" target="_blank">link</a>.</p>
-         </div>';
         }
 
         if (is_admin() && strpos($wpdtPage, 'wpdatatables') !== false && !($wpdtPage == 'wpdatatables-add-ons') &&
@@ -108,6 +89,7 @@ class AdminNoticeService
             $this->shouldShowIvyFormsPromoForCurrentUser()) {
             include WDT_TEMPLATE_PATH . 'admin/common/promote_ivyforms.php';
         }
+        */
     }
 
     /**

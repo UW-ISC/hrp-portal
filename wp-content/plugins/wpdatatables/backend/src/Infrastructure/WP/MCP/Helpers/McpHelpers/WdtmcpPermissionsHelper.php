@@ -174,7 +174,8 @@ if (! function_exists('wdtmcp_can_execute_ability')) {
 
 if (! function_exists('wdtmcp_can_read_table')) {
     /**
-     * Read table config/data: edit grant for the item, or list grant within browse scope.
+     * Read table config/data: edit grant for the item, or list grant within browse scope
+     * that View tables rules do not exclude ({@see PermissionsService::canReadTable()}).
      *
      * @param mixed $input
      * @return bool
@@ -187,27 +188,15 @@ if (! function_exists('wdtmcp_can_read_table')) {
         }
 
         $tableId = wdtmcp_permission_input_id($input, array('table_id', 'id'));
-        if ($tableId <= 0) {
-            return $permissions->canListTables() || $permissions->canEditTable(null);
-        }
 
-        if ($permissions->canEditTable($tableId)) {
-            return true;
-        }
-
-        if (! $permissions->canListTables()) {
-            return false;
-        }
-
-        $allowed = $permissions->getAllowedTableIds();
-
-        return $allowed === null || in_array($tableId, $allowed, true);
+        return $permissions->canReadTable($tableId > 0 ? $tableId : null);
     }
 }
 
 if (! function_exists('wdtmcp_can_read_chart')) {
     /**
-     * Read chart config: edit grant for the item, or list grant within browse scope.
+     * Read chart config: edit grant for the item, or list grant within browse scope
+     * that View charts rules do not exclude ({@see PermissionsService::canReadChart()}).
      *
      * @param mixed $input
      * @return bool
@@ -220,21 +209,8 @@ if (! function_exists('wdtmcp_can_read_chart')) {
         }
 
         $chartId = wdtmcp_permission_input_id($input, array('chart_id', 'id'));
-        if ($chartId <= 0) {
-            return $permissions->canListCharts() || $permissions->canEditChart(null);
-        }
 
-        if ($permissions->canEditChart($chartId)) {
-            return true;
-        }
-
-        if (! $permissions->canListCharts()) {
-            return false;
-        }
-
-        $allowed = $permissions->getAllowedChartIds();
-
-        return $allowed === null || in_array($chartId, $allowed, true);
+        return $permissions->canReadChart($chartId > 0 ? $chartId : null);
     }
 }
 

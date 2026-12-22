@@ -11,6 +11,8 @@
         $demo6 = $("#wdt-tutorial-create-charts");
 
         var invalidStep = -1;
+        // Tour pages must match the current URL exactly, so keep the opt-in admin preview flag.
+        var previewQuery = new URLSearchParams(window.location.search).get('wdt_ui') === 'preview' ? '&wdt_ui=preview' : '';
 
         function validateStepInput(tour) {
             var currentStep = tour.getCurrentStep();
@@ -149,7 +151,7 @@
                     }
                 }, {
                     // step 2
-                    path: document.location.pathname + "?page=wpdatatables-constructor",
+                    path: document.location.pathname + "?page=wpdatatables-constructor" + previewQuery,
                     element: ".wdt-first-row .wdt-constructor-type-selecter-block:nth-child(1) .card",
                     placement: "right",
                     title: wpdtTutorialStrings.tour0.step2.title,
@@ -428,7 +430,7 @@
                     }
                 }, {
                     // step 2
-                    path: document.location.pathname + "?page=wpdatatables-constructor",
+                    path: document.location.pathname + "?page=wpdatatables-constructor" + previewQuery,
                     element: ".wdt-first-row .wdt-constructor-type-selecter-block:nth-child(2) .card",
                     placement: "left",
                     title: wpdtTutorialStrings.tour1.step2.title,
@@ -700,7 +702,7 @@
                     }
                 }, {
                     // step 2
-                    path: document.location.pathname + "?page=wpdatatables-constructor",
+                    path: document.location.pathname + "?page=wpdatatables-constructor" + previewQuery,
                     element: ".wdt-second-row .wdt-constructor-type-selecter-block:nth-child(1) .card",
                     placement: "right",
                     title: wpdtTutorialStrings.tour2.step2.title,
@@ -757,7 +759,7 @@
                     }
                 }, {
                     // step 5
-                    element: ".wdt-constructor-table-name-and-columns",
+                    element: ".wdt-constructor-table-name-and-columns:first",
                     placement: "bottom",
                     title: wpdtTutorialStrings.tour2.step5.title,
                     content: wpdtTutorialStrings.tour2.step5.content,
@@ -774,7 +776,7 @@
                     }
                 }, {
                     // step 6
-                    element: ".wdt-datatables-admin-wrap > div.container > div > div > div.card-body.card-padding > div:nth-child(2) > div.row.wdt-constructor-columns-container",
+                    element: ".wdt-constructor-columns-container:visible:first",
                     placement: "top",
                     title: wpdtTutorialStrings.tour2.step6.title,
                     content: wpdtTutorialStrings.tour2.step6.content,
@@ -794,7 +796,7 @@
                     }
                 }, {
                     // step 7
-                    element: "#wpdt-control-buttons > div > button",
+                    element: "#wpdt-control-buttons > .wdt-constructor-create-buttons > button",
                     placement: "left",
                     title: wpdtTutorialStrings.tour2.step7.title,
                     content: wpdtTutorialStrings.tour2.step7.content,
@@ -896,7 +898,7 @@
                     }
                 }, {
                     // step 2
-                    path: document.location.pathname + "?page=wpdatatables-constructor",
+                    path: document.location.pathname + "?page=wpdatatables-constructor" + previewQuery,
                     element: ".wdt-second-row .wdt-constructor-type-selecter-block:nth-child(2) .card",
                     placement: "left",
                     title: wpdtTutorialStrings.tour3.step2.title,
@@ -1012,7 +1014,7 @@
                     }
                 }, {
                     // step 8
-                    element: ".wdt-datatables-admin-wrap > div.container > div > div > div.card-body.card-padding > div:nth-child(17) > div.row.wdt-constructor-columns-container",
+                    element: ".wdt-constructor-columns-container:visible:first",
                     placement: "top",
                     title: wpdtTutorialStrings.tour3.step8.title,
                     content: wpdtTutorialStrings.tour3.step8.content,
@@ -1032,7 +1034,7 @@
                     }
                 }, {
                     // step 9
-                    element: "#wpdt-control-buttons > div > button",
+                    element: "#wpdt-control-buttons > .wdt-constructor-create-buttons > button",
                     placement: "left",
                     title: wpdtTutorialStrings.tour3.step9.title,
                     content: wpdtTutorialStrings.tour3.step9.content,
@@ -1133,7 +1135,7 @@
                     }
                 }, {
                     // step 2
-                    path: document.location.pathname + "?page=wpdatatables-constructor",
+                    path: document.location.pathname + "?page=wpdatatables-constructor" + previewQuery,
                     element: ".wdt-third-row .wdt-constructor-type-selecter-block:nth-child(1) .card",
                     placement: "right",
                     title: wpdtTutorialStrings.tour4.step2.title,
@@ -1361,7 +1363,7 @@
                     }
                 }, {
                     // step 14
-                    element: "#wpdt-control-buttons > div > button",
+                    element: "#wpdt-control-buttons > .wdt-constructor-create-buttons > button",
                     placement: "left",
                     title: wpdtTutorialStrings.tour4.step14.title,
                     content: wpdtTutorialStrings.tour4.step14.content,
@@ -1461,7 +1463,7 @@
                     }
                 }, {
                     // step 2
-                    path: document.location.pathname + "?page=wpdatatables-constructor",
+                    path: document.location.pathname + "?page=wpdatatables-constructor" + previewQuery,
                     element: ".wdt-third-row .wdt-constructor-type-selecter-block:nth-child(2) .card",
                     placement: "left",
                     title: wpdtTutorialStrings.tour5.step2.title,
@@ -1666,7 +1668,7 @@
                     }
                 }, {
                     // step 13
-                    element: "#wpdt-control-buttons > div > button",
+                    element: "#wpdt-control-buttons > .wdt-constructor-create-buttons > button",
                     placement: "left",
                     title: wpdtTutorialStrings.tour5.step13.title,
                     content: wpdtTutorialStrings.tour5.step13.content,
@@ -1763,7 +1765,7 @@
                     }
                 }, {
                     // step 2
-                    path: document.location.pathname + "?page=wpdatatables-chart-wizard",
+                    path: document.location.pathname + "?page=wpdatatables-chart-wizard" + previewQuery,
                     element: "#wdt-chart-wizard-body",
                     placement: "bottom",
                     title: wpdtTutorialStrings.tour6.step2.title,

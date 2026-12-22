@@ -21,7 +21,7 @@ if ($this->getChartLoaderAnimationColorSettings() != '') {
      style="<?php echo esc_attr($style); ?>">
     <div class="wdt-main-item">
         <?php
-        $roundedHeight = floor($this->getHeight() / 4);
+        $roundedHeight = floor((int) $this->getHeight() / 4);
         ?>
         <div class="wdt-chart-animated-background" style="height: <?php echo esc_attr($roundedHeight) ?>px">
             <div class="wdt-background-masker wdt-btn-divide-left wdt-chart-one"></div>

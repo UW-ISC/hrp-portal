@@ -545,7 +545,7 @@ function wdtCreateNumberRangeInput(oTable, aoColumn, columnIndex, sColumnLabel, 
                 }
             );
 
-            jQuery('#' + sFromId + ', #' + sToId, th).keyup(function () {
+            jQuery('#' + sFromId + ', #' + sToId, th).on('input change keyup', function () {
                 numberRangeSearch();
             });
 
@@ -639,6 +639,25 @@ function wdtCreateNumberRangeInput(oTable, aoColumn, columnIndex, sColumnLabel, 
                     }
                 ]
             });
+            // Register once before redraws; preserve blank rows until a range is requested.
+            var sliderFilterActive = false;
+            slider.value = slider.noUiSlider.get();
+            oTable.dataTableExt.afnFiltering.push(
+                function (oSettings, aData, iDataIndex) {
+                    if (!sliderFilterActive) return true;
+                    if (oTable.attr("id") !== oSettings.sTableId)
+                        return true;
+
+                    var iMin = numberFormat === 1 ? parseFloat(slider.value[0].replace(/\./g, '').replace(',', '.')) : parseFloat(slider.value[0].replace(/,/g, ''))
+                    var iMax = numberFormat === 1 ? parseFloat(slider.value[1].replace(/\./g, '').replace(',', '.')) : parseFloat(slider.value[1].replace(/,/g, ''))
+                    var iValue = aData[columnIndex] == "-" ? '0' : aData[columnIndex];
+
+                    iValue = numberFormat === 1 ? parseFloat(iValue.replace(/\./g, '').replace(',', '.')) : parseFloat(aData[columnIndex].replace(/,/g, ''));
+
+                    return iMin <= iValue && iValue <= iMax;
+                }
+            );
+
             if (tableDescription.table_wcag) {
                 var handles = slider.querySelectorAll('.noUi-handle');
                 handles[0].setAttribute('aria-label', wpdatatables_filter_strings.minValue_columnfilter + minValue);
@@ -666,24 +685,10 @@ function wdtCreateNumberRangeInput(oTable, aoColumn, columnIndex, sColumnLabel, 
             });
 
             function numberRangeSliderSearch() {
+                sliderFilterActive = true;
                 if (typeof wpDataTables[tableId].drawTable === 'undefined' || wpDataTables[tableId].drawTable === true) {
                     oTable.api().draw();
                 }
-
-                oTable.dataTableExt.afnFiltering.push(
-                    function (oSettings, aData, iDataIndex) {
-                        if (oTable.attr("id") !== oSettings.sTableId)
-                            return true;
-
-                        var iMin = numberFormat === 1 ? parseFloat(slider.value[0].replace(/\./g, '').replace(',', '.')) : parseFloat(slider.value[0].replace(/,/g, ''))
-                        var iMax = numberFormat === 1 ? parseFloat(slider.value[1].replace(/\./g, '').replace(',', '.')) : parseFloat(slider.value[1].replace(/,/g, ''))
-                        var iValue = aData[columnIndex] == "-" ? '0' : aData[columnIndex];
-
-                        iValue = numberFormat === 1 ? parseFloat(iValue.replace(/\./g, '').replace(',', '.')) : parseFloat(aData[columnIndex].replace(/,/g, ''));
-
-                        return iMin <= iValue && iValue <= iMax;
-                    }
-                );
 
                 fnOnFiltered();
             }
@@ -753,7 +758,7 @@ function wdtCreateNumberRangeInput(oTable, aoColumn, columnIndex, sColumnLabel, 
             }
         );
 
-        jQuery('#' + sFromId + ', #' + sToId, th).keyup(function () {
+        jQuery('#' + sFromId + ', #' + sToId, th).on('input change keyup', function () {
             numberRangeSearch();
         });
 
@@ -1760,7 +1765,27 @@ function wdtCreateCheckbox(oTable, aoColumn, columnIndex, sColumnLabel, th, serv
         var $modal = jQuery('#wdt-frontend-modal');
 
 
+        var prismClosing = false;
+        function closePrismCheckbox(event) {
+            if (!$modal.hasClass('wdt-skin-prism') && !$modal.hasClass('wdt-skin-aurora') && !$modal.hasClass('wdt-skin-editorial')) return false;
+            // Every checkbox group shares this modal; only its current owner closes it.
+            if ($modal.attr('data-current-checkbox-dialog') !== checkboxesDivId) return true;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            prismClosing = true;
+            $modal.modal('hide');
+            if ($modal.data('bs.modal') && $modal.data('bs.modal').isShown) prismClosing = false;
+            return true;
+        }
+        $modal.on('hidden.bs.modal', function () {
+            if (!prismClosing) return;
+            prismClosing = false;
+            jQuery('.wdt-checkbox-modal-wrap.' + checkboxesDivId).append(dlg.hide()).hide();
+            $modal.removeClass('wdt-skin-' + tableDesc.tableSkin + ' wpTableWCAG');
+        });
+
         $modal.on('click', 'button.close', function (e) {
+            if (closePrismCheckbox(e)) return;
             $modal.fadeOut(300, function () {
                 jQuery(this).find('#' + checkboxesDivId).remove();
                 $modal.removeClass('wdt-skin-' + tableDesc.tableSkin);
@@ -1770,6 +1795,7 @@ function wdtCreateCheckbox(oTable, aoColumn, columnIndex, sColumnLabel, th, serv
 
         $modal.on('keydown', function (e) {
             if (e.keyCode === 27) {
+                if (closePrismCheckbox(e)) return;
                 $modal.fadeOut(300, function () {
                     jQuery(this).find('#' + checkboxesDivId).remove();
                     $modal.removeClass('wdt-skin-' + tableDesc.tableSkin);
@@ -1808,6 +1834,9 @@ function wdtCreateCheckbox(oTable, aoColumn, columnIndex, sColumnLabel, th, serv
         });
 
         $modal.on('shown.bs.modal', function () {
+            if ($modal.attr('data-current-checkbox-dialog') !== checkboxesDivId) {
+                return;
+            }
             jQuery(this).off('click', '#wdt-checkbox-filter-close').on('click', '#wdt-checkbox-filter-close', function (e) {
                 e.preventDefault();
                 e.stopImmediatePropagation();
@@ -1846,14 +1875,25 @@ function wdtCreateCheckbox(oTable, aoColumn, columnIndex, sColumnLabel, th, serv
             orderCheckbox = orderCheckbox.filter(function (value) {
                 return value !== checkedValue;
             });
-        } else {
-            if (!orderCheckbox.includes(checkedValue)) {
-                orderCheckbox.push(checkedValue)
-            }
-            if (aoColumn.defaultValue[0] && !orderCheckbox.includes(aoColumn.defaultValue[0])) {
-                orderCheckbox.push(aoColumn.defaultValue[0]);
-            }
+        } else if (!orderCheckbox.includes(checkedValue)) {
+            orderCheckbox.push(checkedValue);
         }
+
+        // Search exactly the checked boxes, in click order. Boxes never clicked (predefined values
+        // are ticked in markup, and the box left over when orderCheckbox was reset) follow in page
+        // order. Filling the gaps by index instead searched one box twice and dropped another,
+        // and a cleared predefined value came back in place of the newest selection (WPDT-2338).
+        var checkedValues = checkedInputs.map(function () {
+            return jQuery(this).val().replace(/%0D%0A|%0A/gi, ' ');
+        }).get();
+        orderCheckbox = orderCheckbox.filter(function (value) {
+            return checkedValues.includes(value);
+        });
+        checkedValues.forEach(function (value) {
+            if (!orderCheckbox.includes(value)) {
+                orderCheckbox.push(value);
+            }
+        });
 
         var i = 0;
         jQuery.each(checkedInputs, function () {
@@ -2061,10 +2101,10 @@ function wdtClearFilters() {
             jQuery('.filter_column input:not([type="checkbox"])').val('');
             jQuery('.filter_column select').val('').trigger('change');
             jQuery('.filter_column select').selectpicker('val', '');
-            jQuery('.filter_column input:checkbox').removeAttr('checked');
+            jQuery('.filter_column input:checkbox').removeAttr('checked').prop('checked', false);
             jQuery('.noUi-target').each(function (columnIndex) {
                 var columnMin = jQuery('.noUi-target')[columnIndex].noUiSlider.options.range['min'];
-                var columnMax = jQuery('.noUi-target')[columnIndex].noUiSlider.options.range['min'];
+                var columnMax = jQuery('.noUi-target')[columnIndex].noUiSlider.options.range['max'];
                 jQuery('.noUi-target')[columnIndex].noUiSlider.set([columnMin, columnMax]);
             });
 
@@ -2080,7 +2120,7 @@ function wdtClearFilters() {
             wpDataTableSelecter.find('.filter_column input:not([type="checkbox"])').val('');
             wpDataTableSelecter.find('.filter_column select').val('').trigger('change');
             wpDataTableSelecter.find('.filter_column select').selectpicker('val', '');
-            wpDataTableSelecter.find('.filter_column input:checkbox').removeAttr('checked');
+            wpDataTableSelecter.find('.filter_column input:checkbox').removeAttr('checked').prop('checked', false);
             wpDataTableSelecter.find('.dataTables_filter input').val('');
 
             wpDataTableSelecter.find('.noUi-target').each(function (columnIndex) {

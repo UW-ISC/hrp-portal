@@ -16,7 +16,7 @@ use Exception;
  */
 class QueryExecutionException extends WDTException
 {
-    public function __construct($message = 'query_execution_error', $code = 0, Exception $previous = null)
+    public function __construct($message = 'query_execution_error', $code = 0, ?Exception $previous = null)
     {
         parent::__construct($message, $code, $previous);
     }

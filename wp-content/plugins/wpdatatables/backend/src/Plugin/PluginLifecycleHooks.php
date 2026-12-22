@@ -36,13 +36,15 @@ class PluginLifecycleHooks
         add_action('plugins_loaded', array($this, 'initUsageTracker'));
         add_action('plugins_loaded', array($this, 'maybeEnableMultipleConnections'), 1);
         add_action('plugins_loaded', array($this, 'maybeRunVersionUpgrade'), 5);
-        add_action('wpmu_new_blog', array($this, 'onCreateSiteOnMultisiteNetwork'));
+        // wp_initialize_site (WordPress 5.1+) replaces the deprecated wpmu_new_blog; run after core has created the site's own tables.
+        add_action(function_exists('wp_initialize_site') ? 'wp_initialize_site' : 'wpmu_new_blog', array($this, 'onCreateSiteOnMultisiteNetwork'), 900);
         add_filter('wpmu_drop_tables', array($this, 'onDeleteSiteOnMultisiteNetwork'));
         add_action('activated_plugin', array($this, 'welcomePageActivationRedirect'));
         add_filter('plugin_action_links_' . WDT_BASENAME, array($this, 'addPluginActionLinks'));
         add_filter('plugin_row_meta', array($this, 'addPluginRowMeta'), 10, 3);
         add_action('admin_notices', array($this->adminNoticeService, 'renderAdminNotices'));
-        add_action('admin_enqueue_scripts', array($this->adminNoticeService, 'enqueueIvyFormsPromoAssets'));
+        // The IvyForms promo banner is turned off, so its assets are not loaded.
+        // add_action('admin_enqueue_scripts', array($this->adminNoticeService, 'enqueueIvyFormsPromoAssets'));
 
         global $wp_version;
         if ($wp_version < 4.4) {
@@ -127,12 +129,16 @@ class PluginLifecycleHooks
     }
 
     /**
-     * @param int $blogId New blog ID.
+     * @param \WP_Site|int $site New site, or its ID on WordPress before 5.1.
      * @return void
      */
-    public function onCreateSiteOnMultisiteNetwork($blogId): void
+    public function onCreateSiteOnMultisiteNetwork($site): void
     {
         global $wpdb;
+        $blogId = is_object($site) ? (int) $site->blog_id : (int) $site;
+        if (!function_exists('is_plugin_active_for_network')) {
+            include_once ABSPATH . 'wp-admin/includes/plugin.php';
+        }
         if (is_plugin_active_for_network('wpdatatables/wpdatatables.php')) {
             switch_to_blog($blogId);
             ActivationHook::createTables();

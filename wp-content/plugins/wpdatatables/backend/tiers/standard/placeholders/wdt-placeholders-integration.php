@@ -27,7 +27,12 @@ class Placeholders
 
     }
 
-    public static function maybeApply($string)
+    /**
+     * @param string      $string Text with placeholders, usually SQL.
+     * @param string|null $vendor Database vendor of the SQL, or null if unknown.
+     * @return string
+     */
+    public static function maybeApply($string, $vendor = null)
     {
         global $wdtVar1, $wdtVar2, $wdtVar3, $wdtVar4, $wdtVar5, $wdtVar6, $wdtVar7, $wdtVar8, $wdtVar9, $wpdb;
 
@@ -222,47 +227,47 @@ class Placeholders
         }
         // Shortcode VAR1
         if (strpos($string, '%VAR1%') !== false) {
-            $string = str_replace('%VAR1%', esc_sql(self::sanitizeSqlVar($wdtVar1)), $string);
+            $string = self::replaceSqlVar($string, '%VAR1%', $wdtVar1, $vendor);
         }
 
         // Shortcode VAR2
         if (strpos($string, '%VAR2%') !== false) {
-            $string = str_replace('%VAR2%', esc_sql(self::sanitizeSqlVar($wdtVar2)), $string);
+            $string = self::replaceSqlVar($string, '%VAR2%', $wdtVar2, $vendor);
         }
 
         // Shortcode VAR3
         if (strpos($string, '%VAR3%') !== false) {
-            $string = str_replace('%VAR3%', esc_sql(self::sanitizeSqlVar($wdtVar3)), $string);
+            $string = self::replaceSqlVar($string, '%VAR3%', $wdtVar3, $vendor);
         }
 
         // Shortcode VAR4
         if (strpos($string, '%VAR4%') !== false) {
-            $string = str_replace('%VAR4%', esc_sql(self::sanitizeSqlVar($wdtVar4)), $string);
+            $string = self::replaceSqlVar($string, '%VAR4%', $wdtVar4, $vendor);
         }
 
         // Shortcode VAR5
         if (strpos($string, '%VAR5%') !== false) {
-            $string = str_replace('%VAR5%', esc_sql(self::sanitizeSqlVar($wdtVar5)), $string);
+            $string = self::replaceSqlVar($string, '%VAR5%', $wdtVar5, $vendor);
         }
 
         // Shortcode VAR6
         if (strpos($string, '%VAR6%') !== false) {
-            $string = str_replace('%VAR6%', esc_sql(self::sanitizeSqlVar($wdtVar6)), $string);
+            $string = self::replaceSqlVar($string, '%VAR6%', $wdtVar6, $vendor);
         }
 
         // Shortcode VAR7
         if (strpos($string, '%VAR7%') !== false) {
-            $string = str_replace('%VAR7%', esc_sql(self::sanitizeSqlVar($wdtVar7)), $string);
+            $string = self::replaceSqlVar($string, '%VAR7%', $wdtVar7, $vendor);
         }
 
         // Shortcode VAR8
         if (strpos($string, '%VAR8%') !== false) {
-            $string = str_replace('%VAR8%', esc_sql(self::sanitizeSqlVar($wdtVar8)), $string);
+            $string = self::replaceSqlVar($string, '%VAR8%', $wdtVar8, $vendor);
         }
 
         // Shortcode VAR9
         if (strpos($string, '%VAR9%') !== false) {
-            $string = str_replace('%VAR9%', esc_sql(self::sanitizeSqlVar($wdtVar9)), $string);
+            $string = self::replaceSqlVar($string, '%VAR9%', $wdtVar9, $vendor);
         }
 
         return $string;
@@ -347,6 +352,33 @@ class Placeholders
     private static function sanitizeSqlVar($value)
     {
         return \wdtSanitizeSqlPlaceholderValue($value);
+    }
+
+    /**
+     * Replace a VAR placeholder in SQL. An occurrence inside a quoted literal,
+     * such as '%VAR1%' or LIKE "%VAR1%", keeps characters like ( ), and on MySQL
+     * also escaped quotes. Any other occurrence gets the strict unquoted sanitizing.
+     *
+     * @param string      $string      SQL text.
+     * @param string      $placeholder Placeholder, e.g. %VAR1%.
+     * @param mixed       $value       Raw VAR placeholder value.
+     * @param string|null $vendor      Database vendor of the query, or null if unknown.
+     * @return string
+     */
+    private static function replaceSqlVar($string, $placeholder, $value, $vendor)
+    {
+        $result = '';
+        $offset = 0;
+        while (($position = strpos($string, $placeholder, $offset)) !== false) {
+            $quote = \WPDataTables\Common\Helpers\SqlHelper::quotedLiteralAt($string, $position);
+            $replacement = null === $quote
+                ? esc_sql(self::sanitizeSqlVar($value))
+                : \WPDataTables\Common\Helpers\SqlHelper::sanitizeSqlPlaceholderLiteral($value, $quote, $vendor);
+            $result .= substr($string, $offset, $position - $offset) . $replacement;
+            $offset = $position + strlen($placeholder);
+        }
+
+        return $result . substr($string, $offset);
     }
 
     /**

@@ -43,7 +43,6 @@ class DataController
      * Handler which returns the AJAX response (server-side DataTables data).
      *
      * @return void
-     * @throws WDTException
      */
     public function getAjaxData()
     {
@@ -64,7 +63,18 @@ class DataController
 
         do_action('wpdatatables_get_ajax_data', $id);
 
-        $result = Plugin::container()->get(ServerSideDataService::class)->buildResponse($id);
+        try {
+            $result = Plugin::container()->get(ServerSideDataService::class)->buildResponse($id);
+        } catch (WDTException $e) {
+            // A JSON error instead of a fatal 500, so the table shows the reason
+            wp_send_json(array(
+                'draw' => isset($_POST['draw']) ? (int)$_POST['draw'] : 0,
+                'recordsTotal' => 0,
+                'recordsFiltered' => 0,
+                'data' => array(),
+                'error' => $e->getMessage(),
+            ));
+        }
 
         // Addon table types echo their own output inside the service; nothing
         // more to do here (matches the legacy else-branch, which had no exit()).

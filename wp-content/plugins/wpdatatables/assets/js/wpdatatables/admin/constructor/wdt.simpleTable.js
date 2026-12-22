@@ -355,6 +355,7 @@
                             wpdtEditor.setCellMetaObject(meta.row, meta.col, meta);
                         });
                         wpdtEditor.render()
+                        if (document.querySelector('.wdt-editor-refresh')) document.dispatchEvent(new CustomEvent('wdt-simple-editor-ready', {detail: wpdtEditor}));
 
                         let heightHT = $('.ht_master .wtHider');
                         wpdtEditor.updateSettings({

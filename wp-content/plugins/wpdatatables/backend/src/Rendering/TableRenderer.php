@@ -400,7 +400,7 @@ class TableRenderer
         }
 
         $currentSkin = $table->getTableSkin();
-        $skinsWithNewTableToolsButtons = ['aqua', 'purple', 'dark', 'raspberry-cream', 'mojito', 'dark-mojito'];
+        $skinsWithNewTableToolsButtons = ['aqua', 'purple', 'dark', 'raspberry-cream', 'mojito', 'dark-mojito', 'prism', 'aurora', 'editorial'];
         $tableToolsIncludeHTML = !$table->getTableToolsIncludeHTML();
         $printBttnText = in_array($currentSkin, ['mojito',
             'raspberry-cream',

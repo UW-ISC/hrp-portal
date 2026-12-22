@@ -2,6 +2,10 @@
 
 <div class="col-sm-12 wdt-constructor-step hidden bg-white" data-step="1-0">
     <div id="wpdt-simple-setup-data">
+        <?php if (!empty($wdtEditorPreview)) : ?>
+        <section class="wdt-simple-setup-card">
+            <header><h3><?php esc_html_e('Start with a blank table', 'wpdatatables'); ?></h3><p><?php esc_html_e('Give your table a name and choose its starting size. You can add content and adjust it in the editor.', 'wpdatatables'); ?></p></header>
+        <?php endif; ?>
         <div class="row wpdt-custom-center-flex">
 
             <div class="col-sm-6">
@@ -89,10 +93,14 @@
                 </button>
             </div>
         </div>
+        <?php if (!empty($wdtEditorPreview)) : ?>
+        </section>
+        <h3 class="wdt-template-library-heading"><?php esc_html_e('Or choose a template', 'wpdatatables'); ?></h3>
+        <?php endif; ?>
         <div class="row m-t-20 m-b-5 p-l-20 p-r-20">
             <div class="wpdt-custom-center-flex">
                 <div class="category">
-                    <p class="wdt-category-heading"><?php esc_html_e("PRICING TABLES TEMPLATES", "wpdatatables") ?></p>
+                    <p class="wdt-category-heading" data-wdt-category-label="<?php esc_attr_e('Pricing', 'wpdatatables'); ?>"><?php esc_html_e("PRICING TABLES TEMPLATES", "wpdatatables") ?></p>
                 </div>
             </div>
         </div>
@@ -306,7 +314,7 @@
         <div class="row m-t-20 m-b-5 p-l-20 p-r-20">
             <div class="wpdt-custom-center-flex">
                 <div class="category">
-                    <p class="wdt-category-heading"><?php esc_html_e("COMPARISON TABLES TEMPLATES", "wpdatatables") ?></p>
+                    <p class="wdt-category-heading" data-wdt-category-label="<?php esc_attr_e('Comparison', 'wpdatatables'); ?>"><?php esc_html_e("COMPARISON TABLES TEMPLATES", "wpdatatables") ?></p>
                 </div>
             </div>
         </div>
@@ -495,7 +503,7 @@
         <div class="row m-t-20 m-b-5 p-l-20 p-r-20">
             <div class="wpdt-custom-center-flex">
                 <div class="category">
-                    <p class="wdt-category-heading"><?php esc_html_e("PEDIGREE TABLES TEMPLATES", "wpdatatables") ?></p>
+                    <p class="wdt-category-heading" data-wdt-category-label="<?php esc_attr_e('Pedigree', 'wpdatatables'); ?>"><?php esc_html_e("PEDIGREE TABLES TEMPLATES", "wpdatatables") ?></p>
                 </div>
             </div>
         </div>
@@ -574,7 +582,7 @@
         <div class="row m-t-20 m-b-5 p-l-20 p-r-20">
             <div class="wpdt-custom-center-flex">
                 <div class="category">
-                    <p class="wdt-category-heading"><?php esc_html_e("TABLES WITH MERGED CELLS TEMPLATES", "wpdatatables") ?></p>
+                    <p class="wdt-category-heading" data-wdt-category-label="<?php esc_attr_e('Merged cells', 'wpdatatables'); ?>"><?php esc_html_e("TABLES WITH MERGED CELLS TEMPLATES", "wpdatatables") ?></p>
                 </div>
             </div>
         </div>
@@ -675,7 +683,7 @@
         <div class="row m-t-20 m-b-5 p-l-20 p-r-20">
             <div class="wpdt-custom-center-flex">
                 <div class="category">
-                    <p class="wdt-category-heading"><?php esc_html_e("EMPLOYEE TABLES TEMPLATES", "wpdatatables") ?></p>
+                    <p class="wdt-category-heading" data-wdt-category-label="<?php esc_attr_e('Employees', 'wpdatatables'); ?>"><?php esc_html_e("EMPLOYEE TABLES TEMPLATES", "wpdatatables") ?></p>
                 </div>
             </div>
         </div>
@@ -751,7 +759,7 @@
         <div class="row m-t-20 m-b-5 p-l-20 p-r-20">
             <div class="wpdt-custom-center-flex">
                 <div class="category">
-                    <p class="wdt-category-heading"><?php esc_html_e("SCHEDULING TABLES TEMPLATES", "wpdatatables") ?></p>
+                    <p class="wdt-category-heading" data-wdt-category-label="<?php esc_attr_e('Scheduling', 'wpdatatables'); ?>"><?php esc_html_e("SCHEDULING TABLES TEMPLATES", "wpdatatables") ?></p>
                 </div>
             </div>
         </div>

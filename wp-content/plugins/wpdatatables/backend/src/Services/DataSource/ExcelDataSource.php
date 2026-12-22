@@ -50,6 +50,8 @@ class ExcelDataSource implements DataSourceInterface
         if (!$cache) {
             ini_set('memory_limit', '2048M');
             $fileLocation = $table->getFileLocation();
+            $managed = \WPDataTables\Services\Tabella\SourceService::managedSnapshot((int)$table->getWpId(), (string)$source);
+            if ($managed) { $xls_url = $managed['path']; $fileLocation = 'wp_media_lib'; }
             if (!$xls_url) {
                 throw new WDTException(esc_html__('Excel file not found!', 'wpdatatables'));
             }
@@ -57,24 +59,16 @@ class ExcelDataSource implements DataSourceInterface
                 throw new WDTException('Provided file ' . stripcslashes($xls_url) . ' does not exist!');
             }
 
-            $format = substr(strrchr($xls_url, "."), 1);
-            $objReader = $this->reader->createReader($xls_url);
+            $format = $this->reader->detectFormat($xls_url);
+            $objReader = $fileLocation == 'wp_any_url' ? null : $this->reader->createReader($xls_url);
             $xls_url = apply_filters('wpdatatables_filter_excel_based_data_url', $xls_url, $table->getWpId());
             if ($fileLocation == 'wp_any_url') {
-                $xls_url_original = $xls_url;
                 $data = ToolsService::curlGetData($xls_url);
                 if ($data == null)
                     throw new WDTException(esc_html__("File from provided URL is empty."));
-                $tempFileName = 'tempfile' . $table->getWpId() . '.' . $format;
-                $fillFileWithData = file_put_contents($tempFileName, $data);
-                if ($fillFileWithData === false)
-                    throw new WDTException(esc_html__("File from provided URL is empty."));
-                $xls_url = $tempFileName;
-            }
-            $objPHPExcel = $objReader->load($xls_url);
-            if ($fileLocation == 'wp_any_url') {
-                $xls_url = $xls_url_original;
-                unlink($tempFileName);
+                $objPHPExcel = $this->reader->loadFromData($data, $format);
+            } else {
+                $objPHPExcel = $this->reader->loadReader($objReader, $xls_url);
             }
             $objWorksheet = $objPHPExcel->getActiveSheet();
             $objWorksheet = apply_filters('wpdatatables_before_get_excel_headers', $objWorksheet, $table->getWpId(), $xls_url);
@@ -82,9 +76,13 @@ class ExcelDataSource implements DataSourceInterface
             $highestColumn = $objWorksheet->getHighestDataColumn();
 
             $headingsArray = $objWorksheet->rangeToArray('A1:' . $highestColumn . '1', null, true, true, true);
-            while (!end($headingsArray[1])) {
+            // Zero is a valid header. Trim only empty cells and stop if the row is empty.
+            while ($headingsArray[1] && in_array(end($headingsArray[1]), ['', null], true)) {
                 array_pop($headingsArray[1]);
-            };
+            }
+            if (!$headingsArray[1]) {
+                throw new WDTException(esc_html__('One or more columns doesn\'t have a header. Please enter headers for all columns in order to proceed.'));
+            }
             foreach ($headingsArray[1] as $heading) {
                 if ($heading === '' || $heading === null)
                     throw new WDTException(esc_html__('One or more columns doesn\'t have a header. Please enter headers for all columns in order to proceed.'));

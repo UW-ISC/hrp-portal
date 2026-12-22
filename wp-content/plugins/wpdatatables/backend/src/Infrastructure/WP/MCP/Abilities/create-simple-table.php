@@ -51,6 +51,7 @@ function wdtmcp_register_create_simple_table_ability() {
                             'responsive'          => array( 'type' => 'boolean', 'description' => 'Responsive layout.' ),
                             'remove_borders'      => array( 'type' => 'boolean', 'description' => 'Hide cell borders.' ),
                             'cell_padding'        => array( 'type' => 'integer', 'description' => 'Cell padding in px.' ),
+                            'row_height'          => array( 'type' => 'integer', 'description' => 'Minimum row height in px (20-400). Default 100.' ),
                             'show_title'          => array( 'type' => 'boolean', 'description' => 'Show table title above table.' ),
                             'show_table_description' => array( 'type' => 'boolean', 'description' => 'Show description.' ),
                             'table_description'   => array( 'type' => 'string',  'description' => 'Table description text.' ),
@@ -122,7 +123,7 @@ function wdtmcp_execute_create_simple_table( $input ) {
             __( 'rows must be an array.', 'wpdatatables' )
         );
     }
-    $rows = isset( $input['rows'] ) ? $input['rows'] : array();
+    $rows = isset( $input['rows'] ) ? array_values( $input['rows'] ) : array();
     $table_settings = isset( $input['table_settings'] ) && is_array( $input['table_settings'] ) ? $input['table_settings'] : array();
     $merged_cells   = isset( $input['merged_cells'] ) && is_array( $input['merged_cells'] ) ? $input['merged_cells'] : array();
 
@@ -310,7 +311,7 @@ function wdtmcp_execute_create_simple_table( $input ) {
     // Save row data with optional styling and HTML.
     // Set explicit row height so Handsontable editor doesn't auto-size to huge content
     // (rich HTML in cells would otherwise make the first row fill the viewport).
-    $default_row_height = 100;
+    $default_row_height = isset( $table_settings['row_height'] ) ? max( 20, min( 400, (int) $table_settings['row_height'] ) ) : 100;
     foreach ( $rows as $row_index => $row ) {
         $row_data = new \stdClass();
         $row_data->cells = array();
@@ -318,6 +319,14 @@ function wdtmcp_execute_create_simple_table( $input ) {
 
         for ( $j = 0; $j < $col_count; $j++ ) {
             $cell = wdtmcp_build_simple_cell( isset( $row[ $j ] ) ? $row[ $j ] : '', $j );
+            // The editor flags every cell inside a merged range as hidden.
+            foreach ( $merged_cells_normalized as $merge ) {
+                if ( $row_index >= $merge->row && $row_index < $merge->row + $merge->rowspan
+                    && $j >= $merge->col && $j < $merge->col + $merge->colspan ) {
+                    $cell->hidden = true;
+                    break;
+                }
+            }
             $row_data->cells[ $j ] = $cell;
         }
 

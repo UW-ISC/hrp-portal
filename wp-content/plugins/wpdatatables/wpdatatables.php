@@ -1,14 +1,14 @@
 <?php
 /**
  * @package wpDataTables
- * @version 8.0.2
+ * @version 9.0.2
  */
 /*
 Plugin Name: wpDataTables
 Plugin URI: https://wpdatatables.com/
 Description: Add interactive tables easily from any input source
 //[<-- Full version -->]//
-Version: 8.0.2
+Version: 9.0.2
 //[<--/ Full version -->]//
 //[<-- Full version insertion #27 -->]//
 Author: Melograno Ventures
@@ -156,6 +156,34 @@ function wdtmcp_register_unavailable_notice($message)
 }
 
 /**
+ * Define WP_MCP_VERSION when the running adapter is the copy bundled in this plugin.
+ *
+ * Without the MCP Adapter plugin, mcp-adapter 0.7+ reports a deprecated bundled load on every
+ * request and then defines this constant itself. Defining it first leaves the same state
+ * without a notice in every debug log. When the MCP Adapter plugin or another plugin's copy
+ * runs instead, nothing is defined here. Runs on plugins_loaded, after the MCP Adapter plugin
+ * has had the chance to define the constant itself, and before the adapter initializes.
+ */
+function wdtmcp_define_bundled_adapter_version()
+{
+    $dirConstant = 'WP\\MCP\\Core\\McpAdapter::DIR';
+    $versionConstant = 'WP\\MCP\\Core\\McpAdapter::VERSION';
+
+    if (defined('WP_MCP_VERSION') || !defined($dirConstant) || !defined($versionConstant)) {
+        return;
+    }
+
+    $adapterDir = wp_normalize_path((string) constant($dirConstant));
+    $bundledDir = wp_normalize_path(WDT_ROOT_PATH . 'lib/wordpress/mcp-adapter/');
+
+    if (strpos($adapterDir, $bundledDir) !== 0) {
+        return;
+    }
+
+    define('WP_MCP_VERSION', (string) constant($versionConstant));
+}
+
+/**
  * Load and register the wpDataTables MCP Adapter integration.
  */
 function wdtmcp_load_integration()
@@ -216,6 +244,14 @@ function wdtmcp_load_integration()
     require_once WDT_ROOT_PATH . 'backend/src/Infrastructure/WP/MCP/WdtmcpAngieRegistrar.php';
 
     \WDTMCP\Infrastructure\WP\MCP\WdtmcpSessionMetaLock::init();
+
+    // Wait until every plugin has loaded: the MCP Adapter plugin defines WP_MCP_VERSION without a guard.
+    if (did_action('plugins_loaded')) {
+        wdtmcp_define_bundled_adapter_version();
+    } else {
+        add_action('plugins_loaded', 'wdtmcp_define_bundled_adapter_version');
+    }
+
     \WP\MCP\Core\McpAdapter::instance();
 
     add_action(

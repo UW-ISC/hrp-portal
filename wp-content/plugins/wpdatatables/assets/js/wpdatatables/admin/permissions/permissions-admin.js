@@ -360,7 +360,7 @@
                             id: perm.user_id,
                             login: perm.principal,
                             email: perm.email || '',
-                            label: perm.email ? (perm.principal + ' (' + perm.email + ')') : perm.principal
+                            label: perm.label || (perm.email ? (perm.principal + ' (' + perm.email + ')') : perm.principal)
                         }], [perm.user_id]);
                     }
 

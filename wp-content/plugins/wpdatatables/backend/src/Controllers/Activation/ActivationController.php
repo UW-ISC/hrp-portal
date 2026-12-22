@@ -63,7 +63,9 @@ class ActivationController
         // Response from the Melograno Store
         $response = json_decode(curl_exec($ch));
 
-        curl_close($ch);
+        if (PHP_VERSION_ID < 80000) {
+            curl_close($ch);
+        }
 
         if ($response->valid && $response->domainRegistered) {
             if ($slug === 'wpdatatables') {
@@ -163,7 +165,9 @@ class ActivationController
         // Response from the Melograno Store
         $response = json_decode(curl_exec($ch));
 
-        curl_close($ch);
+        if (PHP_VERSION_ID < 80000) {
+            curl_close($ch);
+        }
 
         if ($response->deactivated === true || $response === null) {
             ToolsService::deactivatePlugin($slug);

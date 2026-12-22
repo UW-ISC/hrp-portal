@@ -113,7 +113,7 @@ class MySqlQueryDataSource implements DataSourceInterface
         $rightSysIdentifier = \Connection::getRightColumnQuote($vendor);
 
         $query = wdtSanitizeQuery($query);
-        $query = ToolsService::applyPlaceholders($query);
+        $query = ToolsService::applyPlaceholders($query, $vendor);
 
         $parser = new PHPSQLParser(false, true);
         $creator = new PHPSQLCreator();
@@ -209,7 +209,7 @@ class MySqlQueryDataSource implements DataSourceInterface
                             $foreignKeyRule = $wdtParameters['foreignKeyRule'][$_POST['columns'][$_POST['order'][$i]['column']]['name']];
                             $columnName = $_POST['columns'][$_POST['order'][$i]['column']]['name'];
                             $joinedTable = $this->tableLoadService->loadTable($foreignKeyRule->tableId);
-                            $joinedTableContent = ToolsService::applyPlaceholders($joinedTable->getTableContent());
+                            $joinedTableContent = ToolsService::applyPlaceholders($joinedTable->getTableContent(), $vendor);
                             $storeColumn = \WDTConfigController::loadSingleColumnFromDB($foreignKeyRule->storeColumnId);
                             $displayColumn = \WDTConfigController::loadSingleColumnFromDB($foreignKeyRule->displayColumnId);
                             if ($joinedTable->getTableType() == 'mysql' || $joinedTable->getTableType() == 'manual') {

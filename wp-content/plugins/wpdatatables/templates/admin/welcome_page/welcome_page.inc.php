@@ -1,6 +1,8 @@
 <?php defined('ABSPATH') or die('Access denied.'); ?>
+<?php $wdtUtilityPreview = isset($_GET['wdt_ui']) && $_GET['wdt_ui'] === 'preview'; ?>
 <!-- .wdt-datatables-admin-wrap .wrap -->
-<div class="wrap wdt-datatables-admin-wrap">
+<div class="wrap wdt-datatables-admin-wrap<?php echo $wdtUtilityPreview ? ' wdt-browse-refresh wdt-utility-refresh wdt-welcome-refresh' : ''; ?>">
+    <?php include WDT_TEMPLATE_PATH . ($wdtUtilityPreview ? 'admin/common/preview_header.inc.php' : 'admin/common/classic_link.inc.php'); ?>
     <!-- Preloader -->
     <?php include WDT_TEMPLATE_PATH . 'admin/common/preloader.inc.php'; ?>
     <!-- /Preloader -->
@@ -42,6 +44,7 @@
                                      src="<?php echo WDT_ROOT_URL; ?>assets/img/welcome-page/iconManLeft.svg" alt="">
                             </div>
                             <div class="col-sm-6 text-center wdt-welcome-message">
+                                <?php if ($wdtUtilityPreview) : ?><span class="wdt-tabella-character" aria-hidden="true"></span><?php endif; ?>
                                 <h1 class="m-t-0 p-t-0 p-b-0">
                                     <img class="wdt-wave" src="<?php echo WDT_ASSETS_PATH; ?>img/wave.png"
                                          style="width: 32px;height: 32px;">
@@ -62,6 +65,9 @@
                                         </a>
                                     </div>
                                 </div>
+                                <?php if ($wdtUtilityPreview) : ?>
+                                    <a class="btn btn-primary wdt-welcome-cta" href="<?php echo esc_url(admin_url('admin.php?page=wpdatatables-dashboard')); ?>"><?php esc_html_e('Go to Dashboard', 'wpdatatables'); ?> <span aria-hidden="true">→</span></a>
+                                <?php endif; ?>
                             </div>
                             <div class="col-sm-3 p-0 text-right">
                                 <img class="img-responsive"
@@ -81,7 +87,7 @@
                                          src="<?php echo WDT_ASSETS_PATH ?>img/constructor/create-simple-table.png">
                                 </div>
                                 <div class="wdt-wizard-options-desc pull-left">
-                                    <span class="text-left"><?php esc_html_e('NEW! Create Simple tables', 'wpdatatables'); ?>.</span>
+                                    <span class="text-left"><?php esc_html_e('Create Simple tables', 'wpdatatables'); ?>.</span>
                                 </div>
                                 <div class="clear"></div>
                             </div>
@@ -161,7 +167,7 @@
                                          src="<?php echo WDT_ASSETS_PATH ?>img/constructor/wpPost.png">
                                 </div>
                                 <div class="wdt-wizard-options-desc pull-left">
-                                    <span class="text-left"><strong style="color: #FD800C;"><?php esc_html_e('NEW!', 'wpdatatables'); ?></strong><?php esc_html_e(' Build tables with custom post types, Meta and ACF', 'wpdatatables'); ?>.</span>
+                                    <span class="text-left"><?php esc_html_e('Build tables with custom post types, Meta and ACF', 'wpdatatables'); ?>.</span>
                                 </div>
                                 <div class="clear"></div>
                             </div>
@@ -171,7 +177,7 @@
                                          src="<?php echo WDT_ASSETS_PATH ?>img/constructor/woo.png">
                                 </div>
                                 <div class="wdt-wizard-options-desc pull-left">
-                                    <span class="text-left"><strong style="color: #FD800C;"><?php esc_html_e('NEW!', 'wpdatatables'); ?></strong><?php esc_html_e(' Create WooCommerce product table', 'wpdatatables'); ?>.</span>
+                                    <span class="text-left"><?php esc_html_e('Create WooCommerce product table', 'wpdatatables'); ?>.</span>
                                 </div>
                                 <div class="clear"></div>
                             </div>

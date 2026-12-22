@@ -20,6 +20,12 @@ use WPDataTables\Services\Tools\ToolsService;
  */
 class SqlHelper
 {
+    /** SQL keywords and functions a placeholder value may not contain. */
+    private const SQL_KEYWORD_PATTERN = '/\b(or|and|union|select|insert|update|delete|drop|create|alter|truncate|sleep|benchmark|'
+        . 'where|from|having|group|order|limit|offset|into|join|exists|information_schema|'
+        . 'load_file|outfile|dumpfile|extractvalue|updatexml|substring|ascii|concat|char|mid|'
+        . 'hex|unhex|pg_sleep|waitfor|delay|procedure|handler)\b/i';
+
     /**
      * Sanitize a shortcode / AJAX placeholder value before SQL substitution.
      *
@@ -39,17 +45,102 @@ class SqlHelper
             return '';
         }
 
-        if (preg_match(
-            '/\b(or|and|union|select|insert|update|delete|drop|create|alter|truncate|sleep|benchmark|'
-            . 'where|from|having|group|order|limit|offset|into|join|exists|information_schema|'
-            . 'load_file|outfile|dumpfile|extractvalue|updatexml|substring|ascii|concat|char|mid|'
-            . 'hex|unhex|pg_sleep|waitfor|delay|procedure|handler)\b/i',
-            $value
-        )) {
+        if (preg_match(self::SQL_KEYWORD_PATTERN, $value)) {
             return '';
         }
 
         return (string) apply_filters('wpdatatables_sanitize_sql_placeholder_value', $value);
+    }
+
+    /**
+     * Prepare a placeholder value that goes inside a quoted SQL literal.
+     *
+     * Inside the literal, characters such as parentheses are plain text, so
+     * they are kept. Quotes are escaped with esc_sql() on MySQL. Other
+     * databases do not read backslash escapes, and the query parser does not
+     * accept doubled quotes, so there a value with the literal's own quote is
+     * rejected. A value with a backslash is always rejected.
+     *
+     * @param mixed       $value  Raw placeholder value.
+     * @param string      $quote  The quote that delimits the literal: ' or ".
+     * @param string|null $vendor Database vendor of the query, or null if unknown.
+     * @return string Escaped value, or empty string if rejected.
+     */
+    public static function sanitizeSqlPlaceholderLiteral($value, string $quote, ?string $vendor = null): string
+    {
+        if (null === $value || '' === $value) {
+            return '';
+        }
+
+        $value = (string) wp_unslash($value);
+        $value = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $value);
+
+        if (preg_match(self::SQL_KEYWORD_PATTERN, $value)) {
+            return '';
+        }
+
+        $value = (string) apply_filters('wpdatatables_sanitize_sql_placeholder_value', $value);
+
+        if (strpos($value, '\\') !== false) {
+            return '';
+        }
+
+        if (Connection::$MYSQL === $vendor) {
+            return esc_sql($value);
+        }
+
+        return strpos($value, $quote) === false ? $value : '';
+    }
+
+    /**
+     * The quote of the SQL string literal that contains the given offset.
+     *
+     * Returns null when the offset is not inside a ' or " literal, and also
+     * whenever the text before it can be read differently by different
+     * databases (comments, backslashes inside literals, $ or [ quoting). The
+     * caller then treats the placeholder as unquoted.
+     *
+     * @param string $sql    SQL text.
+     * @param int    $offset Byte offset of the placeholder.
+     * @return string|null ' or ", or null.
+     */
+    public static function quotedLiteralAt(string $sql, int $offset): ?string
+    {
+        $quote = null;
+        $length = min($offset, strlen($sql));
+
+        for ($i = 0; $i < $length; $i++) {
+            $char = $sql[$i];
+
+            if (null !== $quote) {
+                if ('\\' === $char) {
+                    return null;
+                }
+                if ($char === $quote) {
+                    if ($i + 1 < $length && $sql[$i + 1] === $quote) {
+                        $i++;
+                        continue;
+                    }
+                    $quote = null;
+                }
+                continue;
+            }
+
+            if ("'" === $char || '"' === $char || '`' === $char) {
+                $quote = $char;
+                continue;
+            }
+
+            $next = $i + 1 < strlen($sql) ? $sql[$i + 1] : '';
+            if ('#' === $char || '$' === $char || '[' === $char
+                || ('-' === $char && '-' === $next)
+                || ('/' === $char && '*' === $next)
+            ) {
+                return null;
+            }
+        }
+
+        return ("'" === $quote || '"' === $quote) ? $quote : null;
     }
 
     /**

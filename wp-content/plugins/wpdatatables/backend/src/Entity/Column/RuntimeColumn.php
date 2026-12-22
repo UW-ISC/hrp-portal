@@ -1319,7 +1319,7 @@ class RuntimeColumn
         $wdtVar8 = $wdtVar8 === '' && isset($tableData->var8) ? $tableData->var8 : $wdtVar8;
         $wdtVar9 = $wdtVar9 === '' && isset($tableData->var9) ? $tableData->var9 : $wdtVar9;
 
-        $tableContent = ToolsService::applyPlaceholders($parentTable->getTableContent());
+        $tableContent = ToolsService::applyPlaceholders($parentTable->getTableContent(), \Connection::getVendor($parentTable->connection));
 
         if ($filterByUserId && $parentTable->getOnlyOwnRows() === true) {
             $where .= " AND {$leftSysIdentifier}" . $parentTable->getUserIdColumn() . "{$rightSysIdentifier} = " . get_current_user_id();
@@ -1419,7 +1419,7 @@ class RuntimeColumn
         }
 
         // Original SQL-based logic for other table types
-        $parentTableContent = ToolsService::applyPlaceholders($parentTable->getTableContent());
+        $parentTableContent = ToolsService::applyPlaceholders($parentTable->getTableContent(), \Connection::getVendor($parentTable->connection));
         $vendor = \Connection::getVendor($parentTable->connection);
 
         $leftSysIdentifier = \Connection::getLeftColumnQuote($vendor);
@@ -1504,7 +1504,7 @@ class RuntimeColumn
         }
 
         // Original SQL-based logic for other table types
-        $parentTableContent = ToolsService::applyPlaceholders($parentTable->getTableContent());
+        $parentTableContent = ToolsService::applyPlaceholders($parentTable->getTableContent(), \Connection::getVendor($parentTable->connection));
         $vendor = \Connection::getVendor($parentTable->connection);
 
         $leftSysIdentifier = \Connection::getLeftColumnQuote($vendor);

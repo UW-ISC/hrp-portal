@@ -59,13 +59,9 @@ class AdminAssets
 
             wp_enqueue_script('media-upload');
             wp_enqueue_media();
-
-            if (!in_array($hook, array('toplevel_page_wpdatareports', 'report-builder_page_wpdatareports-wizard'))) {
-                $this->renderUpdateNoticeModal();
-            }
         }
         wp_register_style('wdt-dragula', WDT_CSS_PATH . 'dragula/dragula.min.css', array(), WDT_CURRENT_VERSION);
-        wp_register_style('wdt-browse-css', WDT_CSS_PATH . 'admin/browse.css', array(), WDT_CURRENT_VERSION);
+        wp_register_style('wdt-browse-css', WDT_CSS_PATH . 'admin/browse.css', array(), (string) filemtime(WDT_ROOT_PATH . 'assets/css/admin/browse.css'));
         wp_register_style('wdt-wpdatatables', WDT_CSS_PATH . 'wpdatatables.min.css', array(), WDT_CURRENT_VERSION);
         wp_register_style('wdt-permissions-css', WDT_CSS_PATH . 'admin/permissions.css', array(), WDT_CURRENT_VERSION);
 
@@ -138,6 +134,41 @@ class AdminAssets
                 $this->enqueueAddOns();
                 break;
         }
+        if (isset($_GET['wdt_ui']) && $_GET['wdt_ui'] === 'preview' && in_array($hook, [
+            'wpdatatables_page_wpdatatables-settings', 'wpdatatables_page_wpdatatables-system-info',
+            'wpdatatables_page_wpdatatables_permissions', 'wpdatatables_page_wpdatatables-support',
+            'wpdatatables_page_wpdatatables-getting-started', 'admin_page_wpdatatables-getting-started',
+            'wpdatatables_page_wpdatatables-welcome-page', 'admin_page_wpdatatables-welcome-page',
+            'wpdatatables_page_wpdatatables-upgrade', 'admin_page_wpdatatables-upgrade',
+            'wpdatatables_page_wpdatatables-add-ons', 'wpdatatables_page_wpdatatables-constructor', 'wpdatatables_page_wpdatatables-chart-wizard',
+        ], true)) {
+            $this->enqueuePreviewTheme();
+            wp_enqueue_style('wdt-browse-css');
+            if (in_array($hook, ['wpdatatables_page_wpdatatables-constructor','wpdatatables_page_wpdatatables-chart-wizard'], true)) {
+                wp_enqueue_style('wdt-editor-preview', WDT_CSS_PATH . 'admin/editor-preview.css', ['wdt-browse-css'], (string) filemtime(WDT_ROOT_PATH . 'assets/css/admin/editor-preview.css'));
+            } else {
+            wp_enqueue_style('wdt-utility-preview', WDT_CSS_PATH . 'admin/utility-preview.css', ['wdt-browse-css'], (string) filemtime(WDT_ROOT_PATH . 'assets/css/admin/utility-preview.css'));
+            }
+            if (in_array($hook, ['wpdatatables_page_wpdatatables-upgrade', 'admin_page_wpdatatables-upgrade'], true)) {
+                wp_enqueue_style('wdt-lite-vs-premium-preview', WDT_CSS_PATH . 'admin/lite-vs-premium-preview.css', ['wdt-utility-preview'], (string) filemtime(WDT_ROOT_PATH . 'assets/css/admin/lite-vs-premium-preview.css'));
+            }
+            if (in_array($hook, ['wpdatatables_page_wpdatatables-welcome-page', 'admin_page_wpdatatables-welcome-page'], true)) {
+                wp_enqueue_style('wdt-welcome-preview', WDT_CSS_PATH . 'admin/welcome-preview.css', ['wdt-utility-preview', 'wdt-welcome-page-css'], (string) filemtime(WDT_ROOT_PATH . 'assets/css/admin/welcome-preview.css'));
+            }
+            if ($hook === 'wpdatatables_page_wpdatatables-chart-wizard') {
+                wp_enqueue_script('wdt-chart-preview', WDT_JS_PATH . 'wdtcharts/chart-preview.js', ['jquery', 'wdt-chart-wizard'], (string) filemtime(WDT_ROOT_PATH . 'assets/js/wdtcharts/chart-preview.js'), true);
+                wp_enqueue_style('wdt-chart-preview', WDT_CSS_PATH . 'admin/chart-preview.css', ['wdt-editor-preview'], (string) filemtime(WDT_ROOT_PATH . 'assets/css/admin/chart-preview.css'));
+                wp_localize_script('wdt-chart-preview', 'wdtChartPreviewLabels', [
+                    'close' => __('Close', 'wpdatatables'), 'cancel' => __('Cancel', 'wpdatatables'),
+                    'discardTitle' => __('Discard unsaved changes?', 'wpdatatables'),
+                    'discardText' => __('Your unsaved changes will be lost. Your last saved chart will stay unchanged.', 'wpdatatables'),
+                    'discardNewText' => __('Your unsaved chart will be discarded. No saved tables or charts will be changed.', 'wpdatatables'),
+                    'keepEditing' => __('Keep editing', 'wpdatatables'), 'discard' => __('Discard and close', 'wpdatatables'),
+                    'columns' => __('Click a column to add or remove it. Drag chosen columns to reorder them.', 'wpdatatables'),
+                ]);
+            }
+            wp_enqueue_script('wdt-browse-js', WDT_JS_PATH . 'wpdatatables/admin/browse/wdt.browse.js', ['jquery'], (string) filemtime(WDT_ROOT_PATH . 'assets/js/wpdatatables/admin/browse/wdt.browse.js'), true);
+        }
         do_action('wpdatatables_enqueue_on_admin_pages');
     }
 
@@ -165,6 +196,16 @@ class AdminAssets
         return $classes . ' wpdt-c';
     }
 
+    private function enqueuePreviewTheme()
+    {
+        if (isset($_GET['wdt_ui']) && is_string($_GET['wdt_ui']) && $_GET['wdt_ui'] === 'preview') {
+            // Resolve the saved theme in the document head, before admin markup can paint.
+            wp_add_inline_script('jquery-core', "(function(){var t;try{t=localStorage.getItem('wdt-browse-theme');}catch(e){}var d=t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.wdtTheme=d?'dark':'light';document.documentElement.classList.add('wdt-preview-document');}());", 'before');
+            wp_enqueue_style('wdt-browse-preview-fonts', 'https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap', array(), null);
+            wp_enqueue_style('wdt-preview-controls', WDT_CSS_PATH . 'admin/preview-controls.css', array('wdt-browse-css'), (string) filemtime(WDT_ROOT_PATH . 'assets/css/admin/preview-controls.css'));
+        }
+    }
+
     /**
      * Browse (wpDataTables) page.
      *
@@ -174,10 +215,12 @@ class AdminAssets
     {
         ToolsService::wdtUIKitEnqueue();
 
+        $this->enqueuePreviewTheme();
+
         wp_enqueue_style('wdt-browse-css');
 
         wp_enqueue_script('wdt-common');
-        wp_enqueue_script('wdt-browse-js', WDT_JS_PATH . 'wpdatatables/admin/browse/wdt.browse.js', array(), WDT_CURRENT_VERSION, true);
+        wp_enqueue_script('wdt-browse-js', WDT_JS_PATH . 'wpdatatables/admin/browse/wdt.browse.js', array(), (string) filemtime(WDT_ROOT_PATH . 'assets/js/wpdatatables/admin/browse/wdt.browse.js'), true);
         wp_enqueue_script('wdt-doc-js');
 
         wp_localize_script('wdt-browse-js', 'wpdatatables_browse_strings', ToolsService::getTranslationStringsBrowse());
@@ -209,6 +252,12 @@ class AdminAssets
         wp_enqueue_style('wdt-skin-raspberry-cream', WDT_ASSETS_PATH . 'css/wdt-skins/raspberry-cream.css', array(), WDT_CURRENT_VERSION);
         wp_enqueue_style('wdt-skin-mojito', WDT_ASSETS_PATH . 'css/wdt-skins/mojito.css', array(), WDT_CURRENT_VERSION);
         wp_enqueue_style('wdt-skin-dark-mojito', WDT_ASSETS_PATH . 'css/wdt-skins/dark-mojito.css', array(), WDT_CURRENT_VERSION);
+        wp_enqueue_style('wdt-skin-prism', WDT_ASSETS_PATH . 'css/wdt-skins/prism.css', array(), WDT_CURRENT_VERSION);
+        wp_enqueue_style('wdt-skin-aurora', WDT_ASSETS_PATH . 'css/wdt-skins/aurora.css', array('wdt-skin-prism'), WDT_CURRENT_VERSION);
+        wp_enqueue_style('wdt-skin-editorial', WDT_ASSETS_PATH . 'css/wdt-skins/editorial.css', array('wdt-skin-prism'), WDT_CURRENT_VERSION);
+        // Modern skins share one inert helper and can switch without reloading.
+        $prismScript = WDT_ROOT_PATH . 'assets/js/wpdatatables/prism.js';
+        wp_enqueue_script('wdt-prism', WDT_JS_PATH . 'wpdatatables/prism.js', array('jquery', 'wdt-wpdatatables'), is_file($prismScript) ? (string) filemtime($prismScript) : WDT_CURRENT_VERSION, true);
 
         wp_enqueue_script('wdt-datatables', WDT_JS_PATH . 'jquery-datatables/jquery.dataTables.min.js', array(), WDT_CURRENT_VERSION, true);
         wp_enqueue_script('wdt-select', WDT_JS_PATH . 'jquery-datatables/dataTables.select.min.js', array(), WDT_CURRENT_VERSION, true);
@@ -230,8 +279,10 @@ class AdminAssets
         wp_enqueue_script('wdt-button-vis', WDT_JS_PATH . 'export-tools/buttons.colVis.min.js', array('jquery',
             'wdt-datatables'), WDT_CURRENT_VERSION, true);
         wp_enqueue_script('wdt-funcs-js');
+        wp_enqueue_script('wdt-safe-design', WDT_JS_PATH . 'wpdatatables/safe-design.js', array('jquery'), (string) filemtime(WDT_ROOT_PATH . 'assets/js/wpdatatables/safe-design.js'), true);
         wp_enqueue_script('wdt-wpdatatables', WDT_JS_PATH . 'wpdatatables/wpdatatables.js', array(
             'jquery',
+            'wdt-safe-design',
             'wdt-datatables'
         ), WDT_CURRENT_VERSION, true);
         wp_enqueue_script('wdt-responsive', WDT_JS_PATH . 'responsive/datatables.responsive.js', array(), WDT_CURRENT_VERSION, true);
@@ -243,14 +294,14 @@ class AdminAssets
         if (defined('WDT_WP_QUERY_INTEGRATION')) {
             wp_enqueue_script('wdt-wp-post-config', WDT_WP_QUERY_ASSETS_PATH . 'wp_posts_table_config.js', array('wdt-table-config'), WDT_CURRENT_VERSION, true);
         }
-        wp_enqueue_script('wdt-edit-main-js', WDT_JS_PATH . 'wpdatatables/admin/table-settings/main.js', array(), WDT_CURRENT_VERSION, true);
+        wp_enqueue_script('wdt-edit-main-js', WDT_JS_PATH . 'wpdatatables/admin/table-settings/main.js', array(), (string) filemtime(WDT_ROOT_PATH . 'assets/js/wpdatatables/admin/table-settings/main.js'), true);
         if (isset($_GET['table_id']) && isset($_GET['simple'])) {
             wp_enqueue_style('wdt-star-rating-css', WDT_CSS_PATH . 'admin/starRating.min.css', array(), WDT_CURRENT_VERSION);
             wp_register_script('handsontable-6.2.2', WDT_JS_PATH . 'handsontable/handsontable.full.6.2.2' . $jsExt, array('jquery'), WDT_CURRENT_VERSION);
             wp_enqueue_script('handsontable-6.2.2');
             wp_enqueue_script('underscore');
             wp_enqueue_script('wdt-star-rating-js', WDT_JS_PATH . 'wpdatatables/admin/starRating.min.js', array('jquery'), WDT_CURRENT_VERSION, true);
-            wp_enqueue_script('wdt-simple-table-js', WDT_JS_PATH . 'wpdatatables/admin/constructor/wdt.simpleTable.js', array('jquery'), WDT_CURRENT_VERSION, true);
+            wp_enqueue_script('wdt-simple-table-js', WDT_JS_PATH . 'wpdatatables/admin/constructor/wdt.simpleTable.js', array('jquery'), isset($_GET['wdt_ui']) && $_GET['wdt_ui'] === 'preview' ? (string) filemtime(WDT_ROOT_PATH . 'assets/js/wpdatatables/admin/constructor/wdt.simpleTable.js') : WDT_CURRENT_VERSION, true);
             wp_enqueue_script('wdt-simple-table-responsive-min-js', WDT_JS_PATH . 'responsive/wdt.simpleTable.responsive.min.js', array('jquery'), WDT_CURRENT_VERSION, true);
             wp_enqueue_script('wdt-simple-table-responsive-js', WDT_JS_PATH . 'responsive/wdt.simpleTable.responsive.init.js', array('jquery'), WDT_CURRENT_VERSION, true);
             wp_dequeue_style('wdt-skin');
@@ -297,7 +348,7 @@ class AdminAssets
         wp_enqueue_script('wdt-color-pickr');
         wp_enqueue_script('wdt-color-pickr-init');
         wp_enqueue_script('wdt-funcs-js');
-        wp_enqueue_script('wdt-constructor-main-js', WDT_JS_PATH . 'wpdatatables/admin/constructor/wdt.constructor.js', array(), WDT_CURRENT_VERSION, true);
+        wp_enqueue_script('wdt-constructor-main-js', WDT_JS_PATH . 'wpdatatables/admin/constructor/wdt.constructor.js', array(), (string) filemtime(WDT_ROOT_PATH . 'assets/js/wpdatatables/admin/constructor/wdt.constructor.js'), true);
         wp_enqueue_script('wdt-doc-js');
 
         wp_localize_script('wdt-constructor-main-js', 'wpdatatables_constructor_strings', ToolsService::getTranslationStringsConstructor());
@@ -311,12 +362,13 @@ class AdminAssets
      */
     private function enqueueBrowseCharts()
     {
+        $this->enqueuePreviewTheme();
         ToolsService::wdtUIKitEnqueue();
 
         wp_enqueue_style('wdt-browse-css');
 
         wp_enqueue_script('wdt-common');
-        wp_enqueue_script('wdt-browse-js', WDT_JS_PATH . 'wpdatatables/admin/browse/wdt.browse.js', array(), WDT_CURRENT_VERSION, true);
+        wp_enqueue_script('wdt-browse-js', WDT_JS_PATH . 'wpdatatables/admin/browse/wdt.browse.js', array(), (string) filemtime(WDT_ROOT_PATH . 'assets/js/wpdatatables/admin/browse/wdt.browse.js'), true);
         wp_enqueue_script('wdt-doc-js');
 
         wp_localize_script('wdt-browse-js', 'wpdatatables_browse_strings', ToolsService::getTranslationStringsBrowse());
@@ -351,7 +403,7 @@ class AdminAssets
         wp_enqueue_script('wdt-common');
         wp_enqueue_script('wdt-color-pickr');
         wp_enqueue_script('wdt-color-pickr-init');
-        wp_enqueue_script('wdt-chart-wizard', WDT_JS_PATH . 'wdtcharts/wdt.chartWizard.js', array(), WDT_CURRENT_VERSION, true);
+        wp_enqueue_script('wdt-chart-wizard', WDT_JS_PATH . 'wdtcharts/wdt.chartWizard.js', array(), isset($_GET['wdt_ui']) && $_GET['wdt_ui'] === 'preview' ? (string) filemtime(WDT_ROOT_PATH . 'assets/js/wdtcharts/wdt.chartWizard.js') : WDT_CURRENT_VERSION, true);
         wp_enqueue_script('wdt-wp-google-chart', WDT_JS_PATH . 'wdtcharts/googlecharts/wdt.googleCharts.js', array(), WDT_CURRENT_VERSION, true);
 
         //wp_enqueue_script('wdt-wp-apexcharts', WDT_JS_PATH . 'wdtcharts/apexcharts/wdt.apexcharts.js', array(), WDT_CURRENT_VERSION, true);
@@ -448,6 +500,11 @@ class AdminAssets
     private function enqueueDashboard()
     {
         ToolsService::wdtUIKitEnqueue();
+        $this->enqueuePreviewTheme();
+        if (isset($_GET['wdt_ui']) && $_GET['wdt_ui'] === 'preview') {
+            wp_enqueue_style('wdt-browse-css');
+            wp_enqueue_script('wdt-browse-js', WDT_JS_PATH . 'wpdatatables/admin/browse/wdt.browse.js', array('jquery'), (string) filemtime(WDT_ROOT_PATH . 'assets/js/wpdatatables/admin/browse/wdt.browse.js'), true);
+        }
         wp_enqueue_style('wdt-dashboard-css', WDT_CSS_PATH . 'admin/dashboard.css', array(), WDT_CURRENT_VERSION);
         wp_enqueue_script('wdt-common');
         wp_enqueue_script('wdt-doc-js');
@@ -539,21 +596,5 @@ class AdminAssets
         wp_enqueue_script('wdt-common');
         wp_enqueue_script('wdt-doc-js');
         wp_enqueue_style('wdt-bundles-css', WDT_CSS_PATH . 'admin/bundles.css');
-    }
-
-    /**
-     * Enqueue the plugin "what's new" update-details modal assets (when not
-     * dismissed). Called from {@see enqueueAdmin}.
-     *
-     * @return void
-     */
-    private function renderUpdateNoticeModal()
-    {
-        $hideUpdateModal = get_option('wdtHideUpdateModal');
-        if ($hideUpdateModal === "0") {
-            wp_enqueue_script('wdt-update-info-js', WDT_ROOT_URL . 'assets/js/update/info.js', array(), WDT_CURRENT_VERSION, true);
-            wp_localize_script('wdt-update-info-js', 'wpdatatables_update_info', ToolsService::getUpdateInfo());
-        }
-
     }
 }

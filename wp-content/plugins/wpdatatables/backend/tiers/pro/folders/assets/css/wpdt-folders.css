@@ -2,8 +2,8 @@
     font-family: wpDataTablesIcons;
     font-style: normal;
     font-stretch: normal;
-    src: url(../../../../../assets/fonts/wpDataTablesIcons.eot);
-    src: url(../../../../../assets/fonts/wpDataTablesIcons.eot?#iefix) format('embedded-opentype'), url(../../../../../assets/fonts/wpDataTablesIcons.woff) format('woff'), url(../../../../../assets/fonts/wpDataTablesIcons.ttf) format('truetype'), url(../../../../../assets/fonts/wpDataTablesIcons.svg#wpDataTablesIcons) format('svg');
+    src: url(../../../../../../assets/fonts/wpDataTablesIcons.eot);
+    src: url(../../../../../../assets/fonts/wpDataTablesIcons.eot?#iefix) format('embedded-opentype'), url(../../../../../../assets/fonts/wpDataTablesIcons.woff) format('woff'), url(../../../../../../assets/fonts/wpDataTablesIcons.ttf) format('truetype'), url(../../../../../../assets/fonts/wpDataTablesIcons.svg#wpDataTablesIcons) format('svg');
 }
 
 .wpdt-c .wpdt-folders-card {

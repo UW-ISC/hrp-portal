@@ -141,7 +141,7 @@ class WPDataTable_Google_Sheet
                         $helper = array ();
 
                         foreach ($rows as $index => $row) {
-                            $helper[] = str_getcsv($row);
+                            $helper[] = str_getcsv($row, ",", '"', "\\");
                         }
 
                         return WDTTools::gsArrayToWDTArray($helper);

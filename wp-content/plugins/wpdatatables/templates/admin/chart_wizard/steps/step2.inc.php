@@ -13,7 +13,11 @@
                     <select class="selectpicker" name="wpdatatables-chart-source" id="wpdatatables-chart-source"
                             data-live-search="true">
                         <option value=""><?php esc_attr_e('Pick a wpDataTable', 'wpdatatables'); ?></option>
-                        <?php foreach (WPDataTable::getAllTables() as $table) { ?>
+                        <?php foreach (WPDataTable::getAllTables() as $table) {
+                            // Charts cannot be built from Simple tables.
+                            if ($table['table_type'] === 'simple') {
+                                continue;
+                            } ?>
                             <option value="<?php echo esc_attr($table['id']) ?>"
                                     data-table-type="<?php echo esc_attr($table['table_type']) ?>">
                                 <?php echo esc_html("{$table['title']} (id: {$table['id']}" . (Connection::enabledSeparate() ? ', connection: ' . Connection::getName($table['connection']) : '') . ')'); ?>

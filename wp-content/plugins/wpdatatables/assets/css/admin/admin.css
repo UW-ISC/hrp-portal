@@ -1552,58 +1552,8 @@ wpdt-c button#wdt-add-data-browse-button {
     z-index: 100;
 }
 
-.wpdt-c .wpdt-forminator-news,
-.wpdt-c .wpdt-md-news {
-    margin: 10px 0 !important;
-    font-size: 15px;
-}
-
-.wpdt-c .wpdt-forminator-news .wdt-forminator-link {
-    text-decoration: none;
-}
-
-.wpdt-c .wpdt-forminator-news .wdt-forminator-link:hover {
-    text-decoration: underline;
-}
-
-.wpdt-c .wpdt-forminator-news-notice {
-    background: #091D70;
-    color: #ffffff;
-}
-
-.wpdt-c .wpdt-md-news-notice {
-    background: #2196F3;
-    color: #ffffff;
-}
-
 .wpdt-c .notice-info {
     border-left-color: #091D70 !important;
-}
-
-.wpdt-c .notice-info.wpdt-forminator-news-notice {
-    border-left-color: #ff8c00 !important;
-}
-
-.wpdt-c .wpdt-forminator-news-notice a,
-.wpdt-c .wpdt-forminator-news-notice a:hover,
-.wpdt-c .wpdt-md-news-notice a,
-.wpdt-c .wpdt-md-news-notice a:hover {
-    color: #ffffff;
-    text-decoration: underline;
-}
-.wpdt-c .wpdt-highcharts-cdn-notice .notice-dismiss:before,
-.wpdt-c .wpdt-bootstrap-update-notice .notice-dismiss:before,
-.wpdt-c .wpdt-forminator-news-notice .notice-dismiss:before,
-.wpdt-c .wpdt-md-news-notice .notice-dismiss:before {
-    color: #ffffff;
-    position: absolute;
-    top: 13px;
-    right: 5px;
-}
-
-.wpdt-c .wpdt-forminator-news-notice .notice-dismiss:hover:before,
-.wpdt-c .wpdt-md-news-notice .notice-dismiss:hover:before {
-    color: red;
 }
 
 .wpdt-c .wdt-rating-notice {
@@ -2159,27 +2109,6 @@ wpdt-c button#wdt-add-data-browse-button {
 .wdt-remove {
     display: none;
 }
-.wpdt-c .wpdt-highcharts-cdn,
-.wpdt-c .wpdt-bootstrap-update {
-    margin: 10px 0 !important;
-    font-size: 14px;
-}
-
-.wpdt-c .wpdt-highcharts-cdn-notice {
-    background: #1670c9;
-    color: #ffffff;
-    border-left-color: #091D70 !important;
-}
-
-.wpdt-c .wpdt-bootstrap-update-notice {
-    background: #ec8508;
-    color: #ffffff;
-    border-left-color: #091D70 !important;
-}
-
-.wpdt-c .wpdt-bootstrap-update-notice .notice-dismiss {
-    top: -5px;
-}
 
 .wpdt-c .wdt-upgrade-btn {
     background: #091D70 !important;
@@ -2400,4 +2329,8 @@ wpdt-c button#wdt-add-data-browse-button {
     display: block;
     text-align: center;
     border-radius: 3px;
+}
+
+.wpdt-c .wdt-alert-caution {
+    color: red !important;
 }

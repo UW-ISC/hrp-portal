@@ -612,7 +612,8 @@ class TableHydrationService
                             continue;
                         }
 
-                        $fltColKey = sanitize_text_field(wp_unslash($fltColKey));
+                        // A numeric key is a column position; PHP hands it over as an integer.
+                        $fltColKey = is_int($fltColKey) ? $fltColKey : sanitize_text_field(wp_unslash($fltColKey));
                         $fltDefVal = sanitize_text_field(wp_unslash($fltDefVal));
                         $wdtCol = $table->getColumn($fltColKey);
                         if (!empty($wdtCol)) {

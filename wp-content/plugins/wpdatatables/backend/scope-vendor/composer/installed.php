@@ -2,9 +2,9 @@
   'root' => 
   array (
     'name' => 'melograno/wpdatatables-backend',
-    'pretty_version' => 'dev-master',
-    'version' => 'dev-master',
-    'reference' => 'fb19a6c1b3b801fbf9ed457b6482a321894b3cc2',
+    'pretty_version' => 'dev-main',
+    'version' => 'dev-main',
+    'reference' => '2fd35b11338f558b49717647e5db6d79f0e6b0b2',
     'type' => 'project',
     'install_path' => __DIR__ . '/../',
     'aliases' => 
