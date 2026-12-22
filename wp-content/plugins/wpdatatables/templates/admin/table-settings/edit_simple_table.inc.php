@@ -1,6 +1,8 @@
 <?php defined('ABSPATH') or die('Access denied.'); ?>
 
-<div class="wrap wdt-datatables-admin-wrap">
+<?php $wdtEditorPreview = isset($_GET['wdt_ui']) && $_GET['wdt_ui'] === 'preview'; ?>
+<div class="wrap wdt-datatables-admin-wrap<?php echo $wdtEditorPreview ? ' wdt-browse-refresh wdt-editor-refresh' : ''; ?>">
+    <?php include WDT_TEMPLATE_PATH . ($wdtEditorPreview ? 'admin/common/preview_header.inc.php' : 'admin/common/classic_link.inc.php'); ?>
 
     <?php wp_nonce_field('wdtEditNonce', 'wdtNonce'); ?>
 

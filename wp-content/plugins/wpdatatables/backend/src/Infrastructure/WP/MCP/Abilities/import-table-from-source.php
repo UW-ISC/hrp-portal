@@ -88,7 +88,7 @@ function wdtmcp_register_import_table_from_source_ability() {
  * @param array $input
  * @return array|WP_Error
  */
-function wdtmcp_execute_import_table_from_source( $input ) {
+function wdtmcp_execute_import_table_from_source( $input, $prepared_path = null, $prepared_columns = null ) {
     $bootstrap = wdtmcp_bootstrap_file_abilities();
     if ( is_wp_error( $bootstrap ) ) {
         return $bootstrap;
@@ -154,7 +154,7 @@ function wdtmcp_execute_import_table_from_source( $input ) {
         return new \WP_Error( 'wdtmcp_missing_param', __( 'source_url or attachment_id is required.', 'wpdatatables' ) );
     }
 
-    if ( '' !== $source_url && $attachment_id <= 0 ) {
+    if ( $prepared_path === null && '' !== $source_url && $attachment_id <= 0 ) {
         $url_check = wdtmcp_validate_public_remote_source_url( $source_url );
         if ( is_wp_error( $url_check ) ) {
             return $url_check;
@@ -177,6 +177,7 @@ function wdtmcp_execute_import_table_from_source( $input ) {
         }
     }
 
+    $file_path_or_url = $prepared_path ?: $file_path_or_url;
     $resolved = wpDataTableConstructor::isUploadedFileEmpty( $file_path_or_url );
     if ( ! $resolved ) {
         return new \WP_Error( 'wdtmcp_empty_file', __( 'File is empty or could not be resolved to a valid path/URL.', 'wpdatatables' ) );
@@ -215,18 +216,27 @@ function wdtmcp_execute_import_table_from_source( $input ) {
     $datetime_format = $date_format . ' ' . $time_format;
 
     $columns = array();
+    $source_index = 0;
     foreach ( $headingsArray as $i => $raw ) {
+        $mapped = $prepared_columns[$source_index++] ?? null;
+        if ($mapped !== null && !$mapped['include']) { continue; }
         $mysql_name = isset( $columnOrigHeaders[ $i ] ) ? $columnOrigHeaders[ $i ] : WDTTools::generateMySQLColumnName( $raw, array_column( $columns, 'orig_header' ) );
         $type       = isset( $columnTypes[ $mysql_name ] ) ? $columnTypes[ $mysql_name ] : 'string';
+        if ($mapped !== null && $mapped['type'] !== 'auto') { $type = $mapped['type']; }
         $date_input = '';
         if ( in_array( $type, array( 'date', 'datetime', 'time' ), true ) ) {
             $date_input = ( 'datetime' === $type ) ? $datetime_format : ( ( 'time' === $type ) ? $time_format : $date_format );
         }
         $columns[] = array(
             'name'            => $raw,
+            'display_header'  => $mapped['label'] ?? $raw,
             'orig_header'      => $raw,
             'type'             => $type,
             'dateInputFormat'  => $date_input,
+            'possible_values'  => '',
+            'default_value'    => '',
+            'predefined_type_in_db' => ['int'=>'INT','float'=>'DECIMAL','date'=>'DATE','datetime'=>'DATETIME','time'=>'TIME'][$type] ?? 'VARCHAR',
+            'predefined_type_value_in_db' => '255',
         );
     }
 

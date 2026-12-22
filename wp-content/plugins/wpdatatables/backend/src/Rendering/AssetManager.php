@@ -41,15 +41,16 @@ class AssetManager
         ToolsService::wdtUIKitEnqueueNotEdit();
 
         wp_enqueue_script('wdt-common', WDT_ROOT_URL . 'assets/js/wpdatatables/admin/common.js', array(), WDT_CURRENT_VERSION, true);
+        wp_enqueue_script('wdt-safe-design', WDT_JS_PATH . 'wpdatatables/safe-design.js', array('jquery'), (string) filemtime(WDT_ROOT_PATH . 'assets/js/wpdatatables/safe-design.js'), true);
         if (get_option('wdtMinifiedJs')) {
             ToolsService::wdtUIKitEnqueue();
 
             if (defined('WDT_FCH_INTEGRATION')) {
                 wp_enqueue_style('wdt-wpdatatables', WDT_CSS_PATH . 'wdt.frontend.min.css', array(), WDT_CURRENT_VERSION);
-                wp_enqueue_script('wdt-wpdatatables', WDT_JS_PATH . 'wpdatatables/wdt.frontend.min.js', array('wdt-common'), WDT_CURRENT_VERSION, true);
+                wp_enqueue_script('wdt-wpdatatables', WDT_JS_PATH . 'wpdatatables/wdt.frontend.min.js', array('wdt-common','wdt-safe-design'), WDT_CURRENT_VERSION, true);
             } else {
                 wp_enqueue_style('wdt-wpdatatables', WDT_CSS_PATH . 'wdt.frontend-starter.min.css', array(), WDT_CURRENT_VERSION);
-                wp_enqueue_script('wdt-wpdatatables', WDT_JS_PATH . 'wpdatatables/wdt.frontend-starter.min.js', array('wdt-common'), WDT_CURRENT_VERSION, true);
+                wp_enqueue_script('wdt-wpdatatables', WDT_JS_PATH . 'wpdatatables/wdt.frontend-starter.min.js', array('wdt-common','wdt-safe-design'), WDT_CURRENT_VERSION, true);
             }
             wp_localize_script('wdt-wpdatatables', 'wdt_ajax_object', array('ajaxurl' => admin_url('admin-ajax.php')));
             wp_localize_script('wdt-wpdatatables', 'wpdatatables_inline_strings', ToolsService::getTranslationStringsInlineEditing());
@@ -102,7 +103,7 @@ class AssetManager
                 'wdt-datatables',
                 'wdt-common'), WDT_CURRENT_VERSION, true);
             wp_enqueue_script('wdt-wpdatatables', WDT_JS_PATH . 'wpdatatables/wpdatatables.js', array('jquery',
-                'wdt-datatables'), WDT_CURRENT_VERSION, true);
+                'wdt-datatables','wdt-safe-design'), WDT_CURRENT_VERSION, true);
         }
 
         $skin = $table->getTableSkin();
@@ -137,6 +138,15 @@ class AssetManager
             case "dark-mojito":
                 $renderSkin = WDT_ASSETS_PATH . 'css/wdt-skins/dark-mojito.css';
                 break;
+            case "editorial":
+                $renderSkin = WDT_ASSETS_PATH . 'css/wdt-skins/editorial.css';
+                break;
+            case "aurora":
+                $renderSkin = WDT_ASSETS_PATH . 'css/wdt-skins/aurora.css';
+                break;
+            case "prism":
+                $renderSkin = WDT_ASSETS_PATH . 'css/wdt-skins/prism.css';
+                break;
             default:
                 $renderSkin = WDT_ASSETS_PATH . 'css/wdt-skins/material.css';
                 break;
@@ -146,7 +156,16 @@ class AssetManager
             wp_enqueue_style('wdt-include-roboto-google-fonts', 'https://fonts.googleapis.com/css?family=Roboto:wght@400;500&display=swap', array(), WDT_CURRENT_VERSION);
         }
 
-        wp_enqueue_style('wdt-skin-' . $skin, $renderSkin, array(), WDT_CURRENT_VERSION);
+        $skinDependencies = array();
+        if (in_array($skin, array('aurora', 'editorial'), true)) {
+            wp_enqueue_style('wdt-skin-prism', WDT_ASSETS_PATH . 'css/wdt-skins/prism.css', array(), WDT_CURRENT_VERSION);
+            $skinDependencies[] = 'wdt-skin-prism';
+        }
+        wp_enqueue_style('wdt-skin-' . $skin, $renderSkin, $skinDependencies, WDT_CURRENT_VERSION);
+        if (in_array($skin, array('prism', 'aurora', 'editorial'), true)) {
+            $prismScript = WDT_ROOT_PATH . 'assets/js/wpdatatables/prism.js';
+            wp_enqueue_script('wdt-prism', WDT_JS_PATH . 'wpdatatables/prism.js', array('jquery', 'wdt-wpdatatables'), is_file($prismScript) ? (string) filemtime($prismScript) : WDT_CURRENT_VERSION, true);
+        }
 
         wp_enqueue_style('dashicons');
 

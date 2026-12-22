@@ -698,14 +698,14 @@ class RuntimeChart
 
     public function formatShiftedAxes()
     {
-        // Format axes
+        // Format axes. A chart saved before its columns were chosen has none yet.
         $this->_render_data['axes']['major'] = array(
-            'type' => $this->_render_data['columns'][0]['type'],
+            'type' => $this->_render_data['columns'][0]['type'] ?? null,
             'label' => !empty($this->_render_data['hAxis']['title']) ?
-                $this->_render_data['hAxis']['title'] : $this->_render_data['columns'][0]['label']
+                $this->_render_data['hAxis']['title'] : ($this->_render_data['columns'][0]['label'] ?? null)
         );
         $this->_render_data['axes']['minor'] = array(
-            'type' => $this->_render_data['columns'][1]['type'],
+            'type' => $this->_render_data['columns'][1]['type'] ?? null,
             'label' => !empty($this->_render_data['vAxis']['title']) ?
                 $this->_render_data['vAxis']['title'] : ''
         );
@@ -835,6 +835,19 @@ class RuntimeChart
     }
 
     /**
+     * WP Posts cells are HTML links. Engines that print labels as text get the text only,
+     * the same engines that receive a plain value for link columns.
+     */
+    private function plainPostsCell($value)
+    {
+        if (!is_string($value) || !in_array($this->getEngine(), ['google', 'chartjs', 'apexcharts'], true)
+            || $this->_wpdatatable->getTableType() !== 'wp_posts_query') {
+            return $value;
+        }
+        return wp_strip_all_tags($value);
+    }
+
+    /**
      * @return mixed|null
      * @throws WDTException
      */
@@ -944,9 +957,9 @@ class RuntimeChart
                             case 'string':
                             default:
                                 if ($this->getEngine() == 'apexcharts') {
-                                    $return_data_row[] = $row[$columnKey] === null ? '' : $row[$columnKey];
+                                    $return_data_row[] = $row[$columnKey] === null ? '' : $this->plainPostsCell($row[$columnKey]);
                                 } else {
-                                    $return_data_row[] = $row[$columnKey];
+                                    $return_data_row[] = $this->plainPostsCell($row[$columnKey]);
                                 }
                                 break;
                         }
@@ -1041,9 +1054,9 @@ class RuntimeChart
                             case 'string':
                             default:
                                 if ($this->getEngine() == 'apexcharts') {
-                                    $return_data_row[] = $this->_wpdatatable->getCell($columnKey, $rowIndex) === null ? '' : $this->_wpdatatable->getCell($columnKey, $rowIndex);
+                                    $return_data_row[] = $this->_wpdatatable->getCell($columnKey, $rowIndex) === null ? '' : $this->plainPostsCell($this->_wpdatatable->getCell($columnKey, $rowIndex));
                                 } else {
-                                    $return_data_row[] = $this->_wpdatatable->getCell($columnKey, $rowIndex);
+                                    $return_data_row[] = $this->plainPostsCell($this->_wpdatatable->getCell($columnKey, $rowIndex));
                                 }
                                 break;
                         }
@@ -1080,7 +1093,10 @@ class RuntimeChart
                             $output[] = $row;
                         } else {
                             for ($n = 1; $n <= count($row) - 1; $n++) {
-                                $output[$value_key][$n] += $row[$n];
+                                if (!is_numeric($row[$n])) {
+                                    continue;
+                                }
+                                $output[$value_key][$n] = (is_numeric($output[$value_key][$n]) ? $output[$value_key][$n] : 0) + $row[$n];
                             }
                         }
                     } else {
@@ -1355,9 +1371,9 @@ class RuntimeChart
         $this->setChartLoaderAnimationColorSettings($renderData['chartLoaderAnimationColorSettings'] ?? '');
         $this->setResponsiveWidth((bool) ($renderData['render_data']['options']['responsive_width'] ?? false));
         if (!empty($renderData['render_data']['options']['width'])) {
-            $this->setWidth($renderData['render_data']['options']['width']);
+            $this->setWidth((int) $renderData['render_data']['options']['width']);
         }
-        $this->setHeight($renderData['render_data']['options']['height'] ?? 400);
+        $this->setHeight((int) ($renderData['render_data']['options']['height'] ?? 400));
     }
 
     /**

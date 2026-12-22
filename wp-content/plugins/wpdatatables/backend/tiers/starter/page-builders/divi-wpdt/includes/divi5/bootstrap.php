@@ -105,6 +105,10 @@ function divi_wpdt_d5_enqueue_visual_builder_assets() {
 		'after'
 	);
 
+	// Builder previews can switch tables without a page load; Prism's helper is inert for other skins.
+	$prism_script = WDT_ROOT_PATH . 'assets/js/wpdatatables/prism.js';
+	wp_register_script( 'wdt-prism', WDT_JS_PATH . 'wpdatatables/prism.js', array( 'jquery', 'wdt-wpdatatables' ), is_file( $prism_script ) ? (string) filemtime( $prism_script ) : WDT_CURRENT_VERSION, true );
+
 	\ET\Builder\VisualBuilder\Assets\PackageBuildManager::register_package_build(
 		array(
 			'name'    => 'divi-wpdt-d5-modules',
@@ -119,6 +123,7 @@ function divi_wpdt_d5_enqueue_visual_builder_assets() {
 					'divi-wpdt-d5-vb-config',
 					'wdt-bootstrap',
 					'wdt-wpdatatables',
+					'wdt-prism',
 					'wpdatatables-render-chart',
 				),
 				'enqueue_top_window' => false,
@@ -200,6 +205,12 @@ function divi_wpdt_d5_preview_skin_stylesheet_url( $skin ) {
 			return WDT_ASSETS_PATH . 'css/wdt-skins/mojito.css';
 		case 'dark-mojito':
 			return WDT_ASSETS_PATH . 'css/wdt-skins/dark-mojito.css';
+		case 'editorial':
+			return WDT_ASSETS_PATH . 'css/wdt-skins/editorial.css';
+		case 'aurora':
+			return WDT_ASSETS_PATH . 'css/wdt-skins/aurora.css';
+		case 'prism':
+			return WDT_ASSETS_PATH . 'css/wdt-skins/prism.css';
 		default:
 			return WDT_ASSETS_PATH . 'css/wdt-skins/material.css';
 	}
@@ -281,6 +292,9 @@ function divi_wpdt_d5_preview_get_stylesheet_link_markup( $shortcode ) {
 	$skin = ! empty( $table->tableSkin ) ? $table->tableSkin : get_option( 'wdtBaseSkin' );
 	if ( empty( $skin ) ) {
 		$skin = 'light';
+	}
+	if ( in_array( $skin, array( 'aurora', 'editorial' ), true ) ) {
+		$markup .= divi_wpdt_d5_preview_link_stylesheet( divi_wpdt_d5_preview_skin_stylesheet_url( 'prism' ) );
 	}
 	$markup .= divi_wpdt_d5_preview_link_stylesheet( divi_wpdt_d5_preview_skin_stylesheet_url( (string) $skin ) );
 	$markup .= divi_wpdt_d5_preview_link_stylesheet( includes_url( 'css/dashicons.min.css' ) );

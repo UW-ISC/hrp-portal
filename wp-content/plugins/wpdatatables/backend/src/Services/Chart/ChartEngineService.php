@@ -75,6 +75,26 @@ class ChartEngineService
     }
 
     /**
+     * False when a known engine is not shipped with this plan (e.g. Highcharts in the Starter zip).
+     */
+    public static function isEngineAvailable(string $engine): bool
+    {
+        $chartEngineMap = self::getChartEngineMap();
+        $engine = strtolower($engine);
+        if (!isset($chartEngineMap[$engine])) {
+            return true;
+        }
+        self::registerChartAutoloader();
+
+        return class_exists($chartEngineMap[$engine], true);
+    }
+
+    public static function unavailableEngineMessage(): string
+    {
+        return __('You are trying to load a chart that uses a chart engine which is not included in your wpDataTables plan.', 'wpdatatables');
+    }
+
+    /**
      * Save a chart configuration and return its id + shortcode.
      *
      * @param array<string, mixed> $chartData

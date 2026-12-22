@@ -20,13 +20,14 @@ class HttpClient
          * Helper function for applying placeholders(variables)
          *
          * @param $string
+         * @param string|null $vendor Database vendor when $string is SQL, or null if unknown
          *
          * @return mixed
          */
-        public static function applyPlaceholders($string)
+        public static function applyPlaceholders($string, $vendor = null)
         {
             if (defined('WDT_PH_INTEGRATION')) {
-                return \WDTIntegration\Placeholders::maybeApply($string);
+                return \WDTIntegration\Placeholders::maybeApply($string, $vendor);
             }
     
             return $string;
@@ -59,8 +60,10 @@ class HttpClient
                 $data = curl_exec($ch);
                 if (curl_error($ch)) {
                     $error = curl_error($ch);
-                    curl_close($ch);
-    
+                    if (PHP_VERSION_ID < 80000) {
+                        curl_close($ch);
+                    }
+
                     throw new Exception($error);
                 }
                 if (strpos($data, '<TITLE>Moved Temporarily</TITLE>') ||
@@ -68,7 +71,9 @@ class HttpClient
                     throw new Exception(__('wpDataTables was unable to read your Google Spreadsheet, as it\'s not been published correctly. <br/> You can publish it by going to <b>File ->Share -> Publish to the web</b> ', 'wpdatatables'));
                 }
                 $info = curl_getinfo($ch);
-                curl_close($ch);
+                if (PHP_VERSION_ID < 80000) {
+                    curl_close($ch);
+                }
     
                 if ($info['http_code'] === 404) {
                     return NULL;

@@ -22,7 +22,9 @@ if (!$isLoaderVisible || $isHideBeforeFiltering) {
     $style = "display: none;";
 }
 ?>
-<div data-id="<?php echo esc_attr($this->getWpId()) ?>"
+<div role="status" aria-label="<?php esc_attr_e('Loading...', 'wpdatatables'); ?>"
+     data-wdt-loading-label="<?php esc_attr_e('Loading...', 'wpdatatables'); ?>"
+     data-id="<?php echo esc_attr($this->getWpId()) ?>"
      class="wdt-timeline-item wdt-timeline-<?php echo esc_attr($this->getId()); ?>"
      style="<?php echo esc_attr($style); ?>">
     <div class="wdt-table-loader">

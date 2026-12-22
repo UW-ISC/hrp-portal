@@ -1808,7 +1808,8 @@ class WPDataTable
         ) {
             return false;
         }
-        if (!is_int($originalHeader)) {
+        // An integer is a position; with no column there it is a header name such as "2024".
+        if (!is_int($originalHeader) || !isset($this->_wdtIndexedColumns[$originalHeader])) {
             return $this->_wdtNamedColumns[$originalHeader];
         }
 
@@ -2159,6 +2160,17 @@ class WPDataTable
     }
 
     /**
+     * Resolve the table configuration service from the DI container. The
+     * `prepareColumnData()` and `wdtReoderColumnPositions()` facades delegate here.
+     *
+     * @return TableConfigService
+     */
+    private static function tableConfigService()
+    {
+        return Plugin::container()->get(TableConfigService::class);
+    }
+
+    /**
      * Resolve the frontend asset manager from the DI container. Owns the
      * `enqueueJSAndStyles()` body; the protected `enqueueJSAndStyles()` facade
      * delegates here.
@@ -2447,6 +2459,9 @@ class WPDataTable
         $xml = WDTTools::applyPlaceholders($xml);
         $XMLObject = simplexml_load_file($xml);
         $XMLObject = apply_filters('wpdatatables_filter_simplexml', $XMLObject, $id);
+        if (!($XMLObject instanceof SimpleXMLElement)) {
+            throw new WDTException(esc_html__('The XML source could not be loaded. Please check that it is reachable and contains valid XML.', 'wpdatatables'));
+        }
         $XMLArray = WDTTools::convertXMLtoArr($XMLObject);
         foreach ($XMLArray as &$xml_el) {
             if (is_array($xml_el) && array_key_exists('attributes', $xml_el)) {
@@ -2471,6 +2486,21 @@ class WPDataTable
     public static function createObjectReader($file)
     {
         return Plugin::container()->get(SpreadsheetReaderAdapter::class)->createReader($file);
+    }
+
+    /**
+     * Load a reader created by {@see createObjectReader()}.
+     *
+     * CSV loads keep numeric-looking text intact. See SpreadsheetReaderAdapter::loadReader().
+     *
+     * @param \WPDT\PhpOffice\PhpSpreadsheet\Reader\IReader $reader
+     * @param string                                        $file
+     *
+     * @return \WPDT\PhpOffice\PhpSpreadsheet\Spreadsheet
+     */
+    public static function loadObjectReader($reader, $file)
+    {
+        return Plugin::container()->get(SpreadsheetReaderAdapter::class)->loadReader($reader, $file);
     }
 
     /**
@@ -2714,7 +2744,7 @@ class WPDataTable
         if ($tableType === 'mysql' || $tableType === 'manual') {
             $tableContent = $this->getTableContent();
 
-            $tableContent = WDTTools::applyPlaceholders($tableContent);
+            $tableContent = WDTTools::applyPlaceholders($tableContent, Connection::getVendor($this->connection));
 
             if ($this->getOnlyOwnRows()) {
                 if (strpos($tableContent, 'WHERE') !== false) {

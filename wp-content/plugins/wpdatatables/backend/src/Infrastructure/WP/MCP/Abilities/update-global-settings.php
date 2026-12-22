@@ -84,7 +84,7 @@ function wdtmcp_get_updatable_global_setting_definitions() {
         ),
         'wdtBaseSkin'                   => array(
             'type'        => 'string',
-            'description' => 'Base table skin (material, light, graphite, aqua, purple, dark, etc.).',
+            'description' => 'Base table skin (material, light, graphite, aqua, purple, dark, raspberry-cream, mojito, dark-mojito, prism, aurora, editorial).',
         ),
         'wdtNumberFormat'               => array(
             'type'        => 'integer',

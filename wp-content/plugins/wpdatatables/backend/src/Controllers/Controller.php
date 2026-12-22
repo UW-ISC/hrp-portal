@@ -47,6 +47,8 @@ abstract class Controller
                 'message' => 'ok',
                 'data'    => $response->get_data(),
             ], 200);
+        } catch (\WPDataTables\Services\Ai\ProviderRequestException $e) {
+            return self::error($e, $e->getCode());
         } catch (ForbiddenException $e) {
             return self::error($e, 403);
         } catch (NotFoundException $e) {

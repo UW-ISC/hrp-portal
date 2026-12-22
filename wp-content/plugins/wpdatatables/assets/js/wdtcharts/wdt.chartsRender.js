@@ -24,6 +24,18 @@
 
             var wdtChart;
 
+            // An engine whose script is not on the page must not stop the other charts.
+            var wdtEngineLoaded = {
+                google: typeof wpDataTablesGoogleChart !== 'undefined',
+                highcharts: typeof wpDataTablesHighchart !== 'undefined',
+                chartjs: typeof wpDataTablesChartJS !== 'undefined',
+                apexcharts: typeof wpDataTablesApexChart !== 'undefined',
+                highstock: typeof wpDataTablesHighStock !== 'undefined'
+            };
+            if (wdtEngineLoaded[wpDataCharts[id].engine] === false) {
+                continue;
+            }
+
             if (wpDataCharts[id].engine == 'google') {
                 wdtChart = new wpDataTablesGoogleChart();
                 wdtChart.setType(wpDataCharts[id].render_data.type);

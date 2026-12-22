@@ -325,6 +325,7 @@ class WdtmcpAbilitiesHelper
         $standard = defined('WDT_STANDARD_INTEGRATIONS_PATH') ? WDT_STANDARD_INTEGRATIONS_PATH : '';
 
         return array(
+            'separate_db'        => array($standard, 'separate-db-connection/wdt-separate-connection-integration.php'),
             'google_sheet_api'   => array($starter, 'google-sheet-api/wdt-google-sheet-api-integration.php'),
             'update_manual_file' => array($standard, 'update-manual-from-file/wdt-update-manual-from-file-integration.php'),
         );
@@ -478,7 +479,7 @@ class WdtmcpAbilitiesHelper
 
         try {
             $reader      = \WPDataTable::createObjectReader($localPath);
-            $spreadsheet = $reader->load($localPath);
+            $spreadsheet = \WPDataTable::loadObjectReader($reader, $localPath);
             $sheet       = $spreadsheet->getActiveSheet();
             $highestRow  = (int) $sheet->getHighestRow();
 
@@ -503,12 +504,21 @@ class WdtmcpAbilitiesHelper
                 false
             );
 
-            $normalized = new \WPDT\PhpOffice\PhpSpreadsheet\Spreadsheet();
-            $normalized->getActiveSheet()->fromArray($data, null, 'A1');
-
             $ext = strtolower((string) pathinfo($localPath, PATHINFO_EXTENSION));
             if (! in_array($ext, array('csv', 'xls', 'xlsx', 'ods'), true)) {
                 $ext = 'xlsx';
+            }
+
+            // The default binder would write CSV text such as "5.000" back as 5.
+            $normalized     = new \WPDT\PhpOffice\PhpSpreadsheet\Spreadsheet();
+            $previousBinder = \WPDT\PhpOffice\PhpSpreadsheet\Cell\Cell::getValueBinder();
+            if ('csv' === $ext) {
+                \WPDT\PhpOffice\PhpSpreadsheet\Cell\Cell::setValueBinder(new \WPDT\PhpOffice\PhpSpreadsheet\Cell\StringValueBinder());
+            }
+            try {
+                $normalized->getActiveSheet()->fromArray($data, null, 'A1');
+            } finally {
+                \WPDT\PhpOffice\PhpSpreadsheet\Cell\Cell::setValueBinder($previousBinder);
             }
 
             require_once ABSPATH . 'wp-admin/includes/file.php';

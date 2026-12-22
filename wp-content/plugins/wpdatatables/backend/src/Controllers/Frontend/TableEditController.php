@@ -53,6 +53,39 @@ class TableEditController
             && $tableData->table_type === 'manual';
     }
 
+    /** Validate effective row values after native formatters/hooks, before a write. */
+    private function requiredFrontendFieldError(array $formData, array $columnsData, $tableData, bool $isCreate, bool $isSeparate): string
+    {
+        foreach ($columnsData as $column) {
+            if (empty($column->input_mandatory) || !empty($column->id_column)
+                || ($column->input_type ?? '') === 'none' || ($column->column_type ?? '') === 'hidden'
+                || (!empty($tableData->userid_column_id) && $column->id == $tableData->userid_column_id)
+                || in_array($column->orig_header, ['wdt_created_by', 'wdt_created_at', 'wdt_last_edited_by', 'wdt_last_edited_at'], true)) {
+                continue;
+            }
+            $key = $column->orig_header;
+            if (!array_key_exists($key, $formData)) {
+                // A partial update leaves omitted stored fields unchanged.
+                if (!$isCreate) {
+                    continue;
+                }
+                $empty = true;
+            } else {
+                $value = $formData[$key];
+                $empty = $value === null || $value === '' || (is_array($value) && count($value) === 0);
+                // Remote formatters produce SQL representations; quoted 'NULL' is real text.
+                if ($isSeparate && is_string($value) && (strcasecmp($value, 'NULL') === 0 || $value === "''")) {
+                    $empty = true;
+                }
+            }
+            if ($empty) {
+                $label = isset($column->display_header) && $column->display_header !== '' ? $column->display_header : $key;
+                return '<b>' . esc_html((string)$label) . '</b>' . __(' field cannot be empty!', 'wpdatatables');
+            }
+        }
+        return '';
+    }
+
     /**
      * Saves the table from frontend.
      *
@@ -91,7 +124,7 @@ class TableEditController
 
         $mySqlTableName = ToolsService::applyPlaceholders($tableData->mysql_table_name);
 
-        $advancedSettings = json_decode($tableData->advanced_settings);
+        $tableAdvancedSettings = json_decode($tableData->advanced_settings);
 
         $columnsData = WDTConfigController::loadColumnsFromDB($tableId);
         $idKey = '';
@@ -266,16 +299,32 @@ class TableEditController
 
         $formData = ToolsService::filterFormDataToKnownColumns($formData, $columnsData);
 
-        // If the plugin is using WP DB
-        if (!(Connection::isSeparate($tableData->connection))) {
+        $isSeparate = Connection::isSeparate($tableData->connection);
+        if (!$isSeparate) {
             $formData = stripslashes_deep($formData);
-            if ($idVal != '0') {
-                if (isset($advancedSettings->editButtonsDisplayed) &&
-                    (!(in_array('all', $advancedSettings->editButtonsDisplayed) ||
-                        in_array('edit', $advancedSettings->editButtonsDisplayed)))
-                ) {
+            // Keep native local action denials silent and ahead of validation metadata.
+            if (isset($tableAdvancedSettings->editButtonsDisplayed)) {
+                if ($idVal != '0' && !(in_array('all', $tableAdvancedSettings->editButtonsDisplayed) ||
+                    in_array('edit', $tableAdvancedSettings->editButtonsDisplayed))) {
                     exit();
                 }
+                if ($idVal == '0' && !(in_array('all', $tableAdvancedSettings->editButtonsDisplayed) ||
+                    in_array('duplicate', $tableAdvancedSettings->editButtonsDisplayed) ||
+                    in_array('new_entry', $tableAdvancedSettings->editButtonsDisplayed))) {
+                    exit();
+                }
+            }
+        }
+        $requiredError = $this->requiredFrontendFieldError($formData, $columnsData, $tableData, $idVal == '0', $isSeparate);
+        if ($requiredError !== '') {
+            $returnResult['error'] = $requiredError;
+            echo json_encode($returnResult);
+            exit();
+        }
+
+        // If the plugin is using WP DB
+        if (!$isSeparate) {
+            if ($idVal != '0') {
                 $res = $wpdb->update($mySqlTableName,
                     $formData,
                     array(
@@ -293,13 +342,6 @@ class TableEditController
                     $returnResult['success'] = $idVal;
                 }
             } else {
-                if (isset($advancedSettings->editButtonsDisplayed) &&
-                    (!(in_array('all', $advancedSettings->editButtonsDisplayed) ||
-                        in_array('duplicate', $advancedSettings->editButtonsDisplayed) ||
-                        in_array('new_entry', $advancedSettings->editButtonsDisplayed)))
-                ) {
-                    exit();
-                }
                 $returnResult['is_new'] = true;
                 $res = $wpdb->insert($mySqlTableName,
                     $formData

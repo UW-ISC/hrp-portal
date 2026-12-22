@@ -12,7 +12,7 @@ class WebhookDispatchHooks
     /** @var WebhookDispatcherService */
     private $dispatcher;
 
-    public function __construct(WebhookDispatcherService $dispatcher = null)
+    public function __construct(?WebhookDispatcherService $dispatcher = null)
     {
         $this->dispatcher = $dispatcher ?: new WebhookDispatcherService();
     }
@@ -23,7 +23,7 @@ class WebhookDispatchHooks
     public function register()
     {
         add_action('wpdatatables_after_frontent_edit_row', array($this, 'onFrontendEditRow'), 10, 4);
-        add_action('wpdatatables_excel_after_frontent_edit_cells', array($this, 'onExcelEditCells'), 10, 3);
+        add_action('wpdatatables_excel_after_frontent_edit_row', array($this, 'onExcelEditRow'), 10, 5);
         add_action('wpdatatables_after_delete_row', array($this, 'onDeleteRow'), 10, 3);
         add_action('wpdatatables_excel_after_delete_row', array($this, 'onExcelDeleteRow'), 10, 3);
         add_action('wpdatatables_excel_after_delete_all_rows', array($this, 'onExcelDeleteAllRows'), 10, 2);
@@ -64,45 +64,29 @@ class WebhookDispatchHooks
     }
 
     /**
-     * @param mixed $cells
-     * @param array<string, mixed> $returnResult
      * @param int $tableId
+     * @param mixed $rowId
+     * @param mixed $cellData
+     * @param string $action
+     * @param string $error
      * @return void
      */
-    public function onExcelEditCells($cells, $returnResult, $tableId)
+    public function onExcelEditRow($tableId, $rowId, $cellData, $action, $error = '')
     {
-        if (!empty($returnResult['error'])) {
+        if (!empty($error)) {
             return;
         }
 
-        $rowData = array();
-        $changedColumns = array();
-        $rowId = null;
-
-        if (is_array($cells)) {
-            foreach ($cells as $cellGroup) {
-                if (!is_array($cellGroup)) {
-                    continue;
-                }
-                foreach ($cellGroup as $column => $value) {
-                    if ($column === 'wdt_ID' || $column === 'wdt_id') {
-                        $rowId = $value;
-                        continue;
-                    }
-                    $rowData[$column] = $value;
-                    $changedColumns[] = $column;
-                }
-            }
-        }
+        $rowData = is_array($cellData) ? $this->sanitizeRowData($cellData) : array();
 
         $this->dispatcher->schedule(
-            'row.updated',
+            $action === 'insert' ? 'row.created' : 'row.updated',
             (int) $tableId,
             array(
                 'source' => 'excel_edit',
                 'row_id' => $rowId,
-                'row_data' => $this->sanitizeRowData($rowData),
-                'changed_columns' => array_values(array_unique($changedColumns)),
+                'row_data' => $rowData,
+                'changed_columns' => array_keys($rowData),
                 'user_id' => get_current_user_id(),
             )
         );

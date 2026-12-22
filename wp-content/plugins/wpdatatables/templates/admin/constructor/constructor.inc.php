@@ -1,6 +1,8 @@
 <?php defined('ABSPATH') or die('Access denied.'); ?>
 
-<div class="wrap wdt-datatables-admin-wrap">
+<?php $wdtEditorPreview = isset($_GET['wdt_ui']) && $_GET['wdt_ui'] === 'preview'; ?>
+<div class="wrap wdt-datatables-admin-wrap<?php echo $wdtEditorPreview ? ' wdt-browse-refresh wdt-editor-refresh' : ''; ?>">
+    <?php include WDT_TEMPLATE_PATH . ($wdtEditorPreview ? 'admin/common/preview_header.inc.php' : 'admin/common/classic_link.inc.php'); ?>
 
     <?php wp_nonce_field('wdtConstructorNonce', 'wdtNonce'); ?>
 
@@ -57,7 +59,7 @@
 
                 </div>
                 <!-- /.card-body -->
-                <div class="row m-t-15 m-b-5 p-l-15 p-r-15">
+                <div class="row m-t-15 m-b-5 p-l-15 p-r-15 wdt-wizard-navigation">
                     <div id="wpdt-control-buttons">
                         <div class="btn-group wdt-constructor-create-buttons pull-right m-l-5" style="display: none;">
                             <button type="button" class="btn btn-primary dropdown-toggle"

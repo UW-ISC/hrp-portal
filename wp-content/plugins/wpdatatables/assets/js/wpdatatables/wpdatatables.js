@@ -20,8 +20,158 @@ var wdtCustomUploader = null;
 var wdtRenderDataTable = null;
 var singleClick = false;
 
+// noUiSlider 11 exposes focusable numeric-range handles but has no keyboard events.
+// Use its public formatter, steps and setter; native set/filter callbacks keep ownership.
+// Excel's generic number detector treats commas as grouping separators. Normalize only
+// wpDataTables numeric columns, using this table's locale, before that detector runs.
+function wdtConfigureExcelNumbers($, tableDescription, dataTableOptions) {
+    if (!$.fn.dataTable.Buttons) return;
+    function configure(buttons) {
+        (buttons || []).forEach(function (button) {
+            if (!button || typeof button !== 'object') return;
+            if (Array.isArray(button.buttons)) configure(button.buttons);
+            if (button.extend !== 'excelHtml5') return;
+            var options = button.exportOptions || (button.exportOptions = {});
+            // Custom export pipelines remain extension-owned.
+            if ((options.format && options.format.body) || options.customizeData ||
+                (options.orthogonal && options.orthogonal !== 'display')) return;
+            options.format = options.format || {};
+            options.format.body = function (value, row, column, node) {
+                var clean = $.fn.dataTable.Buttons.stripData(value, $.extend({
+                    stripHtml: true, stripNewlines: true, decodeEntities: true, trim: true
+                }, options));
+                if (typeof clean !== 'string' || !clean) return clean;
+                var api = $(tableDescription.selector).DataTable();
+                var index = node && node._DT_CellIndex ? node._DT_CellIndex.column :
+                    api.columns(options.columns === undefined ? '' : options.columns).indexes().toArray()[column];
+                var definition = api.settings()[0].aoColumns[index];
+                // Server-side AJAX invalidates sType; use the explicit declared type,
+                // not DataTables' temporary autodetection cache.
+                if (!definition || definition._sManualType !== 'formatted-num') return clean;
+                var commaDecimal = Number(tableDescription.number_format) === 1;
+                var pattern = commaDecimal ? /^-?(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d+)?$/ :
+                    /^-?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/;
+                if (!pattern.test(clean)) return clean;
+                return commaDecimal ? clean.replace(/\./g, '').replace(',', '.') : clean.replace(/,/g, '');
+            };
+        });
+    }
+    configure(dataTableOptions.buttons);
+}
+
+function wdtBindNumberSliderKeyboard($) {
+    var selector = '.wpdt-c .wdt-filter-number-range-slider .noUi-handle';
+    $(document).off('keydown.wdtNumberSlider', selector).on('keydown.wdtNumberSlider', selector, function (event) {
+        if (event.isDefaultPrevented() || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (!window.noUiSlider || !/^11\./.test(window.noUiSlider.version)) return;
+        var handle = this, slider = $(handle).closest('.noUi-target')[0];
+        if (!slider || !slider.noUiSlider || $(handle).closest('[disabled], [aria-disabled="true"]').length) return;
+        var api = slider.noUiSlider, options = api.options, formatter = options.format;
+        if (!formatter || typeof formatter.from !== 'function' || typeof formatter.to !== 'function') return;
+        var index = Number(handle.getAttribute('data-handle'));
+        if (index !== 0 && index !== 1) return;
+        var values = api.get();
+        if (!Array.isArray(values) || values.length !== 2) return;
+        values = values.map(function (value) { return formatter.from(value); });
+        if (values.some(function (value) { return typeof value !== 'number' || !isFinite(value); })) return;
+        var key = event.key || {33:'PageUp', 34:'PageDown', 35:'End', 36:'Home', 37:'ArrowLeft', 38:'ArrowUp', 39:'ArrowRight', 40:'ArrowDown'}[event.which || event.keyCode];
+        var directions = {ArrowLeft:-1, Left:-1, ArrowDown:-1, Down:-1, ArrowRight:1, Right:1, ArrowUp:1, Up:1, PageDown:-1, PageUp:1};
+        if (key !== 'Home' && key !== 'End' && !directions[key]) return;
+        var min = Array.isArray(options.range.min) ? options.range.min[0] : options.range.min;
+        var max = Array.isArray(options.range.max) ? options.range.max[0] : options.range.max;
+        if (typeof min !== 'number' || typeof max !== 'number' || !isFinite(min) || !isFinite(max)) return;
+        var lower = index === 0 ? min : values[0], upper = index === 1 ? max : values[1];
+        var target;
+        event.preventDefault();
+        if (key === 'Home' || key === 'End') {
+            target = key === 'Home' ? lower : upper;
+        } else {
+            var direction = directions[key];
+            if (options.direction === 'rtl' && /^(Arrow)?(Left|Right)$/.test(key)) direction *= -1;
+            var step = api.steps()[index][direction > 0 ? 1 : 0];
+            if (step === null) return;
+            if (step === false) {
+                // Native wNumb supports up to 7 decimal places. Use its smallest
+                // displayed unit, so integer and narrow decimal ranges both move.
+                step = 1;
+                for (var places = 1; places <= 7; places++) {
+                    var candidate = Math.pow(10, -places);
+                    if (!formatter.from(formatter.to(candidate))) break;
+                    step = candidate;
+                }
+            }
+            target = values[index] + direction * step * (key === 'PageUp' || key === 'PageDown' ? 10 : 1);
+        }
+        target = Math.max(lower, Math.min(upper, target));
+        var formatted = formatter.to(target);
+        if (formatter.from(formatted) === values[index]) return;
+        var update = [null, null];
+        update[index] = formatted;
+        api.set(update);
+    });
+}
+
+// The shortcode prints a hidden <input id="table_N_desc"> right before its table.
+// Post content may hold a lookalike table.wpDataTable or a textarea with those ids
+// (kses keeps id, class and data-*), but never an <input>. So the rendered table is
+// the first element with its id after that input; copies after it (page builder
+// clones) are skipped, and lookalikes before the table or the input lose their id so
+// that '#table_N' and '#table_N_desc' resolve to ours. Returns the description, or null.
+function wdtGetRenderedTableDescription(table) {
+    if (!table.id) {
+        return null;
+    }
+    var descInput = document.querySelector('input[type="hidden"][id="' + CSS.escape(table.id + '_desc') + '"]');
+    if (!descInput) {
+        return null;
+    }
+    var sameId = document.querySelectorAll('[id="' + CSS.escape(table.id) + '"]');
+    var rendered = null;
+    for (var i = 0; i < sameId.length && !rendered; i++) {
+        if (descInput.compareDocumentPosition(sameId[i]) & Node.DOCUMENT_POSITION_FOLLOWING) {
+            rendered = sameId[i];
+        }
+    }
+    if (rendered !== table) {
+        return null;
+    }
+    var tableDescription;
+    try {
+        tableDescription = JSON.parse(descInput.value);
+    } catch (e) {
+        return null;
+    }
+    if (!tableDescription || tableDescription.tableId !== table.id) {
+        return null;
+    }
+    for (var j = 0; sameId[j] !== table; j++) {
+        sameId[j].removeAttribute('id');
+    }
+    var sameDescId = document.querySelectorAll('[id="' + CSS.escape(descInput.id) + '"]');
+    for (var k = 0; sameDescId[k] !== descInput; k++) {
+        sameDescId[k].removeAttribute('id');
+    }
+    return tableDescription;
+}
+
+// DataTables copies every data-* attribute of the table over its init options
+// (data-language would replace our strings), so keep only the ones we print.
+function wdtRemoveDataTablesDataOptions($table) {
+    $table.each(function () {
+        var table = this;
+        Array.prototype.slice.call(table.attributes).forEach(function (attribute) {
+            var name = attribute.name;
+            if (name.indexOf('data-') === 0 && name !== 'data-described-by' && name !== 'data-wpdatatable_id') {
+                table.removeAttribute(name);
+                jQuery(table).removeData(name.substring(5));
+            }
+        });
+    });
+}
+
 (function ($) {
     $(function () {
+        wdtBindNumberSliderKeyboard($);
         /**
          * Helper function to render a DataTable
          *
@@ -31,6 +181,7 @@ var singleClick = false;
         wdtRenderDataTable = function ($table, tableDescription) {
             // Parse the DataTable init options
             var dataTableOptions = tableDescription.dataTableParams;
+            wdtConfigureExcelNumbers($, tableDescription, dataTableOptions);
 
             //[<-- Full version -->]//
             /**
@@ -472,6 +623,7 @@ var singleClick = false;
                         aoData.push(formdata[$(this).data('key')]);
                     });
                     if (!valid) {
+                        wpDataTablesUpdatingFlags[tableDescription.tableId] = false;
                         $(tableDescription.selector + '_edit_dialog').closest('.modal-dialog').find('.wdt-preload-layer').animateFadeOut();
                         wdtNotify(wpdatatables_edit_strings.error_common, validation_message, 'danger');
                         return false;
@@ -537,10 +689,12 @@ var singleClick = false;
                                     wpDataTables[tableDescription.tableId].fnSettings().aoData[cursor]._aData = aoData;
                                 }
                             } else {
+                                wpDataTablesUpdatingFlags[tableDescription.tableId] = false;
                                 wdtNotify(wpdatatables_edit_strings.error_common, returnData.error, 'danger');
                             }
                         },
                         error: function (xhr, response) {
+                            wpDataTablesUpdatingFlags[tableDescription.tableId] = false;
                             $(tableDescription.selector + '_edit_dialog').closest('.modal-dialog').find('.wdt-preload-layer').animateFadeOut();
                             wdtNotify(wpdatatables_edit_strings.error_common, wpdatatables_frontend_strings.databaseInsertError_wpdatatables, 'danger');
                         }
@@ -918,6 +1072,7 @@ var singleClick = false;
             var wdtFirstDraw = false;
 
             $(document).on('draw.dt', function (e, settings) {
+                if (!settings || settings.sTableId !== tableDescription.tableId) return;
                 if (!tableDescription.loader) wdtFirstDraw = false;
                 if (!wdtFirstDraw) {
                     if (tableDescription.loader) {
@@ -935,6 +1090,7 @@ var singleClick = false;
                 }
             });
 
+            wdtRemoveDataTablesDataOptions($(tableDescription.selector));
             wpDataTables[tableDescription.tableId] = $(tableDescription.selector).dataTable(dataTableOptions);
 
             /**
@@ -2513,10 +2669,9 @@ var singleClick = false;
          * Loop through all tables on the page and render the wpDataTables elements
          */
         $('table.wpDataTable:not(.wpdtSimpleTable)').each(function () {
-            let tableObject = $('#' + $(this).data('described-by')).val();
             if (!$(this).parents('.elementor-location-popup').length) {
-                if (tableObject) {
-                    var tableDescription = JSON.parse(tableObject);
+                var tableDescription = wdtGetRenderedTableDescription(this);
+                if (tableDescription) {
                     if (tableDescription.loader) {
                         if (!tableDescription.hideTableBeforeFiltering) {
                             $('.wdt-timeline-' + tableDescription.tableId).show();
@@ -2542,6 +2697,10 @@ var singleClick = false;
             $('.wdt-filter-all-tables input[type="search"]').on('keyup', function () {
                 var searchText = $(this).val();
                 $('table.wpDataTable:not(.wpdtSimpleTable)').each(function () {
+                    // .DataTable() would initialise a table that was not rendered
+                    if (!$.fn.dataTable.isDataTable(this)) {
+                        return;
+                    }
                     var tableDescription = JSON.parse($('#' + $(this).data('described-by')).val());
                     if (tableDescription.globalSearch || $('.wdt-use-global-only').length != 0) {
                         $(this).DataTable().search(searchText).draw();
@@ -2552,6 +2711,10 @@ var singleClick = false;
             $('.button-search-all-tables').on('click', function () {
                 var searchText = $(this).parent().find('.wdt-deleteicon input[type="search"]').val();
                 $('table.wpDataTable:not(.wpdtSimpleTable)').each(function () {
+                    // .DataTable() would initialise a table that was not rendered
+                    if (!$.fn.dataTable.isDataTable(this)) {
+                        return;
+                    }
                     var tableDescription = JSON.parse($('#' + $(this).data('described-by')).val());
                     if (tableDescription.globalSearch || $('.wdt-use-global-only').length != 0) {
                         $(this).DataTable().search(searchText).draw();
@@ -2565,6 +2728,10 @@ var singleClick = false;
                 $(this).prev('input').val('').trigger('change').focus();
                 toggleDeleteIcon($(this).prev('input')); // Toggle visibility after clearing
                 $('table.wpDataTable:not(.wpdtSimpleTable)').each(function () {
+                    // .DataTable() would initialise a table that was not rendered
+                    if (!$.fn.dataTable.isDataTable(this)) {
+                        return;
+                    }
                     var tableDescription = JSON.parse($('#' + $(this).data('described-by')).val());
                     if (tableDescription.globalSearch || $('.wdt-use-global-only').length != 0) {
                         $(this).DataTable().search('').draw();
@@ -2580,10 +2747,10 @@ var singleClick = false;
         });
 
         $(document).on('elementor/popup/show', (event, id, instance) => {
-            let tableObject = $('#' + $(instance.$element.find('table')).data('described-by')).val();
+            let popupTable = instance.$element.find('table').get(0);
+            var tableDescription = popupTable ? wdtGetRenderedTableDescription(popupTable) : null;
 
-            if (tableObject) {
-                var tableDescription = JSON.parse(tableObject);
+            if (tableDescription) {
                 var tableSelector = tableDescription.selector;
                 var elementorNonce = $('#wdtFrontendelementorNonce_' + tableDescription.tableWpId).val();
 
@@ -2637,7 +2804,11 @@ var singleClick = false;
                                 $(instance.$element.find('.elementor-widget-container')).find('table').remove();
                                 $(instance.$element.find('.elementor-widget-container div.wpdt-c')).append($(tableHTML).parent());
                             }
-                            wdtRenderDataTable($(tableDescHtml.selector), tableDescHtml);
+                            // The table is appended to every div.wpdt-c of the response; '#table_N' is the first copy
+                            var renderedDescription = wdtGetRenderedTableDescription(instance.$element.find('table').get(0));
+                            if (renderedDescription) {
+                                wdtRenderDataTable($(renderedDescription.selector), renderedDescription);
+                            }
                         } else {
                             wdtNotify(wpdatatables_edit_strings.error_common, response.error, 'danger');
                         }

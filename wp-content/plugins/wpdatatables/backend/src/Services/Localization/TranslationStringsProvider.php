@@ -26,6 +26,10 @@ class TranslationStringsProvider
     public static function getTranslationStringsCommon()
         {
             return array(
+                // Legacy integration keys remain public compatibility aliases (Forminator 1.3.x).
+                'success' => __('Success!', 'wpdatatables'),
+                'error' => __('Error!', 'wpdatatables'),
+                'tableSaved' => __('Table saved successfully!', 'wpdatatables'),
                 'success_common' => __('Success!', 'wpdatatables'),
                 'error_common' => __('Error!', 'wpdatatables'),
                 'settings_saved_error_common' => __('Unable to save settings of plugin. Please try again or contact us over Support page.', 'wpdatatables'),
@@ -382,6 +386,9 @@ class TranslationStringsProvider
                 'sEmptyTable_functions' => __('No data available in table', 'wpdatatables'),
                 'sZeroRecords_functions' => __('No matching records found', 'wpdatatables'),
                 'oAria_functions' => array(
+                    // DataTables consumes native keys; retain legacy aliases for integrations.
+                    'sSortAscending' => __(': activate to sort column ascending', 'wpdatatables'),
+                    'sSortDescending' => __(': activate to sort column descending', 'wpdatatables'),
                     'sSortAscending_functions' => __(': activate to sort column ascending', 'wpdatatables'),
                     'sSortDescending_functions' => __(': activate to sort column descending', 'wpdatatables')
                 ),

@@ -25,6 +25,18 @@ use WP_User_Query;
  */
 class WPQueryIntegration
 {
+    /** Custom field column key that shows the featured image instead of a meta value. */
+    const FEATURED_IMAGE_COLUMN = 'wdt_featured_image';
+
+    /**
+     * getPostsFromStoredQuery() results for this request, keyed by md5 of the table content.
+     * Every filter column of a table needs the same posts, and WooCommerceIntegration
+     * inherits the method, so one query serves them all.
+     *
+     * @var array
+     */
+    private static $storedQueryPosts = array();
+
     /**
      * @return void
      */
@@ -152,6 +164,8 @@ class WPQueryIntegration
      */
     public static function wdtGenerateWpQueryTable()
     {
+        self::requireConstructorAccess();
+
         $tableData = self::sanitizeArray($_POST['tableData']);
         $tableData = apply_filters('wpdatatables_before_generate_wp_posts_query_table', $tableData);
 
@@ -172,20 +186,71 @@ class WPQueryIntegration
      */
     public static function wdtGenerateWpQueryPreviewTable()
     {
+        self::requireConstructorAccess();
+
         $method = sanitize_text_field(isset($_POST['tableData']['method']) ? $_POST['tableData']['method'] : 'wp_posts_query');
 
-        $queryData = self::sanitizePostsQueryData($_POST['queryData']);
+        $rawQueryData = isset($_POST['queryData']) && is_array($_POST['queryData']) ? $_POST['queryData'] : array();
+        $customFieldColumns = self::previewCustomFieldColumns($rawQueryData['customFieldColumns'] ?? null);
+        unset($rawQueryData['customFieldColumns']);
+
+        $queryData = self::sanitizePostsQueryData($rawQueryData);
         $query = self::buildQuery($queryData);
 
         $result = array(
             'queryParameters' => $query,
             'preview' => $method == 'wp_posts_query' ?
-                self::buildQueryPreview($query) :
+                self::buildQueryPreview($query, $customFieldColumns) :
                 WooCommerceIntegration::buildQueryPreview($query)
         );
 
         echo json_encode($result);
         exit();
+    }
+
+    /**
+     * The wizard's table and preview requests are for users who may create tables.
+     *
+     * @return void
+     */
+    private static function requireConstructorAccess()
+    {
+        $permissions = \WPDataTables\Plugin\Plugin::container()->get(\WPDataTables\Services\Permissions\PermissionsService::class);
+
+        if (!$permissions->canCreateTables()
+            || !isset($_POST['wdtNonce'])
+            || !wp_verify_nonce($_POST['wdtNonce'], 'wdtConstructorNonce')
+        ) {
+            exit();
+        }
+    }
+
+    /**
+     * @param mixed $columns
+     *
+     * @return array
+     */
+    private static function previewCustomFieldColumns($columns): array
+    {
+        $result = [];
+        if (!is_array($columns)) {
+            return $result;
+        }
+        foreach ($columns as $column) {
+            if (!is_array($column) || !isset($column['cf']) || !is_scalar($column['cf'])) {
+                continue;
+            }
+            $field = sanitize_text_field(wp_unslash((string)$column['cf']));
+            if ($field === '' || isset($result[$field])) {
+                continue;
+            }
+            $header = isset($column['column_header']) && is_scalar($column['column_header'])
+                ? sanitize_text_field(wp_unslash((string)$column['column_header']))
+                : '';
+            $result[$field] = ['cf' => $field, 'column_header' => $header !== '' ? $header : $field];
+        }
+
+        return array_values($result);
     }
 
     /**
@@ -222,10 +287,11 @@ class WPQueryIntegration
 
     /**
      * @param $query
+     * @param array $customFieldColumns
      *
      * @return string
      */
-    public static function buildQueryPreview($query): string
+    public static function buildQueryPreview($query, array $customFieldColumns = []): string
     {
         if ($query->have_posts()) {
             $columns = [
@@ -257,6 +323,10 @@ class WPQueryIntegration
                 'Post Category',
                 'Tags Input'
             ];
+
+            foreach ($customFieldColumns as $customFieldColumn) {
+                $columns[] = $customFieldColumn['column_header'];
+            }
 
             $preview = '<table class="table table-condensed"><thead><tr>';
             foreach ($columns as $column) {
@@ -301,6 +371,18 @@ class WPQueryIntegration
                 $preview .= '<td>' . esc_html(get_post_meta(get_the_ID(), '_wp_page_template', true)) . '</td>';
                 $preview .= '<td>' . esc_html(implode(', ', wp_get_post_categories(get_the_ID(), array('fields' => 'names')))) . '</td>';
                 $preview .= '<td>' . esc_html(implode(', ', wp_get_post_tags(get_the_ID(), array('fields' => 'names')))) . '</td>';
+
+                if ($customFieldColumns) {
+                    $customValues = [];
+                    $customTitles = [];
+                    $postTaxonomies = array_fill_keys(get_object_taxonomies(get_post_type(get_the_ID())), true);
+                    self::getCustomFieldColumn($customFieldColumns, get_the_ID(), $postTaxonomies, $customTitles, $customValues);
+                    self::convertArraysToStrings($customValues);
+                    foreach ($customFieldColumns as $customFieldColumn) {
+                        $customValue = $customValues[$customFieldColumn['cf']] ?? '';
+                        $preview .= '<td>' . wp_kses_post(is_scalar($customValue) ? (string)$customValue : '') . '</td>';
+                    }
+                }
                 $preview .= '</tr>';
             }
 
@@ -323,15 +405,8 @@ class WPQueryIntegration
 
         foreach ($params as $param => $value) {
             // Handle _in and _not_in parameters which need to be arrays
-            if (strpos($param, '__in') !== false || strpos($param, '__not_in') !== false) {
-                if (is_string($value)) {
-                    $value = array_map('trim', explode(',', $value));
-                    $args[$param] = $value;
-                } elseif (is_array($value)) {
-                    $args[$param] = $value;
-                } else {
-                    $args[$param][] = $value;
-                }
+            if (self::isListParam($param)) {
+                $args[$param] = self::toList($value);
             } elseif (substr($param, -6) === '_query' && $value !== "false") {
 
                 // Handle special structures - Meta (custom fields), Taxonomy and Date Queries
@@ -349,6 +424,109 @@ class WPQueryIntegration
         $args = apply_filters('wpdatatables_before_wp_query_arguments', $args);
 
         return new WP_Query($args);
+    }
+
+    /**
+     * @param string $param
+     *
+     * @return bool
+     */
+    protected static function isListParam($param): bool
+    {
+        return strpos($param, '__in') !== false || strpos($param, '__not_in') !== false;
+    }
+
+    /**
+     * Include/exclude fields are stored as a comma-separated string ("15,16,17"),
+     * or as an int when the list holds one ID.
+     *
+     * @param mixed $value
+     *
+     * @return array
+     */
+    protected static function toList($value): array
+    {
+        if (is_array($value)) {
+            return $value;
+        }
+        if (is_string($value)) {
+            return array_map('trim', explode(',', $value));
+        }
+
+        return array($value);
+    }
+
+    /**
+     * The server-side filters read and narrow the stored lists, so they need
+     * arrays: WP_Query and array_intersect() fail on "15,16,17".
+     *
+     * @param object $queryData
+     *
+     * @return void
+     */
+    protected static function normalizeListParams($queryData): void
+    {
+        foreach (get_object_vars($queryData) as $param => $value) {
+            if (self::isListParam($param)) {
+                $queryData->{$param} = self::toList($value);
+            }
+        }
+    }
+
+    /**
+     * Narrows post__in to $postIds, keeping the table's Include IDs and
+     * the column filters applied before this one.
+     *
+     * @param object $queryData
+     * @param array $postIds
+     *
+     * @return void
+     */
+    protected static function restrictPostIn($queryData, array $postIds): void
+    {
+        if (!empty($queryData->post__in)) {
+            $postIds = array_intersect($queryData->post__in, $postIds);
+        }
+
+        $queryData->post__in = !empty($postIds) ? array_values($postIds) : array(0);
+    }
+
+    /**
+     * Posts used to build column filter values.
+     * Include/exclude fields are stored as comma-separated strings, and WP_Query
+     * array_map()s post__in only when it is an array.
+     *
+     * @param string|null $tableContent
+     *
+     * @return array
+     */
+    public static function getPostsFromStoredQuery($tableContent): array
+    {
+        $cacheKey = md5((string) $tableContent);
+        if (isset(self::$storedQueryPosts[$cacheKey])) {
+            return self::$storedQueryPosts[$cacheKey];
+        }
+
+        $queryData = json_decode((string) $tableContent);
+        if (!is_object($queryData)) {
+            return array();
+        }
+
+        $queryData = self::sanitizePostsQueryData($queryData);
+        if (empty($queryData)) {
+            return array();
+        }
+
+        unset($queryData->customFieldColumns);
+
+        // Same posts as the table: all of them unless the query sets a limit (WP_Query would stop
+        // at the site's posts_per_page), and no sticky posts outside the query, as get_posts() did.
+        $queryData->posts_per_page = $queryData->posts_per_page ?? "-1";
+        $queryData->ignore_sticky_posts = true;
+
+        $query = self::buildQuery($queryData);
+
+        return self::$storedQueryPosts[$cacheKey] = is_array($query->posts) ? $query->posts : array();
     }
 
     /**
@@ -703,7 +881,8 @@ class WPQueryIntegration
         $allowedOperators = ['<', '<=', '>', '>=', '=', '!='];
 
         foreach ($queryData as $key => &$value) {
-            if (empty($value)) {
+            // WP_Query distinguishes false (exclude protected posts) from an absent filter.
+            if (empty($value) && !($key === 'has_password' && $value === false)) {
                 unset($queryData->{$key});
                 continue;
             }
@@ -843,12 +1022,13 @@ class WPQueryIntegration
         // Get any user Custom Field Columns
         $customFieldColumns = $queryData->customFieldColumns ?? null;
         unset($queryData->customFieldColumns);
+        self::normalizeListParams($queryData);
 
         $query = self::buildQuery($queryData);
         $totalLength = $query->found_posts;
 
-        $columns = self::sanitizeArray($_POST['columns']);
-        $order = self::sanitizeArray($_POST['order']);
+        $columns = self::sanitizeArray(isset($_POST['columns']) ? $_POST['columns'] : []);
+        $order = self::sanitizeArray(isset($_POST['order']) ? $_POST['order'] : []);
         $start = isset($_POST['start']) ? intval($_POST['start']) : 0;
         $length = isset($_POST['length']) ? intval($_POST['length']) : 10;
         $globalSearchValue = isset($_POST['search']['value']) ? sanitize_text_field($_POST['search']['value']) : '';
@@ -871,7 +1051,7 @@ class WPQueryIntegration
                 switch ($columnName) {
                     case 'ID':
                         if ($wdtParameters["exactFiltering"][$columnName] === 1) {
-                            $queryData->post__in = array($searchValue);
+                            self::restrictPostIn($queryData, array($searchValue));
                         } else {
                             $allPostIDsQuery = new WP_Query(array_merge(json_decode(json_encode($queryData), true), array(
                                 'fields' => 'ids',
@@ -888,11 +1068,7 @@ class WPQueryIntegration
                                     $matchedIDs[] = $postID;
                                 }
                             }
-                            if (!empty($matchedIDs)) {
-                                $queryData->post__in = $matchedIDs;
-                            } else {
-                                $queryData->post__in = array(0);
-                            }
+                            self::restrictPostIn($queryData, $matchedIDs);
                         }
                         break;
                     case 'post_author':
@@ -950,15 +1126,21 @@ class WPQueryIntegration
                             }
 
                         } elseif (!empty($searchValue) && $searchValue !== "|") {
-                            $timestamp = is_numeric($dateRange) ? $dateRange : strtotime(str_replace('/', '-', $dateRange));
-                            $date = date('Y-m-d H:i:s', $timestamp);
-                            $queryData->date_query = array(
-                                array(
-                                    'column' => $columnName,
-                                    'compare' => '=',
-                                    'value' => $date,
-                                )
-                            );
+                            // A single date matches that whole day (WP_Date_Query has no 'value' key)
+                            $timestamp = is_numeric($searchValue) ? (int)$searchValue : strtotime(str_replace('/', '-', $searchValue));
+                            if ($timestamp) {
+                                $queryData->date_query = array(
+                                    array(
+                                        'column' => $columnName,
+                                        'year' => (int)date('Y', $timestamp),
+                                        'month' => (int)date('n', $timestamp),
+                                        'day' => (int)date('j', $timestamp),
+                                    )
+                                );
+                            } else {
+                                // Not a date, so no post can match
+                                $queryData->post__in = array(0);
+                            }
                         }
                         break;
                     case 'post_category':
@@ -1010,11 +1192,7 @@ class WPQueryIntegration
                         } else {
                             $matchedPostIDs = self::getPostIdsByContent($searchValue, $columnName);
                         }
-                        if (!empty($matchedPostIDs)) {
-                            $queryData->post__in = $matchedPostIDs;
-                        } else {
-                            $queryData->post__in = array(0);
-                        }
+                        self::restrictPostIn($queryData, $matchedPostIDs);
                         break;
                     case 'comment_status':
                     case 'ping_status':
@@ -1040,21 +1218,14 @@ class WPQueryIntegration
                                 )
                             );
 
-                            if (!empty($matchingIDs)) {
-                                $queryData->post__in = isset($queryData->post__in)
-                                    ? array_intersect($queryData->post__in, $matchingIDs)
-                                    : $matchingIDs;
-                            } else {
-                                $queryData->post__in = array(0);
-                            }
+                            self::restrictPostIn($queryData, $matchingIDs);
                         }
                         break;
                     case 'post_name':
                         if ($wdtParameters["exactFiltering"][$columnName] === 1) {
                             $queryData->name = $searchValue;
                         } else {
-                            $matchedPostIDs = self::getPostIdsBySlugPartial($searchValue);
-                            $queryData->post__in = $matchedPostIDs ?: array(0);
+                            self::restrictPostIn($queryData, self::getPostIdsBySlugPartial($searchValue));
                         }
                         break;
                     case 'post_title':
@@ -1064,11 +1235,7 @@ class WPQueryIntegration
                         } else {
                             $matchedPostIDs = self::getPostIdsByTitle($searchValue);
                         }
-                        if (!empty($matchedPostIDs)) {
-                            $queryData->post__in = $matchedPostIDs;
-                        } else {
-                            $queryData->post__in = array(0);
-                        }
+                        self::restrictPostIn($queryData, $matchedPostIDs);
                         break;
                     case 'to_ping':
                     case 'pinged':
@@ -1211,13 +1378,7 @@ class WPQueryIntegration
             }
 
             // Further filter the query data
-            if (!empty($filteredPostIDs)) {
-                $queryData->post__in = isset($queryData->post__in)
-                    ? array_intersect($queryData->post__in, $filteredPostIDs)
-                    : $filteredPostIDs;
-            } else {
-                $queryData->post__in = array(0);
-            }
+            self::restrictPostIn($queryData, $filteredPostIDs);
         }
 
         // Pagination
@@ -1229,7 +1390,7 @@ class WPQueryIntegration
 
         $resultLength = $query->found_posts;
         $output = array(
-            "draw" => (int)$_POST['draw'],
+            "draw" => isset($_POST['draw']) ? (int)$_POST['draw'] : 0,
             "recordsTotal" => $totalLength,
             "recordsFiltered" => $resultLength ?: 0,
         );
@@ -1346,9 +1507,9 @@ class WPQueryIntegration
         $parentTable = $column->getParentTable();
         $columnOrigHeader = $column->getOriginalHeader();
 
-        $wpQueryParams = json_decode($parentTable->getTableContent(), true);
+        $posts = self::getPostsFromStoredQuery($parentTable->getTableContent());
 
-        if ($posts = get_posts($wpQueryParams)) {
+        if ($posts) {
             foreach ($posts as $post) {
                 switch ($columnOrigHeader) {
                     case 'post_author':
@@ -1364,7 +1525,11 @@ class WPQueryIntegration
                         $postValue = implode(', ', $postValue);
                         break;
                     case 'tags_input':
+                        // false for an untagged post (WP_Error for a bad taxonomy).
                         $tags = get_the_tags($post->ID);
+                        if (!is_array($tags)) {
+                            $tags = array();
+                        }
                         $postValue = array_map(function ($tag) {
                             return $tag->name;
                         }, $tags);
@@ -1469,10 +1634,12 @@ class WPQueryIntegration
         $cfLookup = array_column($customFieldColumns, 'column_header', 'cf');
 
         // Add selected taxonomies
+        $taxonomyColumns = [];
         foreach (array_keys($usedTaxonomies) as $taxonomy) {
             if (!in_array($taxonomy, $selectedCustomFields, true)) {
                 continue;
             }
+            $taxonomyColumns[$taxonomy] = true;
             $wdtParameters['columnTitles'][$taxonomy] = $wdtParameters['columnTitles'][$taxonomy] ?? $cfLookup[$taxonomy] ?? 'New column';
 
             // Fetch taxonomy terms
@@ -1489,8 +1656,17 @@ class WPQueryIntegration
 
         // Populate the selected custom fields with null values first, then go through the existing meta to fill with data
         foreach ($selectedCustomFields as $field) {
+            // A taxonomy column already holds its term links; a meta lookup would blank it.
+            if (isset($taxonomyColumns[$field])) {
+                continue;
+            }
             $postData[$field] = null;
             $wdtParameters['columnTitles'][$field] = $wdtParameters['columnTitles'][$field] ?? $cfLookup[$field] ?? 'New column';
+
+            if ($field === self::FEATURED_IMAGE_COLUMN) {
+                $postData[$field] = (string)get_the_post_thumbnail_url($postId, 'medium');
+                continue;
+            }
 
             // Use get_field() if available (ACF), otherwise fall back to get_post_meta()
             if (function_exists('get_field')) {

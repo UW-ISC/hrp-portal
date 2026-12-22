@@ -106,7 +106,27 @@ class TableDataWriteService
      * @param int $tableId
      * @return array<string, mixed>
      */
-    private function loadWritableContext(int $tableId)
+    public function createAdminRow(int $tableId, array $row)
+    {
+        $context = $this->loadWritableContext($tableId, true);
+        return $this->persistRow($context, $this->formatRowValues($context, $row, null), null);
+    }
+
+    public function updateAdminRow(int $tableId, string $rowId, array $row)
+    {
+        if ($rowId === '') throw new InvalidArgumentException('A valid row id is required.');
+        $context = $this->loadWritableContext($tableId, true);
+        return $this->persistRow($context, $this->formatRowValues($context, $row, $rowId), $rowId);
+    }
+
+    public function deleteAdminRow(int $tableId, string $rowId)
+    {
+        if ($rowId === '') throw new InvalidArgumentException('A valid row id is required.');
+        $context = $this->loadWritableContext($tableId, true);
+        if ($this->deleteRowsByIds($context, [$rowId]) !== [$rowId]) throw new NotFoundException('Row not found.');
+    }
+
+    private function loadWritableContext(int $tableId, bool $admin = false)
     {
         if ($tableId === 0) {
             throw new InvalidArgumentException('A valid table id is required.');
@@ -119,7 +139,10 @@ class TableDataWriteService
             throw new NotFoundException('Table not found.');
         }
 
-        if (empty($tableData->editable)) {
+        if ($admin && ($tableData->table_type !== 'manual' || !\WPDataTables\Plugin\Plugin::container()->get(\WPDataTables\Services\Permissions\PermissionsService::class)->canEditTable($tableId))) {
+            throw new ForbiddenException('No permission to edit this manual table.');
+        }
+        if (!$admin && empty($tableData->editable)) {
             throw new ForbiddenException('Table editing is not enabled for this table.');
         }
 

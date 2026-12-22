@@ -101,6 +101,12 @@
 
         this.tableSettings.language = 'en-' + this.tableSettings.number_format;
 
+        // Hidden columns stay in the server-side request, but are not rendered
+        this.allColumns = this.tableSettings.columns;
+        this.tableSettings.columns = $.grep(this.allColumns, function (column) {
+            return !column.wdtHidden;
+        });
+
         for (var i = 0; i < this.tableSettings.columns.length; i++) {
             if (this.tableSettings.columns[i].type == 'wdt.date') {
                 this.tableSettings.columns[i].sortFunction = this.sortDate;
@@ -136,6 +142,16 @@
 
         if (typeof wpDtExcelTables[this.table_id] == 'object') {
             $.extend(true, this.tableSettings, wpDtExcelTables[this.table_id]);
+        }
+
+        this.serverSorting = this.tableSettings.columnSorting ? $.extend({}, this.tableSettings.columnSorting) : false;
+        if (this.serverSorting) {
+            var visibleSortColumn = $.inArray(this.allColumns[this.serverSorting.column], this.tableSettings.columns);
+            if (visibleSortColumn === -1) {
+                this.tableSettings.columnSorting = true;
+            } else {
+                this.tableSettings.columnSorting.column = visibleSortColumn;
+            }
         }
 
         this._superClass.prototype.enablePlugin.call(this);
@@ -316,8 +332,8 @@
         }
 
         var ajaxSettings = tableSettings.ajax;
-        var colsSettings = tableSettings.columns;
-        var table_sorting = tableSettings.columnSorting;
+        var colsSettings = excelPlugin.allColumns || tableSettings.columns;
+        var table_sorting = typeof excelPlugin.serverSorting !== 'undefined' ? excelPlugin.serverSorting : tableSettings.columnSorting;
         var orderable = Boolean(table_sorting);
         //var search = tableSettings.search;
 
@@ -768,19 +784,16 @@
      * @param opt
      */
     wpDataTablesExcelPlugin.prototype.deleteTableRows = function (itemKey, opt) {
-        var startRow = opt.start.row;
-        var endRow = opt.end.row;
+        var startRow = Math.min(opt.start.row, opt.end.row);
+        var endRow = Math.max(opt.start.row, opt.end.row);
         var tableSettings = this.getSettings();
         var idColProp = tableSettings.idColumnKey;
-        var idColIndex = this.propToCol(idColProp);
-        //gets row ids column values for all selected rows
-        var deleteRowsData = this.getData(startRow, idColIndex, endRow, idColIndex);
         var deleteRowIds = [];
 
-        for (var i = 0; i < deleteRowsData.length; i++) {
-            var rowId = deleteRowsData[i][0];
+        for (var i = startRow; i <= endRow; i++) {
+            var rowId = this.getDataAtRowProp(i, idColProp);
             if (rowId) {
-                deleteRowIds.push(deleteRowsData[i][0]);
+                deleteRowIds.push(rowId);
             }
         }
 

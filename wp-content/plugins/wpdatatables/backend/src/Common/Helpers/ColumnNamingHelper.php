@@ -14,6 +14,9 @@ namespace WPDataTables\Common\Helpers;
  */
 class ColumnNamingHelper
 {
+    /** MySQL allows 64 characters in a column name, PostgreSQL 63 */
+    const MAX_COLUMN_NAME_LENGTH = 63;
+
     /**
          * Helper function that returns array of possible column types
          * @return array
@@ -90,15 +93,15 @@ class ColumnNamingHelper
          */
         public static function generateMySQLColumnName($header, $existing_headers)
         {
-            // Prepare the column MySQL title
-            $column_header = self::slugify($header);
+            // Prepare the column MySQL title, short enough to be a valid identifier
+            $column_header = substr(self::slugify($header), 0, self::MAX_COLUMN_NAME_LENGTH);
     
             // Add index until column header becomes unique
             if (in_array($column_header, $existing_headers)) {
                 $index = 0;
                 do {
                     $index++;
-                    $try_column_header = $column_header . $index;
+                    $try_column_header = substr($column_header, 0, self::MAX_COLUMN_NAME_LENGTH - strlen((string)$index)) . $index;
                 } while (in_array($try_column_header, $existing_headers));
                 $column_header = $try_column_header;
             }

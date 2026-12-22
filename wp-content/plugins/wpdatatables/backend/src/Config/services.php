@@ -100,6 +100,7 @@ use WPDataTables\Controllers\Rest\Table\UpdateTableController;
 use WPDataTables\Services\Tools\ToolsService;
 use WPDataTables\Plugin\AiHooks;
 use WPDataTables\Services\Ai\AiService;
+use WPDataTables\Services\Ai\AiUsageService;
 use WPDataTables\Services\Ai\PromptBuilder as AiPromptBuilder;
 use WPDataTables\Services\Ai\OutputValidator as AiOutputValidator;
 use WPDataTables\Services\Ai\TableMetaService as AiTableMetaService;
@@ -656,12 +657,17 @@ return [
         );
     },
 
+    AiUsageService::class => function () {
+        return new AiUsageService();
+    },
+
     GenerateTableController::class => function ($container) {
         return new GenerateTableController(
             $container->get(AiService::class),
             $container->get(AiPromptBuilder::class),
             $container->get(AiOutputValidator::class),
-            $container->get(AiSchemaContextService::class)
+            $container->get(AiSchemaContextService::class),
+            $container->get(AiUsageService::class)
         );
     },
 
@@ -679,7 +685,8 @@ return [
             $container->get(AiService::class),
             $container->get(AiPromptBuilder::class),
             $container->get(AiOutputValidator::class),
-            $container->get(AiSchemaContextService::class)
+            $container->get(AiSchemaContextService::class),
+            $container->get(AiUsageService::class)
         );
     },
 
@@ -688,7 +695,8 @@ return [
             $container->get(AiService::class),
             $container->get(AiPromptBuilder::class),
             $container->get(AiOutputValidator::class),
-            $container->get(AiTableMetaService::class)
+            $container->get(AiTableMetaService::class),
+            $container->get(AiUsageService::class)
         );
     },
 

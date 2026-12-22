@@ -16,8 +16,8 @@ class WebhooksAjaxController
     private $dispatcher;
 
     public function __construct(
-        WebhookManagerService $manager = null,
-        WebhookDispatcherService $dispatcher = null
+        ?WebhookManagerService $manager = null,
+        ?WebhookDispatcherService $dispatcher = null
     ) {
         $this->manager = $manager ?: new WebhookManagerService();
         $this->dispatcher = $dispatcher ?: new WebhookDispatcherService();

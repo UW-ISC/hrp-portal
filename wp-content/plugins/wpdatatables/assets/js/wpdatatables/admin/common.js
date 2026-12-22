@@ -30,7 +30,7 @@ var wdtInteractiveTooltip = function () {
         return;
     }
 
-    var $tooltips = jQuery('.wdt-datatables-admin-wrap .wdt-tooltip-interactive[data-toggle="tooltip"]');
+    var $tooltips = wdtAdminUiElements('.wdt-tooltip-interactive[data-toggle="tooltip"]');
 
     if (!$tooltips.length) {
         return;
@@ -72,6 +72,38 @@ jQuery.fn.wdtBootstrapTooltip = jQuery.fn.tooltip;
  * Extend jQuery to use our custom function for popover
  */
 jQuery.fn.wdtBootstrapPopover = jQuery.fn.popover;
+
+/**
+ * Bootstrap 3.4 sanitizes tooltip and popover HTML. Allow the plugin's own template markup on top of the defaults:
+ * tour navigation buttons and separators (data-role).
+ */
+if (jQuery.fn.tooltip && jQuery.fn.tooltip.Constructor && jQuery.fn.tooltip.Constructor.DEFAULTS.whiteList) {
+    (function (whiteList) {
+        whiteList.button = (whiteList.button || []).concat(['type', 'data-role']);
+        whiteList.span = (whiteList.span || []).concat(['data-role']);
+    })(jQuery.fn.tooltip.Constructor.DEFAULTS.whiteList);
+}
+
+/**
+ * Plugin UI elements matching the selector: inside the admin wrapper and outside rendered table data.
+ * Table cells hold table data, so their attributes must never configure Bootstrap tooltips or popovers.
+ */
+var wdtAdminUiElements = function (selector) {
+    return jQuery(selector).filter(function () {
+        var $el = jQuery(this);
+        return $el.closest('.wdt-datatables-admin-wrap').length > 0
+            && $el.closest('table.wpDataTable, table.wpdtSimpleTable, .wpExcelTable').length === 0;
+    });
+};
+
+/**
+ * Popover heading or body from the hidden hint block. data-popover-content is an #id, never HTML.
+ */
+var wdtPopoverHintPart = function (element, part) {
+    var hintId = String(jQuery(element).attr('data-popover-content') || '').trim().replace(/^#/, '');
+    return hintId ? jQuery(document.getElementById(hintId)).children(part).html() : '';
+};
+
 /**
  * Extend jQuery to use our custom function for tabs
  */
@@ -203,8 +235,8 @@ jQuery.fn.extend({
         /**
          * Attach tooltips
          */
-        if ($('.wdt-datatables-admin-wrap') && typeof jQuery.fn.wdtBootstrapTooltip !== 'undefined') {
-            $('.wdt-datatables-admin-wrap [data-toggle="tooltip"]:not(.wdt-tooltip-interactive)').wdtBootstrapTooltip();
+        if ($('.wdt-datatables-admin-wrap').length && typeof jQuery.fn.wdtBootstrapTooltip !== 'undefined') {
+            wdtAdminUiElements('[data-toggle="tooltip"]:not(.wdt-tooltip-interactive)').wdtBootstrapTooltip();
             wdtHideTooltip();
             wdtInteractiveTooltip();
         }
@@ -212,16 +244,14 @@ jQuery.fn.extend({
         /**
          * Attach HTML Popovers (Hints with images)
          */
-        if ($('.wdt-datatables-admin-wrap') && typeof jQuery.fn.wdtBootstrapPopover !== 'undefined') {
-            $('[data-toggle="html-popover"]').wdtBootstrapPopover({
+        if ($('.wdt-datatables-admin-wrap').length && typeof jQuery.fn.wdtBootstrapPopover !== 'undefined') {
+            wdtAdminUiElements('[data-toggle="html-popover"]').wdtBootstrapPopover({
                 html: true,
                 content: function () {
-                    var content = $(this).attr("data-popover-content");
-                    return $(content).children(".popover-body").html();
+                    return wdtPopoverHintPart(this, '.popover-body');
                 },
                 title: function () {
-                    var title = $(this).attr("data-popover-content");
-                    return $(title).children(".popover-heading").html();
+                    return wdtPopoverHintPart(this, '.popover-heading');
                 }
             });
         }

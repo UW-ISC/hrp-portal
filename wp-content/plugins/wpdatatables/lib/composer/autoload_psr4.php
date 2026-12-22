@@ -21,5 +21,6 @@ return array(
     'WPDT\\Firebase\\JWT\\' => array($vendorDir . '/firebase/php-jwt/src'),
     'WPDT\\Composer\\Pcre\\' => array($vendorDir . '/composer/pcre/src'),
     'WPDT\\Complex\\' => array($vendorDir . '/markbaker/complex/classes/src'),
+    'WPDT\\Automattic\\Jetpack\\Autoloader\\' => array($vendorDir . '/automattic/jetpack-autoloader/src'),
     'Symfony\\Polyfill\\Mbstring\\' => array($vendorDir . '/symfony/polyfill-mbstring'),
 );

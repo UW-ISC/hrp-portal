@@ -1,6 +1,8 @@
 <?php defined('ABSPATH') or die('Access denied.'); ?>
 
-<div class="wrap wdt-datatables-admin-wrap">
+<?php $wdtUtilityPreview = isset($_GET['wdt_ui']) && $_GET['wdt_ui'] === 'preview'; ?>
+<div class="wrap wdt-datatables-admin-wrap<?php echo $wdtUtilityPreview ? ' wdt-browse-refresh wdt-utility-refresh' : ''; ?>">
+    <?php include WDT_TEMPLATE_PATH . ($wdtUtilityPreview ? 'admin/common/preview_header.inc.php' : 'admin/common/classic_link.inc.php'); ?>
     <!-- .container -->
     <div class="container">
         <!-- .row -->
@@ -22,8 +24,8 @@
                     </ul>
                 </div>
                 <div class="card-body card-padding p-t-10">
-                    <div class="alert alert-info m-b-15">
-                        <strong><?php esc_html_e('WordPress Capabilities', 'wpdatatables'); ?></strong><br>
+                    <details class="alert alert-info m-b-15 wdt-permissions-capabilities">
+                        <summary><strong><?php esc_html_e('WordPress Capabilities', 'wpdatatables'); ?></strong></summary>
                         <?php esc_html_e('Assign Role or User access rules for tables and charts. Global grants (all items) are mirrored as WordPress capabilities so Members / User Role Editor can see them. Item-scoped rules stay in wpDataTables only and are not mirrored as blanket caps.', 'wpdatatables'); ?>
                         <br><br>
                         <strong><?php esc_html_e('Tables:', 'wpdatatables'); ?></strong>
@@ -45,7 +47,7 @@
                         <?php esc_html_e('(granted automatically when a principal has any wpDataTables permission).', 'wpdatatables'); ?>
                         <br>
                         <?php esc_html_e('Settings, System info, and this Permissions screen stay limited to administrators (manage_options).', 'wpdatatables'); ?>
-                    </div>
+                    </details>
                     <div role="tabpanel">
                         <ul class="tab-nav" role="tablist">
                             <li class="<?php echo $activeTab === 'tables' ? 'active' : ''; ?>">

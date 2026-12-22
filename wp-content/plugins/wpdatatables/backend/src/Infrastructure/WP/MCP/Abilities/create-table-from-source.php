@@ -101,6 +101,7 @@ function wdtmcp_default_source_table_config() {
     $t = new stdClass();
     $t->id = null;
     $t->title = '';
+    $t->customStringEmptyFiltering = '';
     $t->show_title = 1;
     $t->table_description = '';
     $t->show_table_description = 0;
@@ -336,7 +337,7 @@ function wdtmcp_download_data_file_to_media_library( $url, $title = '', $source_
  * @param array $input
  * @return array|WP_Error
  */
-function wdtmcp_execute_create_table_from_source( $input ) {
+function wdtmcp_execute_create_table_from_source( $input, $prepared_source = null ) {
     global $wpdb;
 
     $bootstrap = wdtmcp_bootstrap_file_abilities();
@@ -420,7 +421,7 @@ function wdtmcp_execute_create_table_from_source( $input ) {
     $normalized_tmp = '';
 
     $file_types = array( 'csv', 'xls' );
-    if ( in_array( $source_type, $file_types, true ) && $attachment_id <= 0 && '' !== $source_url ) {
+    if ( $prepared_source === null && in_array( $source_type, $file_types, true ) && $attachment_id <= 0 && '' !== $source_url ) {
         $downloaded_id = wdtmcp_download_data_file_to_media_library( $source_url, $title, $source_type );
         if ( is_wp_error( $downloaded_id ) ) {
             return $downloaded_id;
@@ -475,6 +476,7 @@ function wdtmcp_execute_create_table_from_source( $input ) {
 
     $table = wdtmcp_default_source_table_config();
     $table->title = $title;
+    $table->tabella_public_source = $prepared_source !== null && !$use_media_lib;
     $table->table_type = $source_type;
     $table->cache_source_data = $cache ? 1 : 0;
     $table->columns = array();
@@ -516,7 +518,7 @@ function wdtmcp_execute_create_table_from_source( $input ) {
 
     $table = WDTConfigController::sanitizeTableConfig( $table );
 
-    $res = WDTConfigController::tryCreateTable(
+    $res = $prepared_source ?: WDTConfigController::tryCreateTable(
         $table->table_type,
         $table->content,
         $table->connection,

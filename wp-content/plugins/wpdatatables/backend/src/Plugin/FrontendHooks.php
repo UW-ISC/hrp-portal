@@ -52,6 +52,7 @@ class FrontendHooks
         add_shortcode('wpdatatable_max', array($this->shortcodeController, 'renderFunction'));
 
         add_action('widgets_init', array($this, 'registerWidget'));
+        add_action('wp_footer', array(\WPDataTables\Services\Assets\UIKitAssetLoader::class, 'printJSVars'), 100);
     }
 
     /**

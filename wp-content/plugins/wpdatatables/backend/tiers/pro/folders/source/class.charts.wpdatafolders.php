@@ -70,9 +70,10 @@ class WPDataChartsFolders extends WPDataFolders
     public function filterBrowseAllColumns($allColumns)
     {
         $allColumns = ["move" => '1'] + $allColumns;
-        return array_slice($allColumns, 0, 3, true) +
+        // Same order as Browse Tables: ID, Title, Folders.
+        return array_slice($allColumns, 0, 4, true) +
             array("folders" => __('Folders', 'wpdatatables')) +
-            array_slice($allColumns, 3, count($allColumns) - 1, true);
+            array_slice($allColumns, 4, count($allColumns) - 1, true);
     }
 
     public function getPredefinedOrderByValue()

@@ -112,6 +112,7 @@ class WpDataTablesCollector extends BaseCollector implements ConsentNoticeCollec
         }
         $rawTier = $this->resolveLicenseTier();
         $data['license'] = self::normalizeLicenseTier($rawTier);
+        $data['license_activated'] = $this->resolveLicenseActivated();
         $data['tables_count'] = $this->resolveContentCount('table');
         $data['charts_count'] = $this->resolveContentCount('chart');
         $tableTypes = $this->resolveTableTypeCounts();
@@ -188,6 +189,13 @@ class WpDataTablesCollector extends BaseCollector implements ConsentNoticeCollec
             return null;
         }
         return \wdtmcp_detect_tier_from_features(\wdtmcp_detect_integrations());
+    }
+    /**
+     * Store-validated purchase-code activation (option wdtActivated).
+     */
+    protected function resolveLicenseActivated() : bool
+    {
+        return (bool) \get_option('wdtActivated');
     }
     private function isLitePluginInstall() : bool
     {

@@ -51,7 +51,7 @@ class UIKitAssetLoader
     
             if (is_admin() && (get_option('wdtGettingStartedPageStatus') != 1)) {
                 wp_enqueue_script('wdt-bootstrap-tour', WDT_JS_PATH . 'bootstrap/bootstrap-tour/bootstrap-tour.js', array('jquery'), WDT_CURRENT_VERSION, true);
-                wp_enqueue_script('wdt-bootstrap-tour-guide', WDT_JS_PATH . 'bootstrap/bootstrap-tour/bootstrap-tour-guide.js', array('jquery'), WDT_CURRENT_VERSION, true);
+                wp_enqueue_script('wdt-bootstrap-tour-guide', WDT_JS_PATH . 'bootstrap/bootstrap-tour/bootstrap-tour-guide.js', array('jquery'), isset($_GET['wdt_ui']) && $_GET['wdt_ui'] === 'preview' ? (string) filemtime(WDT_ROOT_PATH . 'assets/js/bootstrap/bootstrap-tour/bootstrap-tour-guide.js') : WDT_CURRENT_VERSION, true);
                 wp_localize_script('wdt-bootstrap-tour-guide', 'wpdtTutorialStrings', TutorialStringsProvider::getTutorialsTranslationStrings());
             }
             wp_enqueue_script('wdt-bootstrap-tagsinput', WDT_JS_PATH . 'bootstrap/bootstrap-tagsinput/bootstrap-tagsinput.js', array(), WDT_CURRENT_VERSION, true);

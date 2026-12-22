@@ -121,106 +121,62 @@ class LicenseService
         {
             return array(
                 'version'  => get_option('wdtVersion'),
-                'release_date' => '09.09.2026.',
+                'release_date' => '21.12.2026.',
                 'features' => [
-                    0 => [
-                        'text' => 'Added a public REST API for tables and data (Developer licence).',
-                        'link' => ''
-                    ],
-                    1 => [
-                        'text' => 'Added MCP support so AI assistants can work with wpDataTables using the user permission system.',
-                        'link' => ''
-                    ],
-                    2 => [
-                        'text' => 'Added role- and user-based permissions for tables and charts.',
-                        'link' => ''
-                    ],
-                    3 => [
-                        'text' => 'Added Angie AI (Elementor AI Agent) integration.',
-                        'link' => ''
-                    ],
-                    4 => [
-                        'text' => 'Added AI-powered SQL/query generation and chart suggestions.',
-                        'link' => ''
-                    ],
-                    5 => [
-                        'text' => 'Added webhooks for table data events.',
-                        'link' => ''
-                    ],
-                    6 => [
-                        'text' => 'Added server-side support for updating IvyForms entries from wpDataTables.',
-                        'link' => ''
-                    ],
-                    7 => [
-                        'text' => 'Added the ability to customize the "No matching records found" message per table via the Custom Strings tab in table settings.',
-                        'link' => ''
-                    ],
+                    // 0 => [
+                    //     'text' => 'Feature 1 description',
+                    //     'link' => '',
+                    // ],
                 ],
                 'improvements' => [
-                    // 0 => [
-                    //     'text' => '',
-                    //     'link' => ''
-                    // ],
+                    0 => [
+                        'text' => 'Updated the bundled MCP Adapter to 0.7.4, which removes the WooCommerce notice about an outdated MCP Adapter and the WP-CLI 3.0 warning about the --user option.',
+                        'link' => ''
+                    ],
                 ],
                 'bugfixes' => [
                     0 => [
-                        'text' => 'Fixed reflected XSS in Browse Tables pagination via an unsanitized search parameter.',
+                        'text' => 'Fixed a security issue where MCP and Tabella AI ignored per-table View restrictions for users with a global List tables permission.',
                         'link' => ''
                     ],
                     1 => [
-                        'text' => 'Fixed unauthenticated SQL injection via aggregate columns (sum/avg/min/max) in server-side AJAX.',
+                        'text' => 'Fixed the one-time access rules migration loading every user on each request, which made sites with many users return an error on every page.',
                         'link' => ''
                     ],
                     2 => [
-                        'text' => 'Fixed SQL column aliases breaking filtering on server-side processing tables.',
+                        'text' => 'Fixed a PHP fatal error on the whole page when the source of an XML table timed out or could not be reached. The table now shows an error.',
                         'link' => ''
                     ],
                     3 => [
-                        'text' => 'Fixed separate database connection fields not displaying after enabling "Use separate connection".',
+                        'text' => 'Fixed Hidden (Dynamic) columns losing their column type after every plugin activation or update.',
                         'link' => ''
                     ],
                     4 => [
-                        'text' => 'Fixed a JavaScript error and page freeze with Fixed Header when Excel or Excel+Manual tables are on the same page.',
+                        'text' => 'Fixed SQL placeholder values that contain parentheses or apostrophes being emptied.',
                         'link' => ''
                     ],
                     5 => [
-                        'text' => 'Fixed same-domain URLs being corrupted in the Manual table HTML editor after save.',
+                        'text' => 'Fixed PHP fatal errors in server-side WP Query and WooCommerce tables when filtering the ID or Comment Count column with comma-separated Include IDs, or typing a date in a Date column filter.',
                         'link' => ''
                     ],
                     6 => [
-                        'text' => 'Fixed placeholder values containing the word "AND" being parsed as a SQL operator and breaking filters.',
+                        'text' => 'Fixed a failed "Replace the entire table" import deleting all table data and column settings. The table is now restored.',
                         'link' => ''
                     ],
                     7 => [
-                        'text' => 'Fixed an MCP server error (create_server failed / ErrorLogMcpErrorHandler interface mismatch).',
+                        'text' => 'Fixed webhooks for row created, updated and deleted events, which were sent only by the Test button.',
                         'link' => ''
                     ],
                     8 => [
-                        'text' => 'Fixed Forminator notice text contrast so the message remains readable.',
+                        'text' => 'Fixed Gravity Forms and other add-on tables with server-side processing and "Limit editing to own data only" not loading since 9.0.',
                         'link' => ''
                     ],
                     9 => [
-                        'text' => 'Fixed a fatal PHP error on table shortcode render caused by incorrect WDTTools class name casing.',
+                        'text' => 'Fixed the selectbox dropdown in the Edit entry modal of the redesigned admin being cut off by the modal.',
                         'link' => ''
                     ],
                     10 => [
-                        'text' => 'Fixed a fatal PHP error when fetching remote data caused by a missing Exception import in the HTTP client.',
-                        'link' => ''
-                    ],
-                    11 => [
-                        'text' => 'Fixed fatal PHP errors when loading public Google Sheets and other namespaced data-processing paths.',
-                        'link' => ''
-                    ],
-                    12 => [
-                        'text' => 'Fixed derived-table subqueries failing during server-side filtering and row counting.',
-                        'link' => ''
-                    ],
-                    13 => [
-                        'text' => 'Fixed own-row editing permissions failing because the database connection class was resolved incorrectly.',
-                        'link' => ''
-                    ],
-                    14 => [
-                        'text' => 'Fixed the User ID column selection not displaying after reload and not being possible to clear.',
+                        'text' => 'Fixed a PHP fatal error on Master-Detail details pages opened with the GET sender.',
                         'link' => ''
                     ],
                 ],

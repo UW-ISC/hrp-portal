@@ -100,15 +100,15 @@ class TableArrayBuilderService
                         'manual'
                     )) && count(array_intersect(array('float', 'int'), $wdtColumnTypes))) {
                     $numberFormat = get_option('wdtNumberFormat') ? get_option('wdtNumberFormat') : 1;
+                    // These sources give text in the site number format. A float from them is a cache stored
+                    // with JSON_NUMERIC_CHECK by an older version ("1.234" as 1.234); read it as text, as before.
+                    $textSource = in_array($tableType, array('csv', 'xls', 'google_spreadsheet', 'xml'), true);
                     foreach ($wdtColumnTypes as $key => $columnType) {
                         if ($columnType === 'float') {
                             foreach ($dataRows as &$dataRow) {
                                 if (isset($dataRow[$key])) {
-                                    if ($numberFormat == 1) {
-                                        $dataRow[$key] = str_replace(',', '.', str_replace('.', '', $dataRow[$key]));
-                                    } else {
-                                        $dataRow[$key] = str_replace(',', '', $dataRow[$key]);
-                                    }
+                                    $value = $textSource && is_float($dataRow[$key]) ? (string) $dataRow[$key] : $dataRow[$key];
+                                    $dataRow[$key] = ToolsService::normalizeImportedNumber($value, $numberFormat, true);
                                 }
                             }
                             unset($dataRow);
@@ -116,11 +116,8 @@ class TableArrayBuilderService
                         if ($columnType === 'int') {
                             foreach ($dataRows as &$dataRow) {
                                 if (isset($dataRow[$key])) {
-                                    if ($numberFormat == 1) {
-                                        $dataRow[$key] = str_replace('.', '', $dataRow[$key]);
-                                    } else {
-                                        $dataRow[$key] = str_replace(',', '', $dataRow[$key]);
-                                    }
+                                    $value = $textSource && is_float($dataRow[$key]) ? (string) $dataRow[$key] : $dataRow[$key];
+                                    $dataRow[$key] = ToolsService::normalizeImportedNumber($value, $numberFormat, false);
                                 }
                             }
                             unset($dataRow);
@@ -168,7 +165,7 @@ class TableArrayBuilderService
     {
                 $colObjs = array();
                 foreach ($wdtParameters['data_types'] as $dataColumn_key => $dataColumn_type) {
-                    $tableColumnClass = 'WDTColumn';
+                    $tableColumnClass = $table instanceof WPExcelDataTable ? 'WDTExcelColumn' : 'WDTColumn';
                     $colObjOptions = array(
                         'title' => $wdtParameters['columnTitles'][$dataColumn_key],
                         'decimalPlaces' => $wdtParameters['decimalPlaces'][$dataColumn_key],

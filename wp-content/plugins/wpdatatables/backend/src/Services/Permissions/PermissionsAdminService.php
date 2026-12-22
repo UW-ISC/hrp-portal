@@ -349,8 +349,9 @@ class PermissionsAdminService
                 $userId = (int) ($rule['user_id'] ?? 0);
                 $user   = $userId > 0 ? get_userdata($userId) : false;
                 $result['user_id']   = $userId;
-                $result['principal'] = $user ? $user->user_login : (string) $userId;
+                $result['principal'] = $user ? $this->userDisplayName($user) : (string) $userId;
                 $result['email']     = $user ? $user->user_email : '';
+                $result['label']     = $user ? $this->userPickerLabel($user) : (string) $userId;
             }
 
             return $result;
@@ -438,7 +439,7 @@ class PermissionsAdminService
                 'id'    => $userId,
                 'login' => $login,
                 'email' => $email,
-                'label' => $email !== '' ? $login . ' (' . $email . ')' : $login,
+                'label' => $this->userPickerLabel($user),
             ];
         }
 
@@ -520,7 +521,6 @@ class PermissionsAdminService
         if ($type === 'role') {
             $slug      = (string) ($rule['role_slug'] ?? '');
             $principal = $this->roleDisplayName($slug);
-            $idDisplay = $slug !== '' ? $slug : '—';
         } else {
             $userId = (int) ($rule['user_id'] ?? 0);
             $user   = $userId > 0 ? get_userdata($userId) : false;
@@ -530,7 +530,7 @@ class PermissionsAdminService
             if (WpdtAccess::userShouldBeExcludedFromPermissionsPicker($user)) {
                 return null;
             }
-            $principal = (string) $user->user_login;
+            $principal = $this->userDisplayName($user);
             $email     = (string) $user->user_email;
             $idDisplay = (string) $userId;
         }
@@ -555,7 +555,7 @@ class PermissionsAdminService
             'email'       => $email,
             'items'       => $this->formatItemsDisplay($rule['item_ids'] ?? null, $resource),
             'permissions' => implode(', ', $labels),
-            'search_blob' => strtolower($idDisplay . ' ' . $principal . ' ' . $email . ' ' . $type),
+            'search_blob' => $idDisplay . ' ' . $principal . ' ' . $email . ' ' . $type . ' ' . (string) ($rule['role_slug'] ?? ''),
         ];
     }
 
@@ -593,14 +593,16 @@ class PermissionsAdminService
      */
     private function rowMatchesSearch(array $row, string $search): bool
     {
-        $needle = strtolower($search);
-        if (stripos((string) $row['search_blob'], $needle) !== false) {
+        $contains = function_exists('mb_stripos')
+            ? static function ($haystack, $needle) { return mb_stripos((string) $haystack, $needle, 0, 'UTF-8') !== false; }
+            : static function ($haystack, $needle) { return stripos((string) $haystack, $needle) !== false; };
+        if ($contains($row['search_blob'], $search)) {
             return true;
         }
-        if (stripos((string) $row['rule_id'], $search) !== false) {
+        if ($contains($row['rule_id'], $search)) {
             return true;
         }
-        if (stripos((string) $row['permissions'], $search) !== false) {
+        if ($contains($row['permissions'], $search)) {
             return true;
         }
 
@@ -674,6 +676,24 @@ class PermissionsAdminService
      * @param string $slug
      * @return string
      */
+    private function userDisplayName(WP_User $user): string
+    {
+        $login = (string) $user->user_login;
+        $name  = trim((string) $user->display_name);
+
+        return ($name === '' || $name === $login) ? $login : $name . ' (' . $login . ')';
+    }
+
+    private function userPickerLabel(WP_User $user): string
+    {
+        $login = (string) $user->user_login;
+        $name  = trim((string) $user->display_name);
+        $extra = array_filter([$name === '' || $name === $login ? '' : $login, trim((string) $user->user_email)]);
+        $label = ($name === '') ? $login : $name;
+
+        return $extra ? $label . ' (' . implode(', ', $extra) . ')' : $label;
+    }
+
     private function roleDisplayName(string $slug): string
     {
         if ($slug === '') {

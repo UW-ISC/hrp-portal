@@ -21,7 +21,7 @@ class WebhookManagerService
     /** @var WebhookRepository */
     private $repository;
 
-    public function __construct(WebhookRepository $repository = null)
+    public function __construct(?WebhookRepository $repository = null)
     {
         $this->repository = $repository ?: new WebhookRepository();
     }

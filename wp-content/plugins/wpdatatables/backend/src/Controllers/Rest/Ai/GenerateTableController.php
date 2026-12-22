@@ -10,6 +10,7 @@ namespace WPDataTables\Controllers\Rest\Ai;
 use WPDataTables\Controllers\Controller;
 use WPDataTables\Common\Exceptions\InvalidArgumentException;
 use WPDataTables\Services\Ai\AiService;
+use WPDataTables\Services\Ai\AiUsageService;
 use WPDataTables\Services\Ai\PromptBuilder;
 use WPDataTables\Services\Ai\OutputValidator;
 use WPDataTables\Services\Ai\SchemaContextService;
@@ -42,16 +43,21 @@ class GenerateTableController extends Controller
     /** @var SchemaContextService */
     private $schema;
 
+    /** @var AiUsageService */
+    private $usage;
+
     public function __construct(
         AiService $ai,
         PromptBuilder $prompts,
         OutputValidator $validator,
-        SchemaContextService $schema
+        SchemaContextService $schema,
+        AiUsageService $usage
     ) {
         $this->ai        = $ai;
         $this->prompts   = $prompts;
         $this->validator = $validator;
         $this->schema    = $schema;
+        $this->usage     = $usage;
     }
 
     /**
@@ -110,6 +116,8 @@ class GenerateTableController extends Controller
             $response['suggested_sql'] = $sql;
             $response['warnings']      = $warnings;
         }
+
+        $this->usage->record(AiUsageService::TABLE_GENERATOR);
 
         return new WP_REST_Response($response, 200);
     }

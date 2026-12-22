@@ -16,7 +16,9 @@
             wpdatatable_id: <?php echo (int)$chartObj->getwpDataTableId(); ?>  };
     </script>
 <?php } ?>
-<div class="wrap wdt-datatables-admin-wrap">
+<?php $wdtEditorPreview = isset($_GET['wdt_ui']) && $_GET['wdt_ui'] === 'preview'; ?>
+<div class="wrap wdt-datatables-admin-wrap<?php echo $wdtEditorPreview ? ' wdt-browse-refresh wdt-editor-refresh' : ''; ?>">
+    <?php include WDT_TEMPLATE_PATH . ($wdtEditorPreview ? 'admin/common/preview_header.inc.php' : 'admin/common/classic_link.inc.php'); ?>
 
     <!-- .container -->
     <div class="container">
@@ -34,8 +36,8 @@
                     <img id="wpdt-inline-logo"
                          src="<?php echo WDT_ROOT_URL; ?>assets/img/logo.svg"/>
                     <h2>
-                        <span style="display: none"><?php esc_html_e('Create a Chart', 'wpdatatables'); ?></span>
-                        <?php esc_html_e('Create a Chart', 'wpdatatables'); ?>
+                        <span style="display: none"><?php echo esc_html(isset($chartObj) ? __('Edit Chart', 'wpdatatables') : __('Create a Chart', 'wpdatatables')); ?></span>
+                        <?php echo esc_html(isset($chartObj) ? __('Edit Chart', 'wpdatatables') : __('Create a Chart', 'wpdatatables')); ?>
                     </h2>
                     <ul class="actions p-t-5">
                         <li>
@@ -49,9 +51,9 @@
                 <div class="card-body card-padding" id="wdt-chart-wizard-body">
                     <?php wp_nonce_field('wdtChartWizardNonce', 'wdtNonce'); ?>
                     <input type="hidden" id="wp-data-chart-id"
-                           value="<?php if (isset($chartId)) echo esc_attr($chartId) ?>"/>
+                           value="<?php if (!empty($chartId)) echo esc_attr($chartId) ?>"/>
                     <input type="hidden" id="wdt-browse-charts-url"
-                           value="<?php echo admin_url('admin.php?page=wpdatatables-charts'); ?>"/>
+                           value="<?php echo esc_url(admin_url('admin.php?page=wpdatatables-charts'.(!empty($wdtEditorPreview) ? '&wdt_ui=preview' : ''))); ?>"/>
 
                     <ol class="breadcrumb chart-wizard-breadcrumb">
                         <li class="chart_wizard_breadcrumbs_block  step1 active"
@@ -71,6 +73,7 @@
                         <div class="chart-wizard-step step1" data-step="step1">
 
                             <?php do_action('wpdatatables_chart_wizard_ai_suggester'); ?>
+                            <?php if ($wdtEditorPreview) { $wdtWizardChart = true; include WDT_TEMPLATE_PATH.'admin/tabella/wizard-entry.inc.php'; } ?>
 
                             <?php include WDT_TEMPLATE_PATH . 'admin/chart_wizard/steps/step1.inc.php'; ?>
 

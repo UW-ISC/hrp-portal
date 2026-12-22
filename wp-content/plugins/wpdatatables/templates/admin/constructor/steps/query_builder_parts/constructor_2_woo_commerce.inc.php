@@ -180,7 +180,7 @@
                                     'hide_empty' => false,
                                 ));
 
-                                foreach ($tags as $tag) : ?>
+                                foreach (is_wp_error($tags) ? array() : $tags as $tag) : ?>
                                     <option value="<?php echo esc_attr($tag->slug); ?>">
                                         <?php echo esc_html($tag->name); ?>
                                     </option>
@@ -205,7 +205,7 @@
                                     'taxonomy' => 'product_cat',
                                     'hide_empty' => false,
                                 ));
-                                foreach ($categories as $category) : ?>
+                                foreach (is_wp_error($categories) ? array() : $categories as $category) : ?>
                                     <option value="<?php echo esc_attr($category->slug); ?>">
                                         <?php echo esc_html($category->name); ?>
                                     </option>

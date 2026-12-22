@@ -101,7 +101,8 @@ class WDTExcelColumn
         $colJsDefinition->search = $this->wdtColumn->isSearchable();
 
         if (!$this->wdtColumn->isVisible()) {
-            $colJsDefinition->readOnly = true;//don't want to allow editing of hidden columns(to actually be able to hide column need to purchase PRO version)
+            $colJsDefinition->readOnly = true;
+            $colJsDefinition->wdtHidden = true;
         }
 
         if ($this->wdtColumn->getWidth() != 'auto') {

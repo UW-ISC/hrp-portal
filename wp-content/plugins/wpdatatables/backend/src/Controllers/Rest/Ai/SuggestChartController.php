@@ -11,6 +11,7 @@ use WPDataTables\Controllers\Controller;
 use WPDataTables\Common\Exceptions\InvalidArgumentException;
 use WPDataTables\Common\Exceptions\NotFoundException;
 use WPDataTables\Services\Ai\AiService;
+use WPDataTables\Services\Ai\AiUsageService;
 use WPDataTables\Services\Ai\PromptBuilder;
 use WPDataTables\Services\Ai\OutputValidator;
 use WPDataTables\Services\Ai\TableMetaService;
@@ -43,16 +44,21 @@ class SuggestChartController extends Controller
     /** @var TableMetaService */
     private $tableMeta;
 
+    /** @var AiUsageService */
+    private $usage;
+
     public function __construct(
         AiService $ai,
         PromptBuilder $prompts,
         OutputValidator $validator,
-        TableMetaService $tableMeta
+        TableMetaService $tableMeta,
+        AiUsageService $usage
     ) {
         $this->ai        = $ai;
         $this->prompts   = $prompts;
         $this->validator = $validator;
         $this->tableMeta = $tableMeta;
+        $this->usage     = $usage;
     }
 
     /**
@@ -105,6 +111,8 @@ class SuggestChartController extends Controller
         );
         $suggestion['table_id'] = $tableId;
         $suggestion['columns']  = $meta['columns'];
+
+        $this->usage->record(AiUsageService::CHART_SUGGESTER);
 
         return new WP_REST_Response($suggestion, 200);
     }

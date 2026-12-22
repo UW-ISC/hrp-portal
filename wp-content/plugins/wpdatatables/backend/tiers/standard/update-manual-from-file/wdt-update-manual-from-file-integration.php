@@ -8,6 +8,7 @@ use WDTConfigController;
 use WDTException;
 use WPDataTables\Plugin\Plugin;
 use WPDataTables\Services\DataSource\FileImportService;
+use WPDataTables\Services\DataSource\ManualTableSnapshot;
 use wpDataTableConstructor;
 
 defined('ABSPATH') or die('Access denied.');
@@ -105,28 +106,71 @@ class UpdateManualFromFile
             die($exception);
         }
 
-        if ($objSourceFile->getFileSourceAction() == 'replaceTableData' || $objSourceFile->getFileSourceAction() == 'replaceTable') {
-            //Creating delete statement
-            $delete_table_data_statement = "DELETE FROM " . $columnQuoteStart
-                . $objSourceFile->getTableData()->mysql_table_name . $columnQuoteEnd;
+        $replacesData = in_array($objSourceFile->getFileSourceAction(), array('replaceTableData', 'replaceTable'), true);
 
-            $objSourceFile->executeQueryStatement($delete_table_data_statement, $objSourceFile->getTableData()->connection);
+        // Replacing deletes the rows (and columns) before the new ones are added,
+        // so keep a copy to put back if any step fails.
+        $snapshot = null;
+        if ($replacesData && !Connection::isSeparate($objSourceFile->getTableData()->connection)) {
+            $snapshot = ManualTableSnapshot::take(
+                $objSourceFile->getTableData()->id,
+                $objSourceFile->getTableData()->mysql_table_name
+            );
+            $snapshot->watchErrors();
         }
 
-        //Removing all existing columns from the table
-        $objSourceFile->maybeReplaceData($columnTypes);
+        try {
+            if ($replacesData) {
+                //Creating delete statement
+                $delete_table_data_statement = "DELETE FROM " . $columnQuoteStart
+                    . $objSourceFile->getTableData()->mysql_table_name . $columnQuoteEnd;
 
-        //Creating insert statement
-        $insert_statement_beginning = WDTConfigController::createInsertStatement(
-            $objSourceFile->getTableData()->mysql_table_name,
-            $objSourceFile->getColumnOrigHeaders(),
-            $columnQuoteStart,
-            $columnQuoteEnd
-        );
+                $objSourceFile->executeQueryStatement($delete_table_data_statement, $objSourceFile->getTableData()->connection);
+            }
 
-        $objSourceFile->prepareInsertBlocks($insert_statement_beginning, $objSourceFile->getColumnOrigHeaders(), $objSourceFile->getTableData()->mysql_table_name, 'upload');
+            //Removing all existing columns from the table
+            $objSourceFile->maybeReplaceData($columnTypes);
+
+            //Creating insert statement
+            $insert_statement_beginning = WDTConfigController::createInsertStatement(
+                $objSourceFile->getTableData()->mysql_table_name,
+                $objSourceFile->getColumnOrigHeaders(),
+                $columnQuoteStart,
+                $columnQuoteEnd
+            );
+
+            $objSourceFile->prepareInsertBlocks($insert_statement_beginning, $objSourceFile->getColumnOrigHeaders(), $objSourceFile->getTableData()->mysql_table_name, 'upload');
+        } catch (\Throwable $e) {
+            if ($snapshot === null) {
+                throw $e;
+            }
+            $snapshot->restore();
+            throw self::importFailed($e->getMessage());
+        }
+
+        if ($snapshot !== null) {
+            $error = $snapshot->firstError();
+            if ($error !== null) {
+                $snapshot->restore();
+                throw self::importFailed($error);
+            }
+            $snapshot->discard();
+        }
 
         return $objSourceFile->getTableData();
+    }
+
+    /**
+     * @param string $reason
+     *
+     * @return WDTException
+     */
+    private static function importFailed($reason)
+    {
+        return new WDTException(
+            esc_html__('The import failed, so the table was left unchanged.', 'wpdatatables')
+            . '<br/><br/>' . esc_html(wp_strip_all_tags($reason))
+        );
     }
 
     /**

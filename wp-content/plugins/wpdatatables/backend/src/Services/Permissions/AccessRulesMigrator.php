@@ -108,16 +108,9 @@ class AccessRulesMigrator
     private function buildRulesFromLegacyUsers(): array
     {
         $rules = [];
-        $users = get_users([
-            'fields' => 'all',
-            'number' => -1,
-        ]);
 
-        if (!is_array($users)) {
-            return [];
-        }
-
-        foreach ($users as $user) {
+        foreach ($this->legacyViewCapUserIds() as $userId) {
+            $user = get_userdata($userId);
             if (!$user instanceof WP_User || (int) $user->ID <= 0) {
                 continue;
             }
@@ -153,6 +146,30 @@ class AccessRulesMigrator
         }
 
         return $rules;
+    }
+
+    /**
+     * IDs of users whose own capabilities may include a legacy view capability.
+     *
+     * Only a user-level grant produces a rule (see {@see userHasUserLevelCap()}),
+     * so other users are never loaded. Loading every user ran out of memory on
+     * sites with tens of thousands of users before the migration could finish,
+     * and then it started again on the next request.
+     *
+     * @return list<int>
+     */
+    private function legacyViewCapUserIds(): array
+    {
+        global $wpdb;
+
+        $ids = $wpdb->get_col($wpdb->prepare(
+            "SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key = %s AND (meta_value LIKE %s OR meta_value LIKE %s)",
+            $wpdb->get_blog_prefix() . 'capabilities',
+            '%' . $wpdb->esc_like('"' . PermissionsAdminService::CAPABILITY_VIEW_TABLES . '"') . '%',
+            '%' . $wpdb->esc_like('"' . PermissionsAdminService::CAPABILITY_VIEW_CHARTS . '"') . '%'
+        ));
+
+        return array_map('intval', (array) $ids);
     }
 
     /**

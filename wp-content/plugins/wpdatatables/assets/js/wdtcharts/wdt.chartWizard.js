@@ -11,6 +11,7 @@ let singleSeriesFromMultipleTypes = ['highstock_area_range_chart', 'highstock_ar
     var wdtChartPickerDragEnd = 0;
     var wdtChartPickerIsDragging = false;
     var wdtChart = null;
+    var previewWizard = !!document.querySelector('.wdt-editor-refresh');
     var nextStepButton = $('#wdt-chart-wizard-next-step');
     var previousStepButton = $('#wdt-chart-wizard-previous-step');
     let chartSourcePicker = $('#wpdatatables-chart-source');
@@ -22,10 +23,15 @@ let singleSeriesFromMultipleTypes = ['highstock_area_range_chart', 'highstock_ar
         }
     });
 
-    $('.wdt-chart-wizard-chart-selecter-block .card').on('click', function () {
+    $('.wdt-chart-wizard-chart-selecter-block .card').on('click', function (event) {
         $('.wdt-chart-wizard-chart-selecter-block .card').removeClass('selected').addClass('not-selected');
         $(this).addClass('selected').removeClass('not-selected');
         nextStepButton.prop('disabled', false);
+        if (previewWizard && event.originalEvent) {
+            nextStepButton.trigger('click');
+            var sourceStep = document.querySelector('.chart-wizard-step.step2');
+            if (sourceStep) { sourceStep.tabIndex = -1; sourceStep.focus(); }
+        }
     });
 
     $('.chart-container.region').on('click', function (e) {
@@ -481,7 +487,7 @@ let singleSeriesFromMultipleTypes = ['highstock_area_range_chart', 'highstock_ar
 
                         if ((typeof constructedChartData.selected_columns !== 'undefined')
                             || (typeof editing_chart_data !== 'undefined')) {
-                            var columns = (typeof editing_chart_data !== 'undefined') ? editing_chart_data.selected_columns : constructedChartData.selected_columns;
+                            var columns = (previewWizard && constructedChartData.selected_columns) ? constructedChartData.selected_columns : ((typeof editing_chart_data !== 'undefined') ? editing_chart_data.selected_columns : constructedChartData.selected_columns);
                             $('div.wdt-chart-column-picker-container div.wdt-chart-wizard-chosen-columns-container .chart-column-block').remove();
                             for (var i in columns) {
                                 $('div.wdt-chart-column-picker-container div.wdt-chart-wizart-existing-columns-container div.chart-column-block[data-orig_header="' + columns[i] + '"]')
@@ -949,7 +955,7 @@ let singleSeriesFromMultipleTypes = ['highstock_area_range_chart', 'highstock_ar
                         var eTop = $('.chart-preview-container').offset().top;
                         var eWidth = $('.chart-preview-container').width();
 
-                        $(window).on('scroll', function () {
+                        if (!previewWizard) $(window).on('scroll', function () {
                             if (eTop - $(window).scrollTop() <= 30) {
                                 $('.chart-preview-container').css('position', 'fixed').css('right', 48).css('top', 30).css('width', eWidth);
                             } else {
@@ -1079,6 +1085,7 @@ let singleSeriesFromMultipleTypes = ['highstock_area_range_chart', 'highstock_ar
 
                         nextStepButton.show().addClass('wdt-save-chart').html('<i class="wpdt-icon-save"></i>' + wpdatatables_chart_wizard_strings.saveChart)
                         $('.wdt-preload-layer').animateFadeOut();
+                        if (previewWizard) document.dispatchEvent(new Event('wdt-chart-preview-ready'));
                     }
                 });
                 break;
@@ -1104,6 +1111,7 @@ let singleSeriesFromMultipleTypes = ['highstock_area_range_chart', 'highstock_ar
                         nextStepButton.prop('disabled', true);
                         nextStepButton.hide();
                         $('#finishButton').show();
+                        if (previewWizard) document.dispatchEvent(new Event('wdt-chart-saved'));
                     }
                 });
                 break;
@@ -1733,6 +1741,14 @@ let singleSeriesFromMultipleTypes = ['highstock_area_range_chart', 'highstock_ar
     $(document).on('click', 'div.wdt-chart-column-picker-container div.chart-column-block', function (e) {
         e.preventDefault();
         e.stopImmediatePropagation();
+        if (previewWizard) {
+            var removing = $(this).closest('.wdt-chart-wizard-chosen-columns-container').length;
+            $('.wdt-chart-column-picker-container .chart-column-block').removeClass('selected');
+            $(this).addClass('selected');
+            $(removing ? '#wdt-remove-chart-columns' : '#wdt-add-chart-columns').trigger('click');
+            $(this).trigger('focus');
+            return;
+        }
         if ($(this).hasClass('selected')) {
             $(this).removeClass('selected');
         } else {

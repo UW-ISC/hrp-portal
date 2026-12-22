@@ -28,8 +28,8 @@ class WebhookDispatcherService
     private $testTimeoutSeconds = 10;
 
     public function __construct(
-        WebhookRepository $repository = null,
-        WebhookPayloadBuilderService $payloadBuilder = null
+        ?WebhookRepository $repository = null,
+        ?WebhookPayloadBuilderService $payloadBuilder = null
     ) {
         $this->repository = $repository ?: new WebhookRepository();
         $this->payloadBuilder = $payloadBuilder ?: new WebhookPayloadBuilderService();
@@ -51,7 +51,8 @@ class WebhookDispatcherService
         }
 
         $payload = $this->payloadBuilder->build($event, (int) $tableId, $context);
-        $token = wp_generate_password(20, false, false);
+        // Lowercase: handleAsyncDispatch() reads the token through sanitize_key().
+        $token = strtolower(wp_generate_password(20, false, false));
         $transientKey = self::TRANSIENT_PREFIX . $token;
 
         set_transient(

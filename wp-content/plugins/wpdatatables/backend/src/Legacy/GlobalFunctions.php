@@ -34,9 +34,10 @@ function wdtActivationCreateTables()
     ActivationHook::createTables();
 }
 
-function wdtDeactivation()
+function wdtDeactivation($networkWide = false)
 {
     DeactivationHook::deactivate();
+    \WPDataTables\Plugin\TabellaHooks::deactivate($networkWide);
 }
 
 function wdtUninstallDelete()
@@ -337,24 +338,9 @@ function wdtDoShortcode()
 
 // --- Notice dismiss AJAX (BC) ------------------------------------------------
 
-function wdtHideUpdateModal()
-{
-    Plugin::container()->get(\WPDataTables\Controllers\Notice\NoticeController::class)->hideUpdateModal();
-}
-
 function wdtHideRating()
 {
     Plugin::container()->get(\WPDataTables\Controllers\Notice\NoticeController::class)->hideRating();
-}
-
-function wdtRemoveBootstrapUpdateNotice()
-{
-    Plugin::container()->get(\WPDataTables\Controllers\Notice\NoticeController::class)->removeBootstrapUpdateNotice();
-}
-
-function wdtRemoveForminatorNotice()
-{
-    Plugin::container()->get(\WPDataTables\Controllers\Notice\NoticeController::class)->removeForminatorNotice();
 }
 
 function wdtRemoveBundlesNotice()
@@ -377,19 +363,14 @@ function wdt_dismiss_ivyforms_promo_user()
     Plugin::container()->get(\WPDataTables\Controllers\Notice\NoticeController::class)->dismissIvyFormsPromoUser();
 }
 
-function wdtRemoveHighchartsCdnNotice()
+function wdtRemoveLicenseActivationNotice()
 {
-    Plugin::container()->get(\WPDataTables\Controllers\Notice\NoticeController::class)->removeHighchartsCdnNotice();
+    Plugin::container()->get(\WPDataTables\Controllers\Notice\NoticeController::class)->removeLicenseActivationNotice();
 }
 
 function wdtHideSimpleTableAlert()
 {
     Plugin::container()->get(\WPDataTables\Controllers\Notice\NoticeController::class)->hideSimpleTableAlert();
-}
-
-function wpdtHideMDNewsDiv()
-{
-    Plugin::container()->get(\WPDataTables\Controllers\Notice\NoticeController::class)->hideMDNewsDiv();
 }
 
 function wpdtTempHideRatingDiv()
