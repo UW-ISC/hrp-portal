@@ -502,6 +502,34 @@ class GFCommon {
 		return wp_strip_all_tags( $reencoded_json );
 	}
 
+	/**
+	 * Returns the major and minor numbers of a Gravity Forms version.
+	 *
+	 * For example, 3.2.2.1 returns 3.2. When no version is passed, the installed version is used.
+	 *
+	 * @since 3.3.0
+	 *
+	 * @param string|null $version Version string. Defaults to the installed version.
+	 *
+	 * @return string
+	 */
+	public static function get_major_minor_version( $version = null ) {
+		if ( $version === null ) {
+			$version = GFForms::$version;
+		}
+
+		$parts   = explode( '.', (string) $version );
+		$numbers = array();
+
+		foreach ( array_slice( $parts, 0, 2 ) as $part ) {
+			if ( preg_match( '/^\d+/', $part, $matches ) ) {
+				$numbers[] = $matches[0];
+			}
+		}
+
+		return implode( '.', $numbers );
+	}
+
 	//Returns the url of the plugin's root folder
 	public static function get_base_url() {
 		return plugins_url( '', __FILE__ );
@@ -634,6 +662,62 @@ class GFCommon {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Returns the notification attachments as an array.
+	 *
+	 * @since 3.3.0
+	 *
+	 * @param mixed $attachments A single path or an array of paths.
+	 *
+	 * @return array
+	 */
+	public static function get_attachments_array( $attachments ) {
+		if ( empty( $attachments ) ) {
+			return array();
+		}
+
+		return is_array( $attachments ) ? $attachments : array( $attachments );
+	}
+
+	/**
+	 * Removes stored notification attachments that are not inside the form's upload folder.
+	 *
+	 * @since 3.3.0
+	 *
+	 * @param array $attachments The stored attachment paths.
+	 * @param int   $form_id     The ID of the form the notification belongs to.
+	 *
+	 * @return array
+	 */
+	public static function remove_untrusted_attachments( $attachments, $form_id ) {
+		$form_upload_path = GFFormsModel::get_upload_path( $form_id );
+		$resolved_root    = $form_upload_path ? realpath( $form_upload_path ) : false;
+		$allowed_root     = $resolved_root ? trailingslashit( wp_normalize_path( $resolved_root ) ) : '';
+
+		$trusted_attachments = array();
+
+		foreach ( $attachments as $attachment_path ) {
+			$resolved_path = false;
+
+			if ( is_string( $attachment_path ) && strpos( $attachment_path, "\0" ) === false ) {
+				$resolved_path = realpath( $attachment_path );
+			}
+
+			$is_trusted = $allowed_root
+				&& $resolved_path
+				&& is_file( $resolved_path )
+				&& str_starts_with( wp_normalize_path( $resolved_path ), $allowed_root );
+
+			if ( $is_trusted ) {
+				$trusted_attachments[] = $attachment_path;
+			} else {
+				self::log_debug( __METHOD__ . '(): Dropped notification attachment outside the form upload folder: ' . print_r( $attachment_path, true ) );
+			}
+		}
+
+		return $trusted_attachments;
 	}
 
 	/**
@@ -1350,6 +1434,32 @@ class GFCommon {
 		return $value;
 	}
 
+	/**
+	 * Formats merge-tag values for output and prevents shortcodes or merge tags within those values from being processed.
+	 *
+	 * @since 3.2.3
+	 *
+	 * @param mixed  $value      The replacement value. Non-scalar values render as an empty string.
+	 * @param bool   $url_encode Whether to URL encode the value.
+	 * @param bool   $esc_html   Whether HTML escaping was requested.
+	 * @param string $format     The output format.
+	 * @param bool   $nl2br      Whether HTML output should preserve line breaks.
+	 *
+	 * @return string
+	 */
+	private static function format_untrusted_merge_tag_value( $value, $url_encode, $esc_html, $format, $nl2br = false, $protect = true ) {
+		$value = is_scalar( $value ) ? (string) $value : '';
+		$value = self::format_variable_value( $value, $url_encode, $esc_html || ( $protect && $format === 'html' && ! $url_encode ), $format, $nl2br );
+
+		if ( ! $protect ) {
+			return $value;
+		}
+
+		$value = $format === 'url' ? $value : self::encode_shortcodes( $value );
+
+		return self::encode_merge_tag( $value );
+	}
+
 	public static function replace_variables( $text, $form, $lead, $url_encode = false, $esc_html = true, $nl2br = true, $format = 'html', $aux_data = array() ) {
 
 		// Prevent fatal error for PHP 8.2+.
@@ -1380,7 +1490,12 @@ class GFCommon {
 		 */
 		$data = apply_filters( 'gform_merge_tag_data', $data, $text, $form, $lead );
 
-		$lead = $data['entry'];
+		// The built-in entry namespace always uses the protected entry/field formatters.
+		if ( is_callable( $data['entry'] ) ) {
+			$data['entry'] = call_user_func( $data['entry'], $lead, $form );
+		}
+		$lead          = is_array( $data['entry'] ) ? $data['entry'] : array();
+		$data['entry'] = $lead;
 
 		$text = $format == 'html' && $nl2br ? nl2br( $text ) : $text;
 		$text = apply_filters( 'gform_pre_replace_merge_tags', $text, $form, $lead, $url_encode, $esc_html, $nl2br, $format );
@@ -1402,7 +1517,12 @@ class GFCommon {
 		}
 
 		// Process dynamic merge tags based on auxiliary data.
-		$aux_tags = array_keys( $data );
+		$aux_tags = array_map(
+			static function ( $tag ) {
+				return preg_quote( $tag, '/' );
+			},
+			array_keys( $data )
+		);
 		$pattern  = sprintf( '/{(%s):(.+?)}/', implode( '|', $aux_tags ) );
 
 		preg_match_all( $pattern, $text, $matches, PREG_SET_ORDER );
@@ -1410,12 +1530,20 @@ class GFCommon {
 
 			list( $search, $tag, $prop ) = $match;
 
+			// Numeric entry aliases belong to the normal field merge-tag pass, including modifiers.
+			if ( $tag === 'entry' && preg_match( '/^\d+(?:\.\w+)?(?::.*)?$/s', $prop ) ) {
+				continue;
+			}
+
 			if ( is_callable( $data[ $tag ] ) ) {
 				$data[ $tag ] = call_user_func( $data[ $tag ], $lead, $form );
 			}
 
 			$object  = $data[ $tag ];
 			$replace = rgars( $object, $prop );
+			$replace = $tag === 'entry'
+				? self::format_untrusted_merge_tag_value( $replace, $url_encode, $esc_html, $format, $nl2br )
+				: ( is_scalar( $replace ) ? (string) $replace : '' );
 
 			$text = str_replace( $search, $replace, $text );
 
@@ -1585,6 +1713,42 @@ class GFCommon {
 		return $item_value;
 	}
 
+	/**
+	 * Resolves the post a submission URL or referer points to, without trusting submitter-supplied query arguments.
+	 *
+	 * Ensures that merge tags show data from the submission URL, not from a page embedded in a query argument, to 
+	 * prevent merge tags from revealing private or non-public data.
+	 *
+	 * @since 3.3.0
+	 *
+	 * @param string $url The submission URL or referer.
+	 *
+	 * @return int The post ID, or 0 when the URL does not resolve to a post the current user may view.
+	 */
+	public static function get_post_id_from_source_url( $url ) {
+		if ( ! is_string( $url ) || '' === $url ) {
+			return 0;
+		}
+
+		$path      = untrailingslashit( (string) wp_parse_url( $url, PHP_URL_PATH ) );
+		$home_path = untrailingslashit( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ) );
+		if ( '' !== $path && $path !== $home_path ) {
+			$url = preg_replace( '/[?#].*$/s', '', $url );
+		}
+
+		$post_id = url_to_postid( $url );
+		if ( empty( $post_id ) ) {
+			return 0;
+		}
+
+		$source_post = get_post( $post_id );
+		if ( empty( $source_post ) || ( ! is_post_publicly_viewable( $source_post ) && ! current_user_can( 'read_post', $source_post->ID ) ) ) {
+			return 0;
+		}
+
+		return (int) $post_id;
+	}
+
 	public static function get_embed_post() {
 		global $embed_post, $post, $wp_query;
 
@@ -1633,23 +1797,18 @@ class GFCommon {
 		return $css_class;
 	}
 
-	public static function replace_variables_prepopulate( $text, $url_encode = false, $entry = false, $esc_html = false, $form = false, $nl2br = false, $format = 'html' ) {
+	public static function replace_variables_prepopulate( $text, $url_encode = false, $entry = false, $esc_html = false, $form = false, $nl2br = false, $format = 'html', $protect = true ) {
 
 		if ( is_string( $text ) && strpos( $text, '{' ) !== false ) {
 
 			//embed url
 			$current_page_url = empty( $entry ) ? GFFormsModel::get_current_page_url() : rgar( $entry, 'source_url' );
+			$current_page_url = is_scalar( $current_page_url ) ? (string) $current_page_url : '';
 			if ( $current_page_url && ! empty( $entry['source_id'] ) && strpos( $current_page_url, admin_url( 'admin-ajax.php' ) ) === 0 ) {
 				$current_page_url = (string) get_permalink( $entry['source_id'] );
 			}
 
-			if ( $esc_html ) {
-				$current_page_url = esc_html( $current_page_url );
-			}
-			if ( $url_encode ) {
-				$current_page_url = urlencode( $current_page_url );
-			}
-			$text = str_replace( '{embed_url}', $current_page_url, $text );
+			$text = str_replace( '{embed_url}', self::format_untrusted_merge_tag_value( $current_page_url, $url_encode, $esc_html, $format, false, $protect ), $text );
 
 			$utc_timestamp   = time();
 			$local_timestamp = self::get_local_timestamp( $utc_timestamp );
@@ -1671,6 +1830,7 @@ class GFCommon {
 					$is_today    = $match[1] === 'today';
 					$full_tag    = $match[0];
 					$date_string = ! $is_today ? rgar( $entry, $match[1] ) : $utc_timestamp;
+					$date_string = is_scalar( $date_string ) ? $date_string : '';
 					$property    = $match[2];
 
 					// $date_string can't be a timestamp; convert to an actual date format.
@@ -1722,7 +1882,7 @@ class GFCommon {
 					    $formatted_date = '';
 					}
 
-					$formatted_date = self::format_variable_value( $formatted_date, $url_encode, $esc_html, $format, false );
+					$formatted_date = self::format_untrusted_merge_tag_value( $formatted_date, $url_encode, $esc_html, $format, false, $protect );
 					$text           = str_replace( $full_tag, $formatted_date, $text );
 				}
 			}
@@ -1730,24 +1890,19 @@ class GFCommon {
 			// ip
 			$request_ip = rgars( $form, 'personalData/preventIP' ) ? '' : GFFormsModel::get_ip();
 			$ip = isset( $entry['ip'] ) ? $entry['ip'] : $request_ip;
-			if ( $esc_html ) {
-				$ip = esc_html( $ip );
-			}
-			$text = str_replace( '{ip}', $url_encode ? urlencode( $ip ) : $ip, $text );
+			$text       = str_replace( '{ip}', self::format_untrusted_merge_tag_value( $ip, $url_encode, $esc_html, $format, false, $protect ), $text );
 
 			//user agent
 			$user_agent = isset( $entry['user_agent'] ) ? $entry['user_agent'] : sanitize_text_field( rgar( $_SERVER, 'HTTP_USER_AGENT' ) );
-			$text       = str_replace( '{user_agent}', self::format_variable_value( $user_agent, $url_encode, $esc_html, $format, $nl2br ), $text );
+			$text       = str_replace( '{user_agent}', self::format_untrusted_merge_tag_value( $user_agent, $url_encode, $esc_html, $format, $nl2br, $protect ), $text );
 
 			//referrer
-			$referer = isset( $_POST['ajax_referer'] ) ? esc_url_raw( urldecode( wp_unslash( $_POST['ajax_referer'] ) ) ) : rgar( $_SERVER, 'HTTP_REFERER' ); //phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-			if ( $esc_html ) {
-				$referer = esc_html( $referer );
+			$referer = isset( $_POST['ajax_referer'] ) ? rgar( $_POST, 'ajax_referer' ) : rgar( $_SERVER, 'HTTP_REFERER' ); //phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			$referer = is_scalar( $referer ) ? (string) $referer : '';
+			if ( isset( $_POST['ajax_referer'] ) ) { //phpcs:ignore WordPress.Security.NonceVerification.Missing
+				$referer = esc_url_raw( urldecode( wp_unslash( $referer ) ) );
 			}
-			if ( $url_encode ) {
-				$referer = urlencode( $referer );
-			}
-			$text = str_replace( '{referer}', $referer, $text );
+			$text = str_replace( '{referer}', self::format_untrusted_merge_tag_value( $referer, $url_encode, $esc_html, $format, false, $protect ), $text );
 
 			//embed post and custom fields
 			preg_match_all( "/\{embed_post:(.*?)\}/", $text, $ep_matches, PREG_SET_ORDER );
@@ -1760,7 +1915,7 @@ class GFCommon {
 
 				$source_id = absint( rgar( $entry, 'source_id' ) );
 				if ( empty( $source_id ) && empty( $post ) && ! empty( $entry['source_url'] ) ) {
-					$source_id = url_to_postid( $entry['source_url'] );
+					$source_id = self::get_post_id_from_source_url( $entry['source_url'] );
 				}
 
 				if ( empty( $source_id ) && ( empty( $post_array ) || rgar( $post_array, 'ID' ) != rgobj( $post, 'ID' ) ) ) {
@@ -1775,8 +1930,8 @@ class GFCommon {
 				foreach ( $ep_matches as $match ) {
 					$full_tag = $match[0];
 					$property = $match[1];
-					$value    = $is_singular ? $post_array[ $property ] : '';
-					$text     = str_replace( $full_tag, $url_encode ? urlencode( $value ) : $value, $text );
+					$value    = $is_singular ? rgar( $post_array, $property ) : '';
+					$text     = str_replace( $full_tag, self::format_untrusted_merge_tag_value( $value, $url_encode, $esc_html, $format, false, $protect ), $text );
 				}
 
 				//custom_field
@@ -1784,7 +1939,7 @@ class GFCommon {
 					$full_tag           = $match[0];
 					$custom_field_name  = $match[1];
 					$custom_field_value = $is_singular && ! empty( $post_array['ID'] ) ? get_post_meta( $post_array['ID'], $custom_field_name, true ) : '';
-					$text               = str_replace( $full_tag, $url_encode ? urlencode( $custom_field_value ) : $custom_field_value, $text );
+					$text               = str_replace( $full_tag, self::format_untrusted_merge_tag_value( $custom_field_value, $url_encode, $esc_html, $format, false, $protect ), $text );
 				}
 			}
 
@@ -1798,7 +1953,7 @@ class GFCommon {
 
 				// Prevent leaking hashed passwords.
 				$value = $property == 'user_pass' ? '' : $current_user->get( $property );
-				$value = $url_encode ? urlencode( $value ) : $value;
+				$value = self::format_untrusted_merge_tag_value( $value, $url_encode, $esc_html, $format, $nl2br, $protect );
 
 				$text = str_replace( $full_tag, $value, $text );
 			}
@@ -1829,7 +1984,7 @@ class GFCommon {
 							break;
 					}
 
-					$value = self::format_variable_value( $value, $url_encode, $esc_html, '', false );
+					$value = self::format_untrusted_merge_tag_value( $value, $url_encode, $esc_html, $format, false, $protect );
 					$text  = str_replace( $full_tag, $value, $text );
 				}
 			}
@@ -1906,11 +2061,6 @@ class GFCommon {
 					break;
 
 				case 'section' :
-
-					if ( GFFormsModel::is_field_hidden( $form, $field, array(), $lead ) ) {
-						break;
-					}
-
 					if ( ( ! GFCommon::is_section_empty( $field, $form, $lead ) || $display_empty ) && ! $field->is_administrative() ) {
 
 						switch ( $format ) {
@@ -1944,9 +2094,6 @@ class GFCommon {
 						if ( $display_product_summary ) {
 							break;
 						}
-					} else if ( GFFormsModel::is_field_hidden( $form, $field, array(), $lead ) ) {
-						// ignore fields hidden by conditional logic
-						break;
 					}
 
 					// Look for product fields inside the repeater, including nested repeaters.
@@ -1972,7 +2119,7 @@ class GFCommon {
 					}
 
 					if ( $field_value !== false ) {
-						$field_value = self::encode_shortcodes( $field_value );
+						$field_value = self::encode_merge_tag( self::encode_shortcodes( $field_value ) );
 					}
 
 					$field_value = apply_filters( 'gform_merge_tag_filter', $field_value, $merge_tag, $options, $field, $raw_field_value, $format );
@@ -2040,6 +2187,10 @@ class GFCommon {
 					break;
 			}
 
+			// Product names/options can originate from dynamically populated submission values.
+			// The HTML view sanitizes those values independently of the processing user's capabilities.
+			$field_data = self::encode_merge_tag( self::encode_shortcodes( $field_data ) );
+
 			/**
 			 * Filter the markup of the order summary which appears on the Entry Detail, the {all_fields} merge tag and the {pricing_fields} merge tag.
 			 *
@@ -2084,6 +2235,12 @@ class GFCommon {
 		$for_entry = $entry_id ? ' for entry #' . $entry_id : '';
 
 		GFCommon::log_debug( __METHOD__ . sprintf( '(): Starting to process notification (#%s - %s)%s.', rgar( $notification, 'id', 'custom' ), rgar( $notification, 'name', 'custom' ), $for_entry ) );
+
+		// Attachments stored with the notification are untrusted; only keep those inside the form's upload folders.
+		$stored_attachments = self::get_attachments_array( rgar( $notification, 'attachments' ) );
+		if ( ! empty( $stored_attachments ) ) {
+			$notification['attachments'] = self::remove_untrusted_attachments( $stored_attachments, rgar( $form, 'id' ) );
+		}
 
 		$notification = gf_apply_filters( array( 'gform_notification', $form['id'] ), $notification, $form, $lead );
 
@@ -2130,6 +2287,7 @@ class GFCommon {
 		$subject   = html_entity_decode( GFCommon::replace_variables( rgar( $notification, 'subject' ), $form, $lead, false, false, false, 'text', $data ) );
 		$from      = GFCommon::replace_variables( rgar( $notification, 'from' ), $form, $lead, false, false, false, 'text', $data );
 		$from_name = GFCommon::replace_variables( rgar( $notification, 'fromName' ), $form, $lead, false, false, false, 'text', $data );
+		$from_name = str_replace( array( '&#91;', '&#93;', '&#92;' ), array( '[', ']', '\\' ), $from_name );
 		$bcc       = GFCommon::remove_extra_commas( GFCommon::replace_variables( rgar( $notification, 'bcc' ), $form, $lead, false, false, false, 'text', $data ) );
 		$replyTo   = GFCommon::remove_extra_commas( GFCommon::replace_variables( rgar( $notification, 'replyTo' ), $form, $lead, false, false, false, 'text', $data ) );
 
@@ -2156,14 +2314,13 @@ class GFCommon {
 		if ( apply_filters( 'gform_enable_shortcode_notification_message', true, $form, $lead ) ) {
 			$message = do_shortcode( $message );
 		}
-
-		// Allow attachments to be passed as a single path (string) or an array of paths, if string provided, add to array.
-		$attachments = rgar( $notification, 'attachments' );
-		if ( ! empty( $attachments ) ) {
-			$attachments = is_array( $attachments ) ? $attachments : array( $attachments );
-		} else {
-			$attachments = array();
+		if ( $message_format === 'text' ) {
+			// Restore literal characters only after core shortcode processing, for plain-text delivery.
+			$message = str_replace( array( '&#91;', '&#93;', '&#091;', '&#093;', '&#92;' ), array( '[', ']', '[', ']', '\\' ), $message );
 		}
+
+		// Stored attachments were validated above; attachments added by trusted hooks are kept as is.
+		$attachments = self::get_attachments_array( rgar( $notification, 'attachments' ) );
 
 		// Add attachment fields.
 		if ( rgar( $notification, 'enableAttachments', false ) ) {
@@ -2246,6 +2403,7 @@ class GFCommon {
 
 			// Formatting text message. Removes all tags.
 			$text_message = self::format_text_message( $text_message );
+			$text_message = str_replace( array( '&#91;', '&#93;', '&#091;', '&#093;', '&#92;' ), array( '[', ']', '[', ']', '\\' ), $text_message );
 
 			// Sends text and html messages to send_email()
 			$message = array(
@@ -2876,6 +3034,51 @@ Content-Type: text/html;
 	}
 
 	/**
+	 * Checks whether the current user can make an entry status change.
+	 *
+	 * Changes to or from trash require gravityforms_delete_entries. The same rule applies to values other than
+	 * active, spam, or empty, since the database may treat values such as "TRASH" as trash.
+	 * Keeping the same status does not require delete permission.
+	 *
+	 * The caller must still check permission to edit entries. Pass the value being written, or an empty value
+	 * when a full-entry update omits status: GFAPI::update_entry() defaults it to active, which can restore an entry.
+	 *
+	 * @since 3.3.0
+	 *
+	 * @param int|array $entry      The entry ID or the stored entry.
+	 * @param mixed     $new_status The requested status.
+	 *
+	 * @return bool
+	 */
+	public static function current_user_can_change_entry_status( $entry, $new_status ) {
+		if ( self::current_user_can_any( 'gravityforms_delete_entries' ) ) {
+			return true;
+		}
+
+		if ( is_scalar( $entry ) ) {
+			$entry = GFAPI::get_entry( $entry );
+		}
+
+		if ( ! is_array( $entry ) ) {
+			// Let the caller report a missing entry.
+			return true;
+		}
+
+		$old_status = (string) rgar( $entry, 'status' );
+		$new_status = is_scalar( $new_status ) ? (string) $new_status : '';
+
+		// Only these status values are known not to mean trash.
+		$non_trash_statuses = array( 'active', 'spam', '' );
+		if ( $old_status === $new_status || ( in_array( $old_status, $non_trash_statuses, true ) && in_array( $new_status, $non_trash_statuses, true ) ) ) {
+			return true;
+		}
+
+		self::log_debug( __METHOD__ . sprintf( '(): User ID %d is not allowed to change the status of entry #%d from "%s" to "%s"; gravityforms_delete_entries is required.', get_current_user_id(), rgar( $entry, 'id' ), $old_status, $new_status ) );
+
+		return false;
+	}
+
+	/**
 	 * Determines if the current user can access the entry list column selector.
 	 *
 	 * @since 3.0.3
@@ -3122,6 +3325,11 @@ Content-Type: text/html;
 		 */
 		$is_valid_license_info = ( ! is_wp_error( $license_info ) && is_a( $license_info, Gravity_Forms\Gravity_Forms\License\GF_License_API_Response::class ) );
 
+		$status = '';
+		if ( $is_valid_license_info ) {
+			$status = $license_info->max_seats_exceeded() ? \Gravity_Forms\Gravity_Forms\License\GF_License_Statuses::MAX_SITES_EXCEEDED : $license_info->get_status();
+		}
+
 		return array(
 			'is_valid_key'    => $is_valid_license_info && $license_info->can_be_used(),
 			'reason'          => $license_info->get_error_message(),
@@ -3129,7 +3337,7 @@ Content-Type: text/html;
 			'url'             => rgars( $plugins, 'gravityforms/url' ),
 			'is_error'        => is_wp_error( $license_info ) || $license_info->has_errors(),
 			'offerings'       => $plugins,
-			'status'          => ( $is_valid_license_info ) ? $license_info->get_status() : '',
+			'status'          => $status,
 			'is_available'    => rgars( $plugins, 'gravityforms/is_available' ),
 		);
 	}
@@ -3324,18 +3532,25 @@ Content-Type: text/html;
 		}
 
 		$version = rgar( $version_info, 'version', '0' );
+		$url     = rgar( $version_info, 'url' );
+		$package = is_string( $url ) && ! empty( $url ) ? str_replace( '{KEY}', GFCommon::get_key(), $url ) : '';
 
-		$url    = rgar( $version_info, 'url' );
 		$plugin = array(
 			'url'         => 'https://gravityforms.com',
 			'slug'        => 'gravityforms',
 			'plugin'      => $plugin_path,
-			'package'     => str_replace( '{KEY}', GFCommon::get_key(), $url ),
+			'package'     => $package,
 			'new_version' => $version,
 			'id'          => '0',
 		);
-		// Empty response means that the key is invalid. Do not queue for upgrade.
-		if ( ! rgar( $version_info, 'is_valid_key' ) || version_compare( GFCommon::$version, $version, '>=' ) ) {
+
+		$is_invalid_key   = ! rgar( $version_info, 'is_valid_key' );
+		$is_max_sites     = rgar( $version_info, 'status' ) === \Gravity_Forms\Gravity_Forms\License\GF_License_Statuses::MAX_SITES_EXCEEDED;
+		$is_package_empty = rgblank( $package );
+		$is_up_to_date    = version_compare( GFCommon::$version, $version, '>=' );
+
+		// Empty response, missing package URL, or exceeded sites means we should not queue for upgrade.
+		if ( $is_invalid_key || $is_max_sites || $is_package_empty || $is_up_to_date ) {
 			unset( $option->response[ $plugin_path ] );
 			$option->no_update[ $plugin_path ] = (object) $plugin;
 		} else {
@@ -5761,6 +5976,15 @@ Content-Type: text/html;
 			)
 		);
 
+		// WordPress already unescapes template attributes. Apply the same comparison-only
+		// normalization to protected merge-tag operands without decoding rendered content.
+		if ( strpos( $merge_tag, '&#92;' ) !== false || strpos( $merge_tag, '&#092;' ) !== false ) {
+			$merge_tag = stripcslashes( str_replace( array( '&#92;', '&#092;' ), '\\', $merge_tag ) );
+		}
+		if ( strpos( $value, '&#92;' ) !== false || strpos( $value, '&#092;' ) !== false ) {
+			$value = stripcslashes( str_replace( array( '&#92;', '&#092;' ), '\\', $value ) );
+		}
+
 		$merge_tag = self::maybe_format_numeric( $merge_tag, $condition );
 
 		return RGFormsModel::matches_conditional_operation( $merge_tag, $value, $condition ) ? do_shortcode( $content ) : '';
@@ -5848,10 +6072,10 @@ Content-Type: text/html;
 			'calculation',
 			'singleshipping'
 		);
-		$unsupported_field_types = array( 'category' );
+		$unsupported_field_types = array( 'post_category', 'quiz', 'survey', 'poll' );
 		$input_type              = RGFormsModel::get_input_type( $field );
 
-		return in_array( $input_type, $supported_input_types ) && ! in_array( $input_type, $unsupported_field_types );
+		return in_array( $input_type, $supported_input_types ) && ! in_array( rgar( $field, 'type' ), $unsupported_field_types );
 	}
 
 	public static function log_error( $message ) {
@@ -6365,6 +6589,15 @@ Content-Type: text/html;
 			</div>
 		</header>
 		<?php
+
+		/**
+		 * Fires after the Gravity Forms admin header.
+		 *
+		 * Used to render the dismissible new-features notice.
+		 *
+		 * @since 3.3.0
+		 */
+		do_action( 'gform_admin_header' );
 	}
 
 	/**
@@ -6393,6 +6626,7 @@ Content-Type: text/html;
 		?>
 		<div id="gf-admin-notices-wrapper">
 		<?php self::admin_screen_reader_title(); ?>
+		<hr class="wp-header-end" />
 		</div>
 		<?php
 
@@ -7399,6 +7633,11 @@ Content-Type: text/html;
 			$field = GF_Fields::create( $field );
 		}
 
+		// Entry aliases must not expose orphaned compound inputs from an otherwise valid field.
+		if ( stripos( $match[0], '{entry:' ) !== false && strpos( (string) $input_id, '.' ) !== false && ! RGFormsModel::get_input( $field, $input_id ) ) {
+			return $text;
+		}
+
 		// If the field is inside a repeater, get the top level repeater field and set the modifier to limit the values to the specific field ID.
 		$repeater_modifier = '';
 		if ( isset( $field->nestingPath ) && ! empty( $field->nestingPath ) ) {
@@ -7422,8 +7661,6 @@ Content-Type: text/html;
 			$value = '';
 		}
 
-		$value = self::format_variable_value( $value, $url_encode, $esc_html, $format, $nl2br );
-
 		// Modifier will be at index 4 unless used in a conditional shortcode in which case it would be at index 5.
 		$i         = $match[0][0] == '{' ? 4 : 5;
 		$modifier  = strtolower( rgar( $match, $i ) );
@@ -7437,9 +7674,11 @@ Content-Type: text/html;
 			$url_encode = true;
 		}
 
+		$value = self::format_variable_value( $value, $url_encode, $esc_html, $format, $nl2br );
+
 		$value = $field->get_value_merge_tag( $value, $input_id, $lead, $form, $modifier, $raw_value, $url_encode, $esc_html, $format, $nl2br );
 
-		if ( ! in_array( $field->type, array( 'html', 'section', 'signature' ) ) ) {
+		if ( $format !== 'url' && ! in_array( $field->type, array( 'html', 'section', 'signature' ) ) ) {
 			$value = self::encode_shortcodes( $value );
 		}
 
@@ -7453,6 +7692,7 @@ Content-Type: text/html;
 			} else {
 				$field->set_context_property( 'use_admin_label', in_array( 'admin', $modifiers ) );
 				$value = $format == 'text' ? sanitize_text_field( self::get_label( $field ) ) : esc_html( self::get_label( $field ) );
+				$value = $url_encode ? urlencode( $value ) : $value;
 			}
 		} else if ( $modifier == 'numeric' ) {
 			$number_format = $field->numberFormat ? $field->numberFormat : 'decimal_dot';
@@ -7491,8 +7731,9 @@ Content-Type: text/html;
 	}
 
 	public static function encode_shortcodes( $string ) {
-		$find    = array( '[', ']' );
-		$replace = array( '&#91;', '&#93;' );
+		// WordPress shortcode attributes use stripcslashes(), which can reconstruct markup from hex/octal escapes.
+		$find    = array( '[', ']', '\\' );
+		$replace = array( '&#91;', '&#93;', '&#92;' );
 		$string  = str_replace( $find, $replace, (string) $string );
 
 		return $string;
@@ -7539,10 +7780,44 @@ Content-Type: text/html;
 		 */
 		$sanitize_confirmation_nessage = apply_filters( 'gform_sanitize_confirmation_message', $sanitize_confirmation_nessage );
 		if ( $sanitize_confirmation_nessage ) {
-			$confirmation_message = wp_kses_post( $confirmation_message );
+			$confirmation_message = self::sanitize_merge_tag_output( $confirmation_message );
 		}
 
 		return $confirmation_message;
+	}
+
+	/**
+	 * Sanitizes merged HTML without decoding protected data into shortcode or merge-tag syntax.
+	 *
+	 * WordPress 7.2 introduces an HTML API-based KSES engine that decodes numeric
+	 * character references, including our protected brackets, backslashes, and opening
+	 * braces. Preserve those references through sanitization so subsequent shortcode
+	 * processing cannot execute submitted values. This also supports legacy KSES;
+	 * it does not require opting into either parser.
+	 *
+	 * @since 3.2.3
+	 *
+	 * @param string $html The merged HTML to sanitize before shortcode processing.
+	 *
+	 * @return string
+	 */
+	private static function sanitize_merge_tag_output( $html ) {
+		$prefix       = 'gfprotected' . bin2hex( random_bytes( 16 ) );
+		$replacements = array();
+		$html         = preg_replace_callback(
+			'/&#(?:0*(?:91|92|93|123)|x0*(?:5b|5c|5d|7b));/i',
+			static function ( $match ) use ( $prefix, &$replacements ) {
+				// Keep the decoded character visible to URL/CSS validation, rather than hiding it.
+				$character = html_entity_decode( $match[0], ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+				$token     = $prefix . count( $replacements ) . $character . 'gfend';
+				$replacements[ $token ] = $match[0];
+
+				return $token;
+			},
+			$html
+		);
+
+		return strtr( wp_kses_post( $html ), $replacements );
 	}
 
 	/**
@@ -8617,15 +8892,14 @@ Content-Type: text/html;
 
 			// Check if required add-on meets minimum version.
 			if ( version_compare( $installed[ $addon_slug ]['version'], $addon_version, '<' ) ) {
-
-				// translators: 1: current add-on name, 2: required add-on name, 3: minimum required version, 4: currently installed version. 5: latest version if the text latest is used, version number otherwise.
 				$message = sprintf(
-					esc_html__( 'The Gravity Forms %1$s requires %2$s version %3$s or higher for full compatibility. You are currently using version %4$s. Please update %2$s to %5$s version.', 'gravityforms' ),
-						$parent_title,
-						$installed[ $addon_slug ]['name'],
-						$addon_version,
-						$installed[ $addon_slug ]['version'],
-						$version_latest_used ? 'latest' : $addon_version
+					// translators: %1$s: current add-on name. %2$s: required add-on name. %3$s: minimum required version. %4$s: currently installed version.
+					esc_html__( 'The Gravity Forms %1$s requires %2$s version %3$s or higher for full compatibility. You are currently using version %4$s. Please update %2$s.', 'gravityforms' ),
+					$parent_title,
+					$installed[ $addon_slug ]['name'],
+					$addon_version,
+					$installed[ $addon_slug ]['version'],
+					$version_latest_used ? 'latest' : $addon_version
 				);
 
 				self::log_once_per_request( $message . json_encode( $minimum_requirements ) );
@@ -8634,6 +8908,25 @@ Content-Type: text/html;
 		}
 
 		return [ 'block' => false, 'message' => null ];
+	}
+
+	/**
+	 * Renames IDs and the input name in top pagination markup so it can be reused at the bottom without duplicates.
+	 *
+	 * @since 3.3.0
+	 *
+	 * @param string $pagination The pagination markup.
+	 *
+	 * @return string
+	 */
+	public static function make_bottom_pagination_unique( $pagination ) {
+		$pagination = str_replace(
+			array( 'current-page-selector', 'table-paging' ),
+			array( 'current-page-selector-bottom', 'table-paging-bottom' ),
+			$pagination
+		);
+
+		return preg_replace( '/name=([\'"])paged\1/', 'name=$1paged_bottom$1', $pagination );
 	}
 }
 
