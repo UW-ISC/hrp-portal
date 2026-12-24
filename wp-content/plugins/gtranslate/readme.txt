@@ -3,8 +3,8 @@ Contributors: edo888
 Author: Translate AI Multilingual Solutions
 Tags: translate, translator, multilingual, translation, language
 Requires at least: 6.0.1
-Tested up to: 7.1
-Stable tag: 5.0.2
+Tested up to: 7.2
+Stable tag: 5.0.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://gtranslate.io/?xyz=998#pricing
@@ -23,12 +23,6 @@ Compared to other translation plugins for WordPress, we use cloud based approach
 Please use [GTranslate Support](https://wordpress.org/support/plugin/gtranslate) for your questions and support requests! We are multilingual!
 
 Please check our [FAQ](https://gtranslate.io/?xyz=998#faq) to get quick answers.
-
-**Free translation service: permitted use**
-
-Under the [GTranslate Terms of Service](https://gtranslate.io/terms), the free translation service is available for personal, educational, internal testing, nonprofit and governmental purposes, provided the use does not directly generate revenue from the service. Nonprofit use must further nonprofit activities; governmental use includes public institutions and other public-sector entities. Commercial or revenue-generating use requires an applicable paid subscription. This free-service restriction does not apply to free trials of paid subscriptions.
-
-These service conditions do not change the WordPress plugin code's GPLv2-or-later license.
 
 **Features**
 
@@ -290,6 +284,12 @@ If you want us to translate your website professionally or provide you a proofre
 8. User Dashboard (paid)
 
 == Changelog ==
+= 5.0.3 =
+* Fixed a PHP 8.5 deprecation warning when generating hreflang tags
+* Improved browser language detection in the paid version by mapping Norwegian Nynorsk (nn) and Norwegian Bokmal (nb) to Norwegian (no)
+* Fixed an issue where the first language selection could fail while the translation library was loading
+* Fixed a JavaScript console error when hovering over or focusing on the language selector
+
 = 5.0.2 =
 * Security: Fixed unauthorized admin notice updates by adding permission checks, nonce verification, and notice-key validation
 * Fixed automatic language redirects to preserve query parameters
