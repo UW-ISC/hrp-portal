@@ -169,7 +169,7 @@
     document.querySelectorAll(u_class+' .gt_black_overlay').forEach(function(e){e.addEventListener('click', function(evt) {if(gt_popup_open)gt_hide_popup()})});
 
     if(url_structure == 'none') {
-        function load_tlib(callback){if(!window.gt_translate_script){window.gt_translate_script=document.createElement('script');gt_translate_script.src='https://cdn.gtranslate.net/widgets/latest/lib.min.js';document.body.appendChild(gt_translate_script);if(callback)gt_translate_script.addEventListener('load',callback,{once:true});}else{callback&&callback();}}
+        function load_tlib(callback){if(!window.gt_translate_script){window.gt_translate_script=document.createElement('script');gt_translate_script.src='https://cdn.gtranslate.net/widgets/latest/lib.min.js';document.body.appendChild(gt_translate_script);}if(typeof callback!='function')return;if(window.__GT&&window.__GT.translator)callback();else gt_translate_script.addEventListener('load',callback,{once:true});}
         window.doGTranslate = function(lang_pair){if(lang_pair.value)lang_pair=lang_pair.value;if(lang_pair=='')return;var parts=lang_pair.split('|');var source_lang=parts[0];var target_lang=parts[1];load_tlib(function(){__GT.translator.translate(source_lang,target_lang)})}
 
         if(current_lang != default_language)
