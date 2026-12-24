@@ -3,7 +3,7 @@
 Plugin Name: GTranslate
 Plugin URI: https://gtranslate.io/?xyz=998
 Description: Translate your website and make it multilingual. For support visit <a href="https://wordpress.org/support/plugin/gtranslate">GTranslate Support Forum</a>.
-Version: 5.0.2
+Version: 5.0.3
 Author: Translate AI Multilingual Solutions
 Author URI: https://gtranslate.io
 License: GPLv2 or later
@@ -31,7 +31,7 @@ Text Domain: gtranslate
 if(!defined('ABSPATH'))
     exit;
 
-define('GTRANSLATE_VERSION', '5.0.2');
+define('GTRANSLATE_VERSION', '5.0.3');
 
 add_action('widgets_init', array('GTranslate', 'register'));
 register_activation_hook(__FILE__, array('GTranslate', 'activate'));
@@ -2291,8 +2291,8 @@ if($data['add_hreflang_tags'] and ($data['pro_version'] or $data['enterprise_ver
         else
             $enabled_languages = $data['incl_langs'];
 
-        //$current_url = network_home_url(add_query_arg(null, null));
-        $current_url = $url_fragments['scheme'] . '://' . $url_fragments['host'] . '/' . ltrim(add_query_arg(null, null), '/');
+        //$current_url = network_home_url(add_query_arg(array()));
+        $current_url = $url_fragments['scheme'] . '://' . $url_fragments['host'] . '/' . ltrim(add_query_arg(array()), '/');
 
         // adding default language
         if($data['default_language'] === 'iw')
@@ -2391,6 +2391,8 @@ if(($data['pro_version'] or $data['enterprise_version']) and $data['detect_brows
         $accept_language = 'zh-CN';
     elseif($accept_language == 'he')
         $accept_language = 'iw';
+    elseif($accept_language == 'nn' or $accept_language == 'nb')
+        $accept_language = 'no';
 
     if($accept_language != $data['default_language'] and in_array($accept_language, $allowed_languages) and !isset($_COOKIE['gt_auto_switch'])) {
         // set cookie for 30 days and redirect
